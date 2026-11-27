@@ -1,0 +1,17 @@
+stages:
+  timeseries:
+    cmd: python -m src.pipeline
+    deps:
+      - src/pipeline.py
+      - src/timeseries.py
+      - src/validation.py
+      - src/config.py
+      - src/alignment.py
+      - src/satellite.py
+      - configs/params.yaml
+    outs:
+      - data/processed/timeseries_clean.csv
+      - data/processed/index.csv
+      - data/processed/images
+    metrics:
+      - data/processed/quality_report.json

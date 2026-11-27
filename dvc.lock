@@ -1,0 +1,51 @@
+schema: '2.0'
+stages:
+  timeseries:
+    cmd: python -m src.pipeline
+    deps:
+    - path: configs/params.yaml
+      hash: md5
+      md5: 0f4f2a120937616d4f96b23041ae8a60
+      size: 428
+    - path: src/alignment.py
+      hash: md5
+      md5: 3e8d31f5fb13311995a6b1379d8aeab7
+      size: 1308
+    - path: src/config.py
+      hash: md5
+      md5: 0a8cdf3748624697fd44c3e4da78ed2d
+      size: 596
+    - path: src/pipeline.py
+      hash: md5
+      md5: f7a35bc91b0b8f0909d6b37d096f84b1
+      size: 3356
+    - path: src/satellite.py
+      hash: md5
+      md5: 46bf4f5366133d0dda1fdaba3a788eb0
+      size: 5335
+    - path: src/timeseries.py
+      hash: md5
+      md5: 2fbae7d89f49f921be2df15192708c01
+      size: 5226
+    - path: src/validation.py
+      hash: md5
+      md5: 49456265679b220a78d08f2825f88528
+      size: 4572
+    outs:
+    - path: data/processed/images
+      hash: md5
+      md5: d751713988987e9331980363e24189ce.dir
+      size: 0
+      nfiles: 0
+    - path: data/processed/index.csv
+      hash: md5
+      md5: 30eea525fb6d0de370436b9a038e4de0
+      size: 6487
+    - path: data/processed/quality_report.json
+      hash: md5
+      md5: 19120d421531d439fce53c77c081c775
+      size: 368
+    - path: data/processed/timeseries_clean.csv
+      hash: md5
+      md5: 2dc898e2e73fe76561414616d1afd38c
+      size: 8202

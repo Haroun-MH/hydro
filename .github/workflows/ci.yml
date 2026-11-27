@@ -15,3 +15,9 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - run: python -m compileall -q src
       - run: python -m unittest discover -s tests -v
+      - name: Exécuter le pipeline sur un échantillon réduit
+        env:
+          HYDRO_DAYS: "1"
+        run: |
+          dvc init --no-scm
+          dvc repro

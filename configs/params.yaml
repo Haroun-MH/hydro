@@ -7,6 +7,9 @@ interpolation_limit: 3
 max_cloud_cover: 30
 image_size: [128, 128]
 max_products: 5
+latitude: 48.84469
+longitude: 2.365511
+radius_km: 20
 paths:
   timeseries_clean: data/processed/timeseries_clean.csv
   image_dir: data/processed/images
