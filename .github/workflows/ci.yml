@@ -18,6 +18,4 @@ jobs:
       - name: Exécuter le pipeline sur un échantillon réduit
         env:
           HYDRO_DAYS: "1"
-        run: |
-          dvc init --no-scm
-          dvc repro
+        run: dvc repro
