@@ -53,6 +53,13 @@ dvc repro
 La sortie principale est `data/processed/timeseries_clean.csv`. Les statistiques
 sont écrites dans `data/processed/quality_report.json`.
 
+Le guide détaillé de la Tâche 3, avec la carte des fichiers et les limites
+actuelles, est disponible dans `rapport_tache3_guide.pdf`. Pour le régénérer :
+
+```bash
+python docs/generate_report.py
+```
+
 ## Qualité et tests
 
 ```bash

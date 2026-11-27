@@ -1,48 +1,37 @@
 # Checklist — Projet 3 « Prévision de crues »
 
-## Fait
+## Réalisé et vérifié
 
-- [x] Documentation des sources Hub'Eau, Sentinel-1 et Sentinel-2.
-- [x] Collecte Hub'Eau automatisée.
+- [x] Sources et modalités documentées dans `docs/sources.md`.
+- [x] Collecte Hub'Eau automatisée avec pagination et reprises sur erreurs temporaires.
 - [x] Nettoyage des dates, doublons et valeurs invalides.
 - [x] Conversion de H en mètres et de Q en m³/s.
-- [x] Rééchantillonnage toutes les 10 minutes.
-- [x] Interpolation limitée et indicateurs de valeurs manquantes.
+- [x] Rééchantillonnage à 10 minutes, interpolation limitée et indicateurs de données manquantes.
 - [x] Génération de `data/processed/timeseries_clean.csv`.
 - [x] Configuration externalisée dans `configs/params.yaml`.
-- [x] Variables sensibles prévues dans `.env`.
-- [x] Orchestration déclarative du pipeline avec `dvc.yaml` et commandes `make pipeline`.
-- [x] Contrôles qualité inter-modaux et découpage chronologique.
-- [x] Rapport de qualité JSON et logs structurés du pipeline.
-- [x] README d'installation, récupération des données et démonstration.
-- [x] Fiche de données (`DATA_CARD.md`) avec sources, licences, volumes et biais.
-- [x] Prototype de module de fusion en NumPy, avec test unitaire des dimensions.
-- [x] Code de recherche, authentification et téléchargement Copernicus configuré.
-- [x] Index multimodal automatique et explicitement marqué lorsque l'image est absente.
-- [x] Fiche de données et README avec récupération DVC.
-- [x] Tests qualité et intégration continue.
-- [x] Rapport DataOps dans `rapport_dataops_projet3.md`.
-- [x] Étude bibliographique de fusion dans `docs/partie_b_fusion.md`.
-- [x] Proposition d'algorithme dans `docs/partie_b3_algorithme.md`.
-- [x] PDFs générés avec une mise en page simple.
+- [x] Rapport de qualité JSON et validations hydrométriques.
+- [x] Étape pipeline déclarée dans `dvc.yaml`, avec lock `dvc.lock`.
+- [x] DVC initialisé avec un remote local; `dvc repro` et `dvc push` vérifiés localement.
+- [x] CI GitHub : compilation, tests et exécution DVC; dernier workflow réussi.
+- [x] Six tests unitaires passent dans `tests/test_pipeline.py`.
+- [x] README et fiche de données disponibles dans `README.md` et `DATA_CARD.md`.
+- [x] Étude bibliographique dans `docs/partie_b_fusion.md`.
+- [x] Proposition d'architecture et d'algorithme dans `docs/partie_b3_algorithme.md`.
+- [x] Prototype NumPy de concaténation masquée et test de dimensions dans `src/fusion.py`.
+- [x] Guide détaillé PDF et générateur dans `rapport_tache3_guide.pdf` et `docs/generate_report.py`.
 
-## Commencé mais incomplet
+## Implémenté, mais dépendant des données ou accès externes
 
-- [ ] `src/satellite.py` : collecte Sentinel-1/2 implémentée mais nécessite des identifiants Copernicus.
-- [ ] Partie B.3 : architecture définie, mais modèle non codé ni entraîné.
-- [ ] Pipeline multimodal : préparation prévue, mais dépendante des images satellite.
-- [ ] Rapport qualité intermodal : structure prévue, mais impossible sans images.
+- [ ] Recherche OAuth2 et téléchargement Sentinel-1/2 codés dans `src/satellite.py`, mais non validés sur un compte Copernicus réel.
+- [ ] Index intermodal produit par `src/alignment.py`; il marque les images absentes. Aucun produit réel n'a encore été aligné.
+- [ ] Le remote DVC configuré dans `.dvc/config` est local. Un stockage partagé (Drive, S3 ou dossier partagé) doit être configuré pour le partage entre collaborateurs.
 
-## Pas encore fait
+## Non réalisé à ce stade
 
-- [ ] Compte et accès Copernicus.
-- [ ] Téléchargement des images Sentinel-1/2.
-- [ ] Préparation des images en 128 × 128.
-- [ ] Création de `data/processed/index.csv`.
-- [ ] Alignement temporel images/H/Q.
-- [ ] Implémentation PyTorch du modèle de fusion.
-- [ ] Entraînement et comparaison des baselines.
-- [ ] Évaluation et études d'ablation.
-- [ ] Versionnement des données avec DVC.
-- [ ] Stockage distant des données.
-- [ ] Fusion, entraînement et évaluation finaux.
+- [ ] Collecte de produits Copernicus réels (nécessite `CDSE_CLIENT_ID` et `CDSE_CLIENT_SECRET`).
+- [ ] Traitement géospatial des produits bruts, masquage nuages/qualité, recadrage et génération d'images 128 × 128.
+- [ ] Indexation/alignement validé avec de vraies images et une tolérance temporelle adaptée.
+- [ ] Implémentation PyTorch des encodeurs GRU/ResNet et de la tête de prédiction.
+- [ ] Entraînement, baselines, évaluation chronologique et études d'ablation sur des données multimodales.
+- [ ] Remote DVC distant configuré et testé depuis une seconde machine.
+- [ ] Démonstration complète de la collecte et de la fusion sur des données satellite réelles.
