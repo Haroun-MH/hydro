@@ -35,10 +35,52 @@ periode:
   date_debut: "1991-10-11"
   date_fin: "today"
 
+# Météo-France (pluie quotidienne) via le jeu data.gouv.fr
+# Les URL sont celles des ressources officielles : jamais écrites dans le code.
+meteofrance:
+  catalog_url: "https://www.data.gouv.fr/datasets/donnees-climatologiques-de-base-quotidiennes/"
+  base_url: "https://meteofrance.s3.sbg.io.cloud.ovh.net/data/synchro_ftp/BASE/QUOT"
+  separateur: ";"
+  timeout_s: 30
+  archives:
+    - url: "Q_91_previous-1950-2024_RR-T-Vent.csv.gz"
+      sortie: "data/raw/weather/pipeline/meteo_france_daily/Q_91_previous-1950-2024_RR-T-Vent.csv.gz"
+    - url: "Q_91_latest-2025-2026_RR-T-Vent.csv.gz"
+      sortie: "data/raw/weather/pipeline/meteo_france_daily/Q_91_latest-2025-2026_RR-T-Vent.csv.gz"
+    - url: "Q_94_previous-1950-2024_RR-T-Vent.csv.gz"
+      sortie: "data/raw/weather/pipeline/meteo_france_daily/Q_94_previous-1950-2024_RR-T-Vent.csv.gz"
+    - url: "Q_94_latest-2025-2026_RR-T-Vent.csv.gz"
+      sortie: "data/raw/weather/pipeline/meteo_france_daily/Q_94_latest-2025-2026_RR-T-Vent.csv.gz"
+  champs:
+    station: "NUM_POSTE"
+    nom_station: "NOM_USUEL"
+    latitude: "LAT"
+    longitude: "LON"
+    date: "AAAAMMJJ"
+    pluie: "RR"
+    qualite: "QRR"
+    format_source_date: "%Y%m%d"
+    format_sortie_date: "%Y-%m-%d"
+  colonnes_sortie:
+    date: "date"
+    station_id: "station_id"
+    station_name: "station_name"
+    latitude: "latitude"
+    longitude: "longitude"
+    precipitation: "precipitation_mm"
+    quality: "precipitation_quality"
+  station_orly: "91027002"
+
+# Période de la pluie ("today" = jusqu'à aujourd'hui)
+periode_pluie:
+  date_debut: "1950-01-01"
+  date_fin: "today"
+
 # Fichiers de sortie du pipeline (nouveau sous-dossier "pipeline",
 # pour ne jamais écraser les fichiers existants)
 sorties:
   ablon_niveau_brut_csv: "data/raw/hydrometry/pipeline/ablon_hixnj_raw.csv"
+  pluie_orly_csv: "data/raw/weather/pipeline/orly_daily_precipitation.csv"
 
 # Réglages du modèle de prévision — à compléter plus tard
 modele: {}
