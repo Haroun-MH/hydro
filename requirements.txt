@@ -17,3 +17,7 @@ dvc
 
 # Téléchargements sur le web (Hub'Eau, Météo-France, Copernicus)
 requests
+
+# Catalogue et accès aux images satellite (Microsoft Planetary Computer)
+pystac-client
+planetary-computer

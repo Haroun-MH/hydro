@@ -81,9 +81,79 @@ periode_pluie:
 sorties:
   ablon_niveau_brut_csv: "data/raw/hydrometry/pipeline/ablon_hixnj_raw.csv"
   pluie_orly_csv: "data/raw/weather/pipeline/orly_daily_precipitation.csv"
+  images_satellite_pipeline: "data/interim/satellite/pipeline"
+  manifeste_satellite_pipeline: "data/interim/satellite/pipeline/manifest.csv"
 
 # Réglages du modèle de prévision — à compléter plus tard
 modele: {}
 
-# Réglages des images satellite (zone, dates) — à compléter plus tard
-satellite: {}
+# Images satellite Sentinel-1 / Sentinel-2 (catalogue Microsoft Planetary Computer)
+# Chaque série liste les identifiants exacts des scènes à récupérer
+# (reproduction des 28 scènes des manifestes) ; zone, bandes et découpage
+# sont ceux des manifestes d'origine.
+satellite:
+  stac_url: "https://planetarycomputer.microsoft.com/api/stac/v1"
+  source: "Microsoft Planetary Computer STAC/Data API"
+  crs_sortie: "EPSG:4326"
+  bande_alpha: "alpha"
+  reechantillonnage: "bilinear"
+  format_horodatage_fichier: "%Y%m%d_%H%M"
+  timeout_s: 30
+  series:
+    - nom: "sentinel1_2016_ablon"
+      collection: "sentinel-1-rtc"
+      scene_ids:
+        - "S1A_IW_GRDH_1SDV_20160531T174006_20160531T174031_011506_0118C1_rtc"
+        - "S1A_IW_GRDH_1SDV_20160604T055850_20160604T055915_011557_011A5D_rtc"
+        - "S1A_IW_GRDH_1SDV_20160609T060659_20160609T060728_011630_011C9C_rtc"
+        - "S1A_IW_GRDH_1SDV_20160710T055852_20160710T055917_012082_012B14_rtc"
+        - "S1A_IW_GRDH_1SDV_20160808T060711_20160808T060736_012505_013900_rtc"
+        - "S1B_IW_GRDH_1SDV_20170719T173946_20170719T174011_006560_00B88F_rtc"
+        - "S1A_IW_GRDH_1SDV_20170806T174018_20170806T174043_017806_01DD7A_rtc"
+      bbox_wgs84: [2.35, 48.59, 2.55, 48.74]
+      bandes: ["vv", "vh"]
+      pixels: [512, 512]
+      prefixe_sortie: "S1_ablon_2016"
+    - nom: "paris_2018_s1"
+      collection: "sentinel-1-rtc"
+      scene_ids:
+        - "S1B_IW_GRDH_1SDV_20180201T174755_20180201T174820_009433_010F44_rtc"
+        - "S1B_IW_GRDH_1SDV_20180131T055830_20180131T055855_009411_010E90_rtc"
+        - "S1A_IW_GRDH_1SDV_20180130T060711_20180130T060736_020380_022D20_rtc"
+        - "S1B_IW_GRDH_1SDV_20180127T173946_20180127T174011_009360_010CDE_rtc"
+        - "S1A_IW_GRDH_1SDV_20180126T174837_20180126T174902_020329_022B8C_rtc"
+        - "S1A_IW_GRDH_1SDV_20180125T055902_20180125T055927_020307_022AD6_rtc"
+        - "S1B_IW_GRDH_1SDV_20180124T060624_20180124T060649_009309_010B3B_rtc"
+        - "S1A_IW_GRDH_1SDV_20180121T174017_20180121T174042_020256_02293B_rtc"
+        - "S1B_IW_GRDH_1SDV_20180120T174756_20180120T174821_009258_01098B_rtc"
+      bbox_wgs84: [2.2, 48.75, 2.5, 48.95]
+      bandes: ["vv", "vh"]
+      pixels: [256, 256]
+      prefixe_sortie: "S1_paris_2018"
+    - nom: "paris_2018_s2"
+      collection: "sentinel-2-l2a"
+      scene_ids:
+        - "S2A_MSIL2A_20180131T105251_R051_T31UDQ_20201014T102147"
+        - "S2B_MSIL2A_20180129T110309_R094_T31UDQ_20201014T095604"
+        - "S2B_MSIL2A_20180126T105319_R051_T31UDQ_20210517T050600"
+        - "S2A_MSIL2A_20180124T110331_R094_T31UDQ_20201014T081940"
+        - "S2A_MSIL2A_20180121T105341_R051_T31UDQ_20201025T213423"
+      bbox_wgs84: [2.2, 48.75, 2.5, 48.95]
+      bandes: ["B02", "B03", "B04", "B08"]
+      pixels: [256, 256]
+      prefixe_sortie: "S2_paris_2018"
+      reechantillonnage: "nearest"
+    - nom: "draveil_2018_s1"
+      collection: "sentinel-1-rtc"
+      scene_ids:
+        - "S1B_IW_GRDH_1SDV_20180131T055830_20180131T055855_009411_010E90_rtc"
+        - "S1A_IW_GRDH_1SDV_20180130T060711_20180130T060736_020380_022D20_rtc"
+        - "S1B_IW_GRDH_1SDV_20180127T173946_20180127T174011_009360_010CDE_rtc"
+        - "S1A_IW_GRDH_1SDV_20180125T055902_20180125T055927_020307_022AD6_rtc"
+        - "S1B_IW_GRDH_1SDV_20180124T060649_20180124T060714_009309_010B3B_rtc"
+        - "S1B_IW_GRDH_1SDV_20180124T060624_20180124T060649_009309_010B3B_rtc"
+        - "S1A_IW_GRDH_1SDV_20180121T174017_20180121T174042_020256_02293B_rtc"
+      bbox_wgs84: [2.35, 48.59, 2.55, 48.74]
+      bandes: ["vv", "vh"]
+      pixels: [512, 512]
+      prefixe_sortie: "S1_draveil_2018"
