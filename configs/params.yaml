@@ -16,8 +16,29 @@ data:
     tableau_prevision: data/processed/alignment/seine_next_day_training_20070101_20241230.csv
     ablon_harmonise: data/processed/hydrometry/ablon_hixnj_reference_harmonized.csv
 
-# Stations de mesure (codes Hub'Eau) — à compléter plus tard
-stations: {}
+# API Hub'Eau (niveaux d'eau) — réglages du téléchargement
+hubeau:
+  base_url: "https://hubeau.eaufrance.fr/api/v2/hydrometrie"
+  ressource: "obs_elab"
+  taille_page: 20000
+  pages_max: 50
+  timeout_s: 30
+
+# Stations de mesure (codes Hub'Eau)
+stations:
+  ablon:
+    code_station: "F468000101"
+    grandeur: "HIXnJ"
+
+# Période de téléchargement ("today" = jusqu'à aujourd'hui)
+periode:
+  date_debut: "1991-10-11"
+  date_fin: "today"
+
+# Fichiers de sortie du pipeline (nouveau sous-dossier "pipeline",
+# pour ne jamais écraser les fichiers existants)
+sorties:
+  ablon_niveau_brut_csv: "data/raw/hydrometry/pipeline/ablon_hixnj_raw.csv"
 
 # Réglages du modèle de prévision — à compléter plus tard
 modele: {}
