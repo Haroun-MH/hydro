@@ -1,0 +1,17 @@
+# Squelette DVC — structure de base, sans étapes complètes pour l'instant.
+# Une étape type aura 3 parties :
+#   cmd  : la commande à lancer
+#   deps : les fichiers dont elle dépend
+#   outs : les fichiers qu'elle produit
+#
+# Exemple (commenté, à adapter plus tard) :
+#
+# stages:
+#   telecharger_niveaux:
+#     cmd: python -m src.ingestion.water_level_hubeau
+#     deps:
+#       - src/ingestion/water_level_hubeau.py
+#     outs:
+#       - data/raw/hydrometry
+
+stages: {}

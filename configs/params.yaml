@@ -1,0 +1,26 @@
+# Paramètres du projet — Seine à Ablon
+# Squelette : sections vides à compléter plus tard. Pas de code ici, seulement des réglages.
+
+# Chemins des données actuelles (rien à modifier, juste pour s'y retrouver)
+data:
+  raw:
+    hydrometrie: data/raw/hydrometry
+    meteo: data/raw/weather
+    images_satellite: data/raw/satellite
+    cartes_crue: data/raw/flood_extent
+  interim:
+    satellite_2016: data/interim/satellite/sentinel1_2016
+    satellite_paris_2018: data/interim/satellite/paris_2018_flood
+    satellite_draveil_2018: data/interim/satellite/draveil_2018_flood
+  processed:
+    tableau_prevision: data/processed/alignment/seine_next_day_training_20070101_20241230.csv
+    ablon_harmonise: data/processed/hydrometry/ablon_hixnj_reference_harmonized.csv
+
+# Stations de mesure (codes Hub'Eau) — à compléter plus tard
+stations: {}
+
+# Réglages du modèle de prévision — à compléter plus tard
+modele: {}
+
+# Réglages des images satellite (zone, dates) — à compléter plus tard
+satellite: {}

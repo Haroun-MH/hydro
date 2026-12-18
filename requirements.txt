@@ -1,0 +1,19 @@
+# Outils pour analyser les données (tableaux)
+pandas
+numpy
+
+# Outils pour les cartes et images satellite
+geopandas
+rasterio
+
+# Lecture des fichiers de configuration YAML
+pyyaml
+
+# Tests automatiques
+pytest
+
+# Suivi des versions de données
+dvc
+
+# Téléchargements sur le web (Hub'Eau, Météo-France, Copernicus)
+requests
