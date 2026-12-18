@@ -76,6 +76,64 @@ periode_pluie:
   date_debut: "1950-01-01"
   date_fin: "today"
 
+# Cartes de crue Copernicus (EMSR265 crue 2018, EMSN028 crue 2016)
+# URL officielles des produits ; taille_octets = taille des fichiers locaux
+# (lue sur le disque), utilisée comme contrôle "téléchargement complet".
+copernicus_flood:
+  timeout_s: 60
+  taille_bloc_octets: 8192
+  extraire_zip: true
+  dossier_extraction: "extracted"
+  archives:
+    # EMSR265 — Draveil (zone proche d'Ablon), 3 suivis de crue
+    - activation: "EMSR265"
+      zone: "01DRAVEIL"
+      url: "https://cems-mapping-website.s3.eu-west-1.amazonaws.com/static/activations/EMSR265/EMSR265_01DRAVEIL_01DELINEATION_MONIT01_v1_vector.zip"
+      sortie: "data/raw/flood_extent/pipeline/EMSR265/EMSR265_01DRAVEIL_01DELINEATION_MONIT01_v1_vector.zip"
+      taille_octets: 497438
+    - activation: "EMSR265"
+      zone: "01DRAVEIL"
+      url: "https://cems-mapping-website.s3.eu-west-1.amazonaws.com/static/activations/EMSR265/EMSR265_01DRAVEIL_01DELINEATION_MONIT02_v1_vector.zip"
+      sortie: "data/raw/flood_extent/pipeline/EMSR265/EMSR265_01DRAVEIL_01DELINEATION_MONIT02_v1_vector.zip"
+      taille_octets: 362832
+    - activation: "EMSR265"
+      zone: "01DRAVEIL"
+      url: "https://cems-mapping-website.s3.eu-west-1.amazonaws.com/static/activations/EMSR265/EMSR265_01DRAVEIL_01DELINEATION_MONIT03_v1_vector.zip"
+      sortie: "data/raw/flood_extent/pipeline/EMSR265/EMSR265_01DRAVEIL_01DELINEATION_MONIT03_v1_vector.zip"
+      taille_octets: 1301121
+    # EMSR265 — Créteil / Paris / vue d'ensemble
+    - activation: "EMSR265"
+      zone: "02CRETEIL"
+      url: "https://cems-mapping-website.s3.eu-west-1.amazonaws.com/static/activations/EMSR265/EMSR265_02CRETEIL_01DELINEATION_MAP_v1_vector.zip"
+      sortie: "data/raw/flood_extent/pipeline/EMSR265/EMSR265_02CRETEIL_01DELINEATION_MAP_v1_vector.zip"
+      taille_octets: 501718
+    - activation: "EMSR265"
+      zone: "03PARIS"
+      url: "https://cems-mapping-website.s3.eu-west-1.amazonaws.com/static/activations/EMSR265/EMSR265_03PARIS_01DELINEATION_MAP_v1_vector.zip"
+      sortie: "data/raw/flood_extent/pipeline/EMSR265/EMSR265_03PARIS_01DELINEATION_MAP_v1_vector.zip"
+      taille_octets: 2108302
+    - activation: "EMSR265"
+      zone: "03PARIS"
+      url: "https://cems-mapping-website.s3.eu-west-1.amazonaws.com/static/activations/EMSR265/EMSR265_03PARIS_01DELINEATION_MAP_v1_200dpi.pdf"
+      sortie: "data/raw/flood_extent/pipeline/EMSR265/EMSR265_03PARIS_01DELINEATION_MAP_v1_200dpi.pdf"
+      taille_octets: 12339102
+    - activation: "EMSR265"
+      zone: "06PARISOVERVIEW"
+      url: "https://cems-mapping-website.s3.eu-west-1.amazonaws.com/static/activations/EMSR265/EMSR265_06PARISOVERVIEW_01DELINEATION_MONIT01_v2_vector.zip"
+      sortie: "data/raw/flood_extent/pipeline/EMSR265/EMSR265_06PARISOVERVIEW_01DELINEATION_MONIT01_v2_vector.zip"
+      taille_octets: 9534570
+    - activation: "EMSR265"
+      zone: "06PARISOVERVIEW"
+      url: "https://cems-mapping-website.s3.eu-west-1.amazonaws.com/static/activations/EMSR265/EMSR265_06PARISOVERVIEW_01DELINEATION_MONIT02_v2_vector.zip"
+      sortie: "data/raw/flood_extent/pipeline/EMSR265/EMSR265_06PARISOVERVIEW_01DELINEATION_MONIT02_v2_vector.zip"
+      taille_octets: 9665602
+    # EMSN028 — crue 2016, gros paquet géodatabase de toute la zone
+    - activation: "EMSN028"
+      zone: "AOI_FRANCE"
+      url: "https://mapping.emergency.copernicus.eu/download/EMSN028/EMNS028_AOI_FRANCE_utm31n.gdb.zip"
+      sortie: "data/raw/flood_extent/pipeline/EMSN028/EMNS028_AOI_FRANCE_utm31n.gdb.zip"
+      taille_octets: 155898548
+
 # Fichiers de sortie du pipeline (nouveau sous-dossier "pipeline",
 # pour ne jamais écraser les fichiers existants)
 sorties:
@@ -83,6 +141,8 @@ sorties:
   pluie_orly_csv: "data/raw/weather/pipeline/orly_daily_precipitation.csv"
   images_satellite_pipeline: "data/interim/satellite/pipeline"
   manifeste_satellite_pipeline: "data/interim/satellite/pipeline/manifest.csv"
+  cartes_crue_pipeline: "data/raw/flood_extent/pipeline"
+  manifeste_cartes_crue_pipeline: "data/raw/flood_extent/pipeline/manifest.csv"
 
 # Réglages du modèle de prévision — à compléter plus tard
 modele: {}
