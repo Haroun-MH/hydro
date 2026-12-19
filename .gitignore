@@ -2,8 +2,18 @@
 .venv/
 venv/
 
-# Local-only data (downloaded/derived datasets)
-/data/
+# Donnees : versionnees avec DVC, jamais dans Git.
+# On ignore tout le contenu de data/, mais on garde l'arborescence et
+# les pointeurs *.dvc (petits fichiers texte) pour qu'un tiers puisse
+# cloner le depot puis recuperer les donnees avec "dvc pull".
+/data/**
+!/data/**/
+!/data/**/*.dvc
+!/data/**/.gitignore
+
+# Dossiers reproductibles par le code (modules ingestion) :
+# jamais versionnes, ni dans Git ni avec DVC.
+/data/**/pipeline/
 
 # Reference material (PDFs and other large local files)
 /resources/

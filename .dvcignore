@@ -1,0 +1,7 @@
+# Add patterns of files dvc should ignore, which could improve
+# the performance. Learn more at
+# https://dvc.org/doc/user-guide/dvcignore
+
+# Dossiers reproductibles par le code (modules ingestion) :
+# exclus du suivi DVC (pas de hash, pas de push, pas de pull).
+data/**/pipeline

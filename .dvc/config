@@ -1,0 +1,5 @@
+[core]
+    remote = gdrive
+['remote "gdrive"']
+    url = gdrive://1XVgpVKvllTvuN26LW9EGTQtbVAmTiwgp
+    gdrive_acknowledge_abuse = true
