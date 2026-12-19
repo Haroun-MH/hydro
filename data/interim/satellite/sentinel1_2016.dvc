@@ -1,0 +1,6 @@
+outs:
+- md5: 859e7055da656e44e4f83b13521f06f8.dir
+  size: 14934168
+  nfiles: 17
+  hash: md5
+  path: sentinel1_2016

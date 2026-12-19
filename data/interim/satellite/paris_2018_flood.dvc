@@ -1,0 +1,6 @@
+outs:
+- md5: fb0b6b17d04cd4420be98a96595970b4.dir
+  size: 27065876
+  nfiles: 29
+  hash: md5
+  path: paris_2018_flood

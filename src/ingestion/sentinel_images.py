@@ -194,3 +194,11 @@ def run(chemin_config, client=None, signer=None):
                 }
             )
     return ecrire_manifest(lignes, config["sorties"]["manifeste_satellite_pipeline"])
+
+
+if __name__ == "__main__":
+    import sys
+
+    if len(sys.argv) != 2:
+        sys.exit("Usage : python sentinel_images.py <chemin_config>")
+    print(run(sys.argv[1]))

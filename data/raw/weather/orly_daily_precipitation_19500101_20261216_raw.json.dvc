@@ -1,0 +1,5 @@
+outs:
+- md5: 7852801c5b9bea6ecc1060fcdbf05f66
+  size: 807
+  hash: md5
+  path: orly_daily_precipitation_19500101_20261216_raw.json

@@ -105,3 +105,11 @@ def run(chemin_config, session=None):
     chemins = telecharger_archives(config, session=session)
     tableau = extraire_pluie(config, chemins)
     return enregistrer_csv(tableau, config["sorties"]["pluie_orly_csv"])
+
+
+if __name__ == "__main__":
+    import sys
+
+    if len(sys.argv) != 2:
+        sys.exit("Usage : python weather_meteofrance.py <chemin_config>")
+    print(run(sys.argv[1]))

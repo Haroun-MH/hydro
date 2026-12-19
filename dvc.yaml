@@ -1,17 +1,59 @@
-# Squelette DVC — structure de base, sans étapes complètes pour l'instant.
-# Une étape type aura 3 parties :
-#   cmd  : la commande à lancer
-#   deps : les fichiers dont elle dépend
-#   outs : les fichiers qu'elle produit
-#
-# Exemple (commenté, à adapter plus tard) :
-#
-# stages:
-#   telecharger_niveaux:
-#     cmd: python -m src.ingestion.water_level_hubeau
-#     deps:
-#       - src/ingestion/water_level_hubeau.py
-#     outs:
-#       - data/raw/hydrometry
+# Pipeline de données — une étape par source (modules de src/ingestion/).
+# Chaque étape lit configs/params.yaml : seules les sections de paramètres
+# déclarées ci-dessous déclenchent l'étape quand elles changent.
+# Les sorties sont les sous-dossiers pipeline/ : elles sont reproductibles
+# par le code, donc non mises en cache DVC (cache: false) et jamais
+# poussées vers le stockage distant.
+stages:
+  niveau_eau:
+    cmd: .venv\Scripts\python.exe src\ingestion\water_level_hubeau.py configs\params.yaml
+    deps:
+      - src/ingestion/water_level_hubeau.py
+    params:
+      - configs/params.yaml:
+          - hubeau
+          - stations
+          - periode
+          - sorties.ablon_niveau_brut_csv
+    outs:
+      - data/raw/hydrometry/pipeline:
+          cache: false
 
-stages: {}
+  pluie:
+    cmd: .venv\Scripts\python.exe src\ingestion\weather_meteofrance.py configs\params.yaml
+    deps:
+      - src/ingestion/weather_meteofrance.py
+    params:
+      - configs/params.yaml:
+          - meteofrance
+          - periode_pluie
+          - sorties.pluie_orly_csv
+    outs:
+      - data/raw/weather/pipeline:
+          cache: false
+
+  images_satellite:
+    cmd: .venv\Scripts\python.exe src\ingestion\sentinel_images.py configs\params.yaml
+    deps:
+      - src/ingestion/sentinel_images.py
+    params:
+      - configs/params.yaml:
+          - satellite
+          - sorties.images_satellite_pipeline
+          - sorties.manifeste_satellite_pipeline
+    outs:
+      - data/interim/satellite/pipeline:
+          cache: false
+
+  cartes_crue:
+    cmd: .venv\Scripts\python.exe src\ingestion\flood_maps_copernicus.py configs\params.yaml
+    deps:
+      - src/ingestion/flood_maps_copernicus.py
+    params:
+      - configs/params.yaml:
+          - copernicus_flood
+          - sorties.cartes_crue_pipeline
+          - sorties.manifeste_cartes_crue_pipeline
+    outs:
+      - data/raw/flood_extent/pipeline:
+          cache: false

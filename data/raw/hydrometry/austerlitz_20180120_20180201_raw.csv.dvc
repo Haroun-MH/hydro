@@ -1,0 +1,5 @@
+outs:
+- md5: 8a77aac5bfbf1f9a467815bdbec68ccc
+  size: 4430
+  hash: md5
+  path: austerlitz_20180120_20180201_raw.csv

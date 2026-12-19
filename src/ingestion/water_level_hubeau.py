@@ -81,3 +81,11 @@ def run(chemin_config, session=None):
     config = charger_config(chemin_config)
     tableau = telecharger_niveau(config, session=session)
     return enregistrer_csv(tableau, config["sorties"]["ablon_niveau_brut_csv"])
+
+
+if __name__ == "__main__":
+    import sys
+
+    if len(sys.argv) != 2:
+        sys.exit("Usage : python water_level_hubeau.py <chemin_config>")
+    print(run(sys.argv[1]))

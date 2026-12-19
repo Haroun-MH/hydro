@@ -1,0 +1,6 @@
+outs:
+- md5: 062191ee6214dae1f4b8775482eccdcb.dir
+  size: 6640311
+  nfiles: 111
+  hash: md5
+  path: copernicus_emsr265_draveil

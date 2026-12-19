@@ -1,0 +1,5 @@
+outs:
+- md5: 9f44291f477f68429c556ba719d1555c
+  size: 1828309
+  hash: md5
+  path: orly_daily_precipitation_19500101_20261216_raw.csv

@@ -1,0 +1,6 @@
+outs:
+- md5: 4c1b613da0014f173b133586d9f1a574.dir
+  size: 155898548
+  nfiles: 1
+  hash: md5
+  path: copernicus_emsn028_2016

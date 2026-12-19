@@ -109,3 +109,11 @@ def run(chemin_config, session=None):
     return ecrire_manifest(
         lignes, config["sorties"]["manifeste_cartes_crue_pipeline"]
     )
+
+
+if __name__ == "__main__":
+    import sys
+
+    if len(sys.argv) != 2:
+        sys.exit("Usage : python flood_maps_copernicus.py <chemin_config>")
+    print(run(sys.argv[1]))

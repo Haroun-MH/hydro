@@ -1,0 +1,6 @@
+outs:
+- md5: 3214781a855453f64a40dfc9da0941e1.dir
+  size: 88250017
+  nfiles: 77
+  hash: md5
+  path: copernicus_emsr265_paris

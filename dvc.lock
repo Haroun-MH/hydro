@@ -1,0 +1,312 @@
+schema: '2.0'
+stages:
+  niveau_eau:
+    cmd: .venv\Scripts\python.exe src\ingestion\water_level_hubeau.py 
+      configs\params.yaml
+    deps:
+    - path: src/ingestion/water_level_hubeau.py
+      hash: md5
+      md5: 8c8013cc799fbea01c96e1cffe64fb08
+      size: 2984
+    params:
+      configs/params.yaml:
+        hubeau:
+          base_url: https://hubeau.eaufrance.fr/api/v2/hydrometrie
+          ressource: obs_elab
+          taille_page: 20000
+          pages_max: 50
+          timeout_s: 30
+        periode:
+          date_debut: '1991-10-11'
+          date_fin: today
+        sorties.ablon_niveau_brut_csv: 
+          data/raw/hydrometry/pipeline/ablon_hixnj_raw.csv
+        stations:
+          ablon:
+            code_station: F468000101
+            grandeur: HIXnJ
+    outs:
+    - path: data/raw/hydrometry/pipeline
+      hash: md5
+      md5: 0aeedde41b2aeb50eda22723c7fa1f99.dir
+      size: 1792980
+      nfiles: 1
+  cartes_crue:
+    cmd: .venv\Scripts\python.exe src\ingestion\flood_maps_copernicus.py 
+      configs\params.yaml
+    deps:
+    - path: configs/params.yaml
+      hash: md5
+      md5: be11b979ca75f4080deaa24867eea378
+      size: 10601
+    - path: src/ingestion/flood_maps_copernicus.py
+      hash: md5
+      md5: ad62753f50b71e8a0bdfdfdb395936b2
+      size: 4186
+    params:
+      configs/params.yaml:
+        copernicus_flood:
+          timeout_s: 60
+          taille_bloc_octets: 8192
+          extraire_zip: true
+          dossier_extraction: extracted
+          archives:
+          - activation: EMSR265
+            zone: 01DRAVEIL
+            url: 
+              https://cems-mapping-website.s3.eu-west-1.amazonaws.com/static/activations/EMSR265/EMSR265_01DRAVEIL_01DELINEATION_MONIT01_v1_vector.zip
+            sortie: 
+              data/raw/flood_extent/pipeline/EMSR265/EMSR265_01DRAVEIL_01DELINEATION_MONIT01_v1_vector.zip
+            taille_octets: 497438
+          - activation: EMSR265
+            zone: 01DRAVEIL
+            url: 
+              https://cems-mapping-website.s3.eu-west-1.amazonaws.com/static/activations/EMSR265/EMSR265_01DRAVEIL_01DELINEATION_MONIT02_v1_vector.zip
+            sortie: 
+              data/raw/flood_extent/pipeline/EMSR265/EMSR265_01DRAVEIL_01DELINEATION_MONIT02_v1_vector.zip
+            taille_octets: 362832
+          - activation: EMSR265
+            zone: 01DRAVEIL
+            url: 
+              https://cems-mapping-website.s3.eu-west-1.amazonaws.com/static/activations/EMSR265/EMSR265_01DRAVEIL_01DELINEATION_MONIT03_v1_vector.zip
+            sortie: 
+              data/raw/flood_extent/pipeline/EMSR265/EMSR265_01DRAVEIL_01DELINEATION_MONIT03_v1_vector.zip
+            taille_octets: 1301121
+          - activation: EMSR265
+            zone: 02CRETEIL
+            url: 
+              https://cems-mapping-website.s3.eu-west-1.amazonaws.com/static/activations/EMSR265/EMSR265_02CRETEIL_01DELINEATION_MAP_v1_vector.zip
+            sortie: 
+              data/raw/flood_extent/pipeline/EMSR265/EMSR265_02CRETEIL_01DELINEATION_MAP_v1_vector.zip
+            taille_octets: 501718
+          - activation: EMSR265
+            zone: 03PARIS
+            url: 
+              https://cems-mapping-website.s3.eu-west-1.amazonaws.com/static/activations/EMSR265/EMSR265_03PARIS_01DELINEATION_MAP_v1_vector.zip
+            sortie: 
+              data/raw/flood_extent/pipeline/EMSR265/EMSR265_03PARIS_01DELINEATION_MAP_v1_vector.zip
+            taille_octets: 2108302
+          - activation: EMSR265
+            zone: 03PARIS
+            url: 
+              https://cems-mapping-website.s3.eu-west-1.amazonaws.com/static/activations/EMSR265/EMSR265_03PARIS_01DELINEATION_MAP_v1_200dpi.pdf
+            sortie: 
+              data/raw/flood_extent/pipeline/EMSR265/EMSR265_03PARIS_01DELINEATION_MAP_v1_200dpi.pdf
+            taille_octets: 12339102
+          - activation: EMSR265
+            zone: 06PARISOVERVIEW
+            url: 
+              https://cems-mapping-website.s3.eu-west-1.amazonaws.com/static/activations/EMSR265/EMSR265_06PARISOVERVIEW_01DELINEATION_MONIT01_v2_vector.zip
+            sortie: 
+              data/raw/flood_extent/pipeline/EMSR265/EMSR265_06PARISOVERVIEW_01DELINEATION_MONIT01_v2_vector.zip
+            taille_octets: 9534570
+          - activation: EMSR265
+            zone: 06PARISOVERVIEW
+            url: 
+              https://cems-mapping-website.s3.eu-west-1.amazonaws.com/static/activations/EMSR265/EMSR265_06PARISOVERVIEW_01DELINEATION_MONIT02_v2_vector.zip
+            sortie: 
+              data/raw/flood_extent/pipeline/EMSR265/EMSR265_06PARISOVERVIEW_01DELINEATION_MONIT02_v2_vector.zip
+            taille_octets: 9665602
+          - activation: EMSN028
+            zone: AOI_FRANCE
+            url: 
+              https://mapping.emergency.copernicus.eu/download/EMSN028/EMNS028_AOI_FRANCE_utm31n.gdb.zip
+            sortie: 
+              data/raw/flood_extent/pipeline/EMSN028/EMNS028_AOI_FRANCE_utm31n.gdb.zip
+            taille_octets: 155898548
+        sorties.cartes_crue_pipeline: data/raw/flood_extent/pipeline
+        sorties.manifeste_cartes_crue_pipeline: 
+          data/raw/flood_extent/pipeline/manifest.csv
+    outs:
+    - path: data/raw/flood_extent/pipeline
+      hash: md5
+      md5: 866acf759cd928996ccbde93881b9c11.dir
+      size: 557197130
+      nfiles: 429
+  images_satellite:
+    cmd: .venv\Scripts\python.exe src\ingestion\sentinel_images.py 
+      configs\params.yaml
+    deps:
+    - path: configs/params.yaml
+      hash: md5
+      md5: be11b979ca75f4080deaa24867eea378
+      size: 10601
+    - path: src/ingestion/sentinel_images.py
+      hash: md5
+      md5: d3c62292ad08ba7ed93107a321e4db68
+      size: 7828
+    params:
+      configs/params.yaml:
+        satellite:
+          stac_url: https://planetarycomputer.microsoft.com/api/stac/v1
+          source: Microsoft Planetary Computer STAC/Data API
+          crs_sortie: EPSG:4326
+          bande_alpha: alpha
+          reechantillonnage: bilinear
+          format_horodatage_fichier: '%Y%m%d_%H%M'
+          timeout_s: 30
+          series:
+          - nom: sentinel1_2016_ablon
+            collection: sentinel-1-rtc
+            scene_ids:
+            - S1A_IW_GRDH_1SDV_20160531T174006_20160531T174031_011506_0118C1_rtc
+            - S1A_IW_GRDH_1SDV_20160604T055850_20160604T055915_011557_011A5D_rtc
+            - S1A_IW_GRDH_1SDV_20160609T060659_20160609T060728_011630_011C9C_rtc
+            - S1A_IW_GRDH_1SDV_20160710T055852_20160710T055917_012082_012B14_rtc
+            - S1A_IW_GRDH_1SDV_20160808T060711_20160808T060736_012505_013900_rtc
+            - S1B_IW_GRDH_1SDV_20170719T173946_20170719T174011_006560_00B88F_rtc
+            - S1A_IW_GRDH_1SDV_20170806T174018_20170806T174043_017806_01DD7A_rtc
+            bbox_wgs84:
+            - 2.35
+            - 48.59
+            - 2.55
+            - 48.74
+            bandes:
+            - vv
+            - vh
+            pixels:
+            - 512
+            - 512
+            prefixe_sortie: S1_ablon_2016
+          - nom: paris_2018_s1
+            collection: sentinel-1-rtc
+            scene_ids:
+            - S1B_IW_GRDH_1SDV_20180201T174755_20180201T174820_009433_010F44_rtc
+            - S1B_IW_GRDH_1SDV_20180131T055830_20180131T055855_009411_010E90_rtc
+            - S1A_IW_GRDH_1SDV_20180130T060711_20180130T060736_020380_022D20_rtc
+            - S1B_IW_GRDH_1SDV_20180127T173946_20180127T174011_009360_010CDE_rtc
+            - S1A_IW_GRDH_1SDV_20180126T174837_20180126T174902_020329_022B8C_rtc
+            - S1A_IW_GRDH_1SDV_20180125T055902_20180125T055927_020307_022AD6_rtc
+            - S1B_IW_GRDH_1SDV_20180124T060624_20180124T060649_009309_010B3B_rtc
+            - S1A_IW_GRDH_1SDV_20180121T174017_20180121T174042_020256_02293B_rtc
+            - S1B_IW_GRDH_1SDV_20180120T174756_20180120T174821_009258_01098B_rtc
+            bbox_wgs84:
+            - 2.2
+            - 48.75
+            - 2.5
+            - 48.95
+            bandes:
+            - vv
+            - vh
+            pixels:
+            - 256
+            - 256
+            prefixe_sortie: S1_paris_2018
+          - nom: paris_2018_s2
+            collection: sentinel-2-l2a
+            scene_ids:
+            - S2A_MSIL2A_20180131T105251_R051_T31UDQ_20201014T102147
+            - S2B_MSIL2A_20180129T110309_R094_T31UDQ_20201014T095604
+            - S2B_MSIL2A_20180126T105319_R051_T31UDQ_20210517T050600
+            - S2A_MSIL2A_20180124T110331_R094_T31UDQ_20201014T081940
+            - S2A_MSIL2A_20180121T105341_R051_T31UDQ_20201025T213423
+            bbox_wgs84:
+            - 2.2
+            - 48.75
+            - 2.5
+            - 48.95
+            bandes:
+            - B02
+            - B03
+            - B04
+            - B08
+            pixels:
+            - 256
+            - 256
+            prefixe_sortie: S2_paris_2018
+            reechantillonnage: nearest
+          - nom: draveil_2018_s1
+            collection: sentinel-1-rtc
+            scene_ids:
+            - S1B_IW_GRDH_1SDV_20180131T055830_20180131T055855_009411_010E90_rtc
+            - S1A_IW_GRDH_1SDV_20180130T060711_20180130T060736_020380_022D20_rtc
+            - S1B_IW_GRDH_1SDV_20180127T173946_20180127T174011_009360_010CDE_rtc
+            - S1A_IW_GRDH_1SDV_20180125T055902_20180125T055927_020307_022AD6_rtc
+            - S1B_IW_GRDH_1SDV_20180124T060649_20180124T060714_009309_010B3B_rtc
+            - S1B_IW_GRDH_1SDV_20180124T060624_20180124T060649_009309_010B3B_rtc
+            - S1A_IW_GRDH_1SDV_20180121T174017_20180121T174042_020256_02293B_rtc
+            bbox_wgs84:
+            - 2.35
+            - 48.59
+            - 2.55
+            - 48.74
+            bandes:
+            - vv
+            - vh
+            pixels:
+            - 512
+            - 512
+            prefixe_sortie: S1_draveil_2018
+        sorties.images_satellite_pipeline: data/interim/satellite/pipeline
+        sorties.manifeste_satellite_pipeline: 
+          data/interim/satellite/pipeline/manifest.csv
+    outs:
+    - path: data/interim/satellite/pipeline
+      hash: md5
+      md5: 5d85537d32a70d49b9df9d70ecc67442.dir
+      size: 54537618
+      nfiles: 29
+  pluie:
+    cmd: .venv\Scripts\python.exe src\ingestion\weather_meteofrance.py 
+      configs\params.yaml
+    deps:
+    - path: configs/params.yaml
+      hash: md5
+      md5: be11b979ca75f4080deaa24867eea378
+      size: 10601
+    - path: src/ingestion/weather_meteofrance.py
+      hash: md5
+      md5: 3739167b0f29ede7ac3b5cf70fdeda86
+      size: 4201
+    params:
+      configs/params.yaml:
+        meteofrance:
+          catalog_url: 
+            https://www.data.gouv.fr/datasets/donnees-climatologiques-de-base-quotidiennes/
+          base_url: 
+            https://meteofrance.s3.sbg.io.cloud.ovh.net/data/synchro_ftp/BASE/QUOT
+          separateur: ;
+          timeout_s: 30
+          archives:
+          - url: Q_91_previous-1950-2024_RR-T-Vent.csv.gz
+            sortie: 
+              data/raw/weather/pipeline/meteo_france_daily/Q_91_previous-1950-2024_RR-T-Vent.csv.gz
+          - url: Q_91_latest-2025-2026_RR-T-Vent.csv.gz
+            sortie: 
+              data/raw/weather/pipeline/meteo_france_daily/Q_91_latest-2025-2026_RR-T-Vent.csv.gz
+          - url: Q_94_previous-1950-2024_RR-T-Vent.csv.gz
+            sortie: 
+              data/raw/weather/pipeline/meteo_france_daily/Q_94_previous-1950-2024_RR-T-Vent.csv.gz
+          - url: Q_94_latest-2025-2026_RR-T-Vent.csv.gz
+            sortie: 
+              data/raw/weather/pipeline/meteo_france_daily/Q_94_latest-2025-2026_RR-T-Vent.csv.gz
+          champs:
+            station: NUM_POSTE
+            nom_station: NOM_USUEL
+            latitude: LAT
+            longitude: LON
+            date: AAAAMMJJ
+            pluie: RR
+            qualite: QRR
+            format_source_date: '%Y%m%d'
+            format_sortie_date: '%Y-%m-%d'
+          colonnes_sortie:
+            date: date
+            station_id: station_id
+            station_name: station_name
+            latitude: latitude
+            longitude: longitude
+            precipitation: precipitation_mm
+            quality: precipitation_quality
+          station_orly: '91027002'
+        periode_pluie:
+          date_debut: '1950-01-01'
+          date_fin: today
+        sorties.pluie_orly_csv: 
+          data/raw/weather/pipeline/orly_daily_precipitation.csv
+    outs:
+    - path: data/raw/weather/pipeline
+      hash: md5
+      md5: 01f8b5f4cf801ef86e2ee3f5ef5faa47.dir
+      size: 8480356
+      nfiles: 5

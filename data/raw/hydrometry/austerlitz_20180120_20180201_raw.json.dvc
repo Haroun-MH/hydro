@@ -1,0 +1,5 @@
+outs:
+- md5: 9b989a86cb72926d55a3e5db0c33d35e
+  size: 32567
+  hash: md5
+  path: austerlitz_20180120_20180201_raw.json

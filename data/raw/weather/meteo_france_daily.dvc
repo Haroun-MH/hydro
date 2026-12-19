@@ -1,0 +1,6 @@
+outs:
+- md5: 576e7d3dc0cb698a75fb6e248518f551.dir
+  size: 7157815
+  nfiles: 4
+  hash: md5
+  path: meteo_france_daily
