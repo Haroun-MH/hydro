@@ -15,9 +15,6 @@ pytest
 # Suivi des versions de données
 dvc
 
-# Stockage des données sur Google Drive (remote DVC)
-dvc-gdrive
-
 # Téléchargements sur le web (Hub'Eau, Météo-France, Copernicus)
 requests
 
