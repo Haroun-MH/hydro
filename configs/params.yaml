@@ -143,6 +143,8 @@ sorties:
   manifeste_satellite_pipeline: "data/interim/satellite/pipeline/manifest.csv"
   cartes_crue_pipeline: "data/raw/flood_extent/pipeline"
   manifeste_cartes_crue_pipeline: "data/raw/flood_extent/pipeline/manifest.csv"
+  fusion_index: "data/processed/fusion/index.csv"
+  embeddings_b: "data/processed/fusion/embeddings_B.npz"
 
 # Contrôles de qualité des données (tests/test_data_quality.py, lancés par
 # l'étape "validation" de dvc.yaml). Tous les seuils, colonnes attendues et
@@ -285,8 +287,9 @@ rapport:
 # Réglages du modèle de prévision — à compléter plus tard
 modele: {}
 
-# Réglages de la fusion des modalités — à compléter plus tard
-fusion: {}
+# Réglages de la fusion des modalités.
+fusion:
+  seuil_vv_db: -15.0
 
 # Réglages de l'entraînement — à compléter plus tard
 entrainement:

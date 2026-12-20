@@ -46,3 +46,6 @@ jobs:
 
       - name: Test du suivi MLflow local (sans réseau)
         run: pytest tests/test_suivi.py -q
+
+      - name: Tests des modèles et du chargement multimodal
+        run: pytest tests/test_modeles.py tests/test_dataset.py -q

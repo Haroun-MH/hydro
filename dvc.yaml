@@ -125,9 +125,7 @@ stages:
           cache: false
 
   # ---------------------------------------------------------------------------
-  # Étapes futures (A8) : places réservées, désactivées pour l'instant.
-  # Pour les activer : écrire le module correspondant, décommenter le bloc,
-  # puis lancer `dvc repro`. Aucune de ces étapes ne tourne aujourd'hui.
+  # Préparation multimodale : index quotidien et cache des indicateurs Sentinel.
   # ---------------------------------------------------------------------------
 
   # alignement:
@@ -144,21 +142,22 @@ stages:
   #     - data/processed/alignment:
   #         cache: false
 
-  # fusion:
-  #   cmd: .venv\Scripts\python.exe -m src.fusion.fusion configs\params.yaml
-  #   deps:
-  #     - src/fusion/encodeurs.py
-  #     - src/fusion/fusion.py
-  #     - src/fusion/tete.py
-  #     - data/processed/alignment
-  #     - data/interim/satellite/pipeline
-  #   params:
-  #     - configs/params.yaml:
-  #         - fusion
-  #         - validation.decoupage
-  #   outs:
-  #     - data/processed/fusion:
-  #         cache: false
+  fusion:
+    cmd: .venv\Scripts\python.exe -m src.alignment.alignement configs\params.yaml
+    deps:
+      - src/alignment/alignement.py
+      - src/models/encoders.py
+      - data/processed/alignment/seine_next_day_training_20070101_20241230.csv
+      - data/interim/satellite/pipeline
+    params:
+      - configs/params.yaml:
+          - fusion.seuil_vv_db
+          - sorties.fusion_index
+          - sorties.embeddings_b
+          - sorties.images_satellite_pipeline
+          - sorties.manifeste_satellite_pipeline
+          - validation.decoupage
+    # data/processed est déjà suivi comme un seul répertoire par data/processed.dvc.
 
   # entrainement:
   #   cmd: .venv\Scripts\python.exe -m src.training.entrainement configs\params.yaml

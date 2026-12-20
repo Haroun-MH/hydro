@@ -741,3 +741,59 @@ stages:
       hash: md5
       md5: b309f5a2e31051208ed759fae972ae50
       size: 2880
+  fusion:
+    cmd: .venv\Scripts\python.exe -m src.alignment.alignement
+      configs\params.yaml
+    deps:
+    - path: data/interim/satellite/pipeline
+      hash: md5
+      md5: 5d85537d32a70d49b9df9d70ecc67442.dir
+      size: 54537618
+      nfiles: 29
+    - path:
+        data/processed/alignment/seine_next_day_training_20070101_20241230.csv
+      hash: md5
+      md5: 3a5b8d37dc6e719793ab70374c57d140
+      size: 457824
+    - path: src/alignment/alignement.py
+      hash: md5
+      md5: bb6ecd158d674b9fbf759aa79e71c0a2
+      size: 6315
+    - path: src/models/encoders.py
+      hash: md5
+      md5: 87b70d83512de29a04c9a795cbea5f92
+      size: 1834
+    params:
+      configs/params.yaml:
+        fusion.seuil_vv_db: -15.0
+        sorties.embeddings_b: data/processed/fusion/embeddings_B.npz
+        sorties.fusion_index: data/processed/fusion/index.csv
+        sorties.images_satellite_pipeline: data/interim/satellite/pipeline
+        sorties.manifeste_satellite_pipeline:
+          data/interim/satellite/pipeline/manifest.csv
+        validation.decoupage:
+          chemin_table_entrainement:
+            data/processed/alignment/seine_next_day_training_20070101_20241230.csv
+          colonnes_attendues:
+          - input_date
+          - rain_measurement_date
+          - target_date
+          - ablon_level_today_m
+          - upstream_flow_today_m3s
+          - orly_rain_previous_period_mm
+          - target_ablon_level_m_tomorrow
+          colonne_date: input_date
+          colonne_date_cible: target_date
+          colonne_date_pluie: rain_measurement_date
+          doublons_max: 0
+          manquants_max: 250
+          trou_consecutif_max_jours: 100
+          train:
+            debut: '2007-01-01'
+            fin: '2019-12-31'
+          validation:
+            debut: '2020-01-01'
+            fin: '2022-12-31'
+          test:
+            debut: '2023-01-01'
+            fin: '2024-12-30'

@@ -1,7 +1,155 @@
-"""Alignement futur des données par date (squelette A8, non implémenté).
+"""Aligne les scènes Sentinel sur le tableau quotidien de prévision."""
 
-Cette étape réunira le niveau d'eau d'Ablon, la pluie d'Orly et les données
-satellite sur une même date, en respectant le découpage train / validation /
-test défini dans configs/params.yaml (section validation.decoupage).
-Elle produira ses tableaux dans data/processed/alignment/.
-"""
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import rasterio
+import torch
+import yaml
+
+from src.models.encoders import IndicateurImage
+
+
+def charger_config(chemin_config: str | Path) -> dict:
+    """Lit le fichier YAML de paramètres."""
+    with Path(chemin_config).open("r", encoding="utf-8") as fichier:
+        return yaml.safe_load(fichier)
+
+
+def attribuer_split(dates: pd.Series, decoupage: dict) -> pd.Series:
+    """Attribue train, validation ou test selon les bornes officielles."""
+    dates_lues = pd.to_datetime(dates, errors="raise").dt.normalize()
+    splits = pd.Series(index=dates.index, dtype="object")
+    for nom in ("train", "validation", "test"):
+        bornes = decoupage[nom]
+        debut = pd.Timestamp(bornes["debut"])
+        fin = pd.Timestamp(bornes["fin"])
+        masque = dates_lues.between(debut, fin, inclusive="both")
+        splits.loc[masque] = nom
+    if splits.isna().any():
+        dates_hors_plage = dates.loc[splits.isna()].astype(str).head(5).tolist()
+        raise ValueError(f"Dates hors du découpage validation.decoupage : {dates_hors_plage}")
+    return splits
+
+
+def _calculer_indicateur(chemin_image: Path, seuil_vv_db: float) -> tuple[float, float]:
+    """Calcule s avec le même indicateur que celui exposé par le modèle."""
+    with rasterio.open(chemin_image) as image:
+        bandes = {nom.casefold(): i for i, nom in enumerate(image.descriptions, start=1) if nom}
+        if "vv" not in bandes:
+            return float("nan"), 0.0
+
+        indice_vv = bandes["vv"]
+        vv = image.read(indice_vv).astype(np.float32)
+        valides = image.read_masks(indice_vv) > 0
+        if "alpha" in bandes:
+            valides &= image.read(bandes["alpha"]) > 0
+        valides &= np.isfinite(vv) & (vv > 0)
+        # Les rasters RTC stockent VV en puissance linéaire, le seuil est en dB.
+        vv_db = np.full(vv.shape, np.nan, dtype=np.float32)
+        np.log10(vv, out=vv_db, where=vv > 0)
+        vv_db *= 10.0
+
+    indicateur = IndicateurImage(seuil_vv_db)
+    s, a = indicateur(
+        torch.from_numpy(vv_db.reshape(1, -1)),
+        torch.from_numpy(valides.reshape(1, -1)),
+    )
+    return float(s.item()), float(a.item())
+
+
+def construire_index(
+    config: dict, chemin_racine: str | Path = "."
+) -> tuple[Path, Path]:
+    """Produit l'index quotidien et le cache compact des indicateurs de scènes."""
+    racine = Path(chemin_racine)
+    decoupage = config["validation"]["decoupage"]
+    table_path = racine / decoupage["chemin_table_entrainement"]
+    dossier_images = racine / config["sorties"]["images_satellite_pipeline"]
+    manifeste_path = racine / config["sorties"]["manifeste_satellite_pipeline"]
+    sortie_index = racine / config["sorties"]["fusion_index"]
+    sortie_cache = racine / config["sorties"]["embeddings_b"]
+    seuil_vv_db = float(config["fusion"]["seuil_vv_db"])
+
+    tableau = pd.read_csv(table_path)
+    dates = pd.to_datetime(tableau["input_date"], errors="raise")
+    tableau["input_date"] = dates.dt.strftime("%Y-%m-%d")
+    tableau["split"] = attribuer_split(dates, decoupage).to_numpy()
+
+    manifeste = pd.read_csv(manifeste_path)
+    colonnes_requises = {"scene_id", "datetime_utc", "file", "serie"}
+    manquantes = colonnes_requises - set(manifeste.columns)
+    if manquantes:
+        raise ValueError(f"Colonnes manquantes dans le manifeste satellite : {sorted(manquantes)}")
+
+    embeddings = []
+    for ligne in manifeste.itertuples(index=False):
+        date_scene = pd.to_datetime(ligne.datetime_utc, utc=True, errors="raise").date()
+        chemin_image = dossier_images / ligne.file
+        s, a = _calculer_indicateur(chemin_image, seuil_vv_db)
+        embeddings.append(
+            {
+                "scene_id": str(ligne.scene_id),
+                "date": date_scene.isoformat(),
+                "s": s,
+                "a": a,
+                "image_file": chemin_image.relative_to(racine).as_posix(),
+                "serie": str(ligne.serie),
+                "datetime_utc": str(ligne.datetime_utc),
+            }
+        )
+
+    if not embeddings:
+        raise ValueError(f"Le manifeste satellite ne contient aucune scène : {manifeste_path}")
+
+    sortie_cache.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(
+        sortie_cache,
+        scene_id=np.asarray([item["scene_id"] for item in embeddings], dtype=str),
+        date=np.asarray([item["date"] for item in embeddings], dtype=str),
+        s=np.asarray([item["s"] for item in embeddings], dtype=np.float32),
+    )
+
+    scenes = pd.DataFrame(embeddings)
+    scenes = scenes[np.isfinite(scenes["s"])].copy()
+    scenes["priorite"] = scenes["serie"].map(
+        lambda serie: 0 if "draveil" in serie or "ablon" in serie else 1
+    )
+    scenes = scenes.sort_values(
+        ["date", "priorite", "datetime_utc", "image_file"], kind="stable"
+    ).drop_duplicates("date", keep="first")
+    scenes = scenes.rename(columns={"date": "input_date"})
+    scenes = scenes[["input_date", "image_file", "a", "s"]]
+
+    index = tableau.merge(scenes, on="input_date", how="outer", validate="one_to_one")
+    splits_index = attribuer_split(
+        pd.to_datetime(index["input_date"], errors="raise"), decoupage
+    )
+    index["split"] = index["split"].fillna(splits_index)
+    index["image_file"] = index["image_file"].fillna("")
+    index["a"] = index["a"].fillna(0.0).astype(np.float32)
+    index["s"] = index["s"].fillna(0.0).astype(np.float32)
+    index = index[["input_date", "split", "image_file", "a", "s"]].sort_values(
+        "input_date", kind="stable"
+    )
+
+    sortie_index.parent.mkdir(parents=True, exist_ok=True)
+    index.to_csv(sortie_index, index=False)
+    return sortie_index, sortie_cache
+
+
+def run(chemin_config: str | Path) -> tuple[Path, Path]:
+    """Lance la construction de l'index et du cache depuis params.yaml."""
+    config = charger_config(chemin_config)
+    return construire_index(config, Path(chemin_config).resolve().parent.parent)
+
+
+if __name__ == "__main__":
+    import sys
+
+    if len(sys.argv) != 2:
+        sys.exit("Usage : python -m src.alignment.alignement <chemin_config>")
+    index_path, cache_path = run(sys.argv[1])
+    print(f"Index : {index_path}")
+    print(f"Cache : {cache_path}")
