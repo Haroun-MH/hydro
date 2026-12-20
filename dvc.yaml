@@ -57,3 +57,28 @@ stages:
     outs:
       - data/raw/flood_extent/pipeline:
           cache: false
+
+  # Dernière étape : contrôle qualité des données produites (tests sans
+  # internet). Elle dépend des sorties des 4 étapes d'ingestion et du tableau
+  # d'entraînement : elle est relancée dès que l'une de ces entrées change.
+  # Si un test échoue, la commande pytest renvoie une erreur et dvc repro
+  # s'arrête : aucune donnée de mauvaise qualité ne passe inaperçue.
+  validation:
+    cmd: .venv\Scripts\python.exe -m pytest tests\test_data_quality.py -q
+    deps:
+      - src/ingestion/water_level_hubeau.py
+      - tests/test_data_quality.py
+      - data/raw/hydrometry/pipeline
+      - data/raw/weather/pipeline
+      - data/interim/satellite/pipeline
+      - data/raw/flood_extent/pipeline
+      - data/processed/alignment/seine_next_day_training_20070101_20241230.csv
+    params:
+      - configs/params.yaml:
+          - validation
+          - sorties.ablon_niveau_brut_csv
+          - sorties.pluie_orly_csv
+          - sorties.images_satellite_pipeline
+          - sorties.manifeste_satellite_pipeline
+          - sorties.cartes_crue_pipeline
+          - sorties.manifeste_cartes_crue_pipeline

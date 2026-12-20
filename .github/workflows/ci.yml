@@ -22,4 +22,8 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Lancer les tests
-        run: pytest
+        # Les tests d'ingestion sont auto-contenus (fausses requêtes, sans
+        # internet). Les tests de qualité des données (tests/test_data_quality.py)
+        # ont besoin des données locales : ils tournent dans l'étape
+        # "validation" du pipeline DVC (dvc repro), pas dans la CI.
+        run: pytest tests/test_ingestion_water_level_hubeau.py tests/test_ingestion_weather_meteofrance.py tests/test_ingestion_sentinel_images.py tests/test_ingestion_flood_maps_copernicus.py
