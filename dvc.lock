@@ -1,13 +1,17 @@
 schema: '2.0'
 stages:
   niveau_eau:
-    cmd: .venv\Scripts\python.exe src\ingestion\water_level_hubeau.py 
+    cmd: .venv\Scripts\python.exe -m src.ingestion.water_level_hubeau 
       configs\params.yaml
     deps:
     - path: src/ingestion/water_level_hubeau.py
       hash: md5
-      md5: f44369d53361f7744e2d9a93facf4885
-      size: 3075
+      md5: bcede5c977470013f0504af72bb649b5
+      size: 3420
+    - path: src/journal.py
+      hash: md5
+      md5: b72d5cf1eb10e5ede43336ed09f4c026
+      size: 2723
     params:
       configs/params.yaml:
         hubeau:
@@ -15,7 +19,12 @@ stages:
           ressource: obs_elab
           taille_page: 20000
           pages_max: 50
-          timeout_s: 30
+          timeout_s: 60
+        journal:
+          dossier: logs
+          motif_fichier: '{date}_{etape}.log'
+          format_date: '%Y-%m-%d'
+          format_horodatage: '%Y-%m-%dT%H:%M:%S'
         periode:
           date_debut: '1991-10-11'
           date_fin: today
@@ -32,13 +41,17 @@ stages:
       size: 1793123
       nfiles: 1
   cartes_crue:
-    cmd: .venv\Scripts\python.exe src\ingestion\flood_maps_copernicus.py 
+    cmd: .venv\Scripts\python.exe -m src.ingestion.flood_maps_copernicus 
       configs\params.yaml
     deps:
     - path: src/ingestion/flood_maps_copernicus.py
       hash: md5
-      md5: a94c65e27b88d3f69e2dc13aa7975445
-      size: 4305
+      md5: e7367860e353215643f8bfb9fce34fdf
+      size: 5079
+    - path: src/journal.py
+      hash: md5
+      md5: b72d5cf1eb10e5ede43336ed09f4c026
+      size: 2723
     params:
       configs/params.yaml:
         copernicus_flood:
@@ -110,6 +123,11 @@ stages:
             sortie: 
               data/raw/flood_extent/pipeline/EMSN028/EMNS028_AOI_FRANCE_utm31n.gdb.zip
             taille_octets: 155898548
+        journal:
+          dossier: logs
+          motif_fichier: '{date}_{etape}.log'
+          format_date: '%Y-%m-%d'
+          format_horodatage: '%Y-%m-%dT%H:%M:%S'
         sorties.cartes_crue_pipeline: data/raw/flood_extent/pipeline
         sorties.manifeste_cartes_crue_pipeline: 
           data/raw/flood_extent/pipeline/manifest.csv
@@ -120,15 +138,24 @@ stages:
       size: 557197130
       nfiles: 429
   images_satellite:
-    cmd: .venv\Scripts\python.exe src\ingestion\sentinel_images.py 
+    cmd: .venv\Scripts\python.exe -m src.ingestion.sentinel_images 
       configs\params.yaml
     deps:
     - path: src/ingestion/sentinel_images.py
       hash: md5
-      md5: f7b8f62d6a6c1f5bc249258603cef1c4
-      size: 8032
+      md5: 61ca5b12d617cc5c3eb359b4d6996015
+      size: 8580
+    - path: src/journal.py
+      hash: md5
+      md5: b72d5cf1eb10e5ede43336ed09f4c026
+      size: 2723
     params:
       configs/params.yaml:
+        journal:
+          dossier: logs
+          motif_fichier: '{date}_{etape}.log'
+          format_date: '%Y-%m-%d'
+          format_horodatage: '%Y-%m-%dT%H:%M:%S'
         satellite:
           stac_url: https://planetarycomputer.microsoft.com/api/stac/v1
           source: Microsoft Planetary Computer STAC/Data API
@@ -239,15 +266,24 @@ stages:
       size: 54537618
       nfiles: 29
   pluie:
-    cmd: .venv\Scripts\python.exe src\ingestion\weather_meteofrance.py 
+    cmd: .venv\Scripts\python.exe -m src.ingestion.weather_meteofrance 
       configs\params.yaml
     deps:
     - path: src/ingestion/weather_meteofrance.py
       hash: md5
-      md5: 89c75d3a0623a373f61709ee538aaf3b
-      size: 4316
+      md5: 09ec4ee61541e34925acca3f8e3ecdee
+      size: 4671
+    - path: src/journal.py
+      hash: md5
+      md5: b72d5cf1eb10e5ede43336ed09f4c026
+      size: 2723
     params:
       configs/params.yaml:
+        journal:
+          dossier: logs
+          motif_fichier: '{date}_{etape}.log'
+          format_date: '%Y-%m-%d'
+          format_horodatage: '%Y-%m-%dT%H:%M:%S'
         meteofrance:
           catalog_url: 
             https://www.data.gouv.fr/datasets/donnees-climatologiques-de-base-quotidiennes/
@@ -299,7 +335,8 @@ stages:
       size: 8480606
       nfiles: 5
   validation:
-    cmd: .venv\Scripts\python.exe -m pytest tests\test_data_quality.py -q
+    cmd: .venv\Scripts\python.exe -m src.validation.executer_validation 
+      configs\params.yaml
     deps:
     - path: data/interim/satellite/pipeline
       hash: md5
@@ -328,8 +365,16 @@ stages:
       nfiles: 5
     - path: src/ingestion/water_level_hubeau.py
       hash: md5
-      md5: f44369d53361f7744e2d9a93facf4885
-      size: 3075
+      md5: bcede5c977470013f0504af72bb649b5
+      size: 3420
+    - path: src/journal.py
+      hash: md5
+      md5: b72d5cf1eb10e5ede43336ed09f4c026
+      size: 2723
+    - path: src/validation/executer_validation.py
+      hash: md5
+      md5: c48ab96a2bd3388ea106906300419e08
+      size: 2655
     - path: src/validation/qualite.py
       hash: md5
       md5: 52a0579a55b23c2d696d2cfe96de7498
@@ -340,6 +385,11 @@ stages:
       size: 18213
     params:
       configs/params.yaml:
+        journal:
+          dossier: logs
+          motif_fichier: '{date}_{etape}.log'
+          format_date: '%Y-%m-%d'
+          format_horodatage: '%Y-%m-%dT%H:%M:%S'
         sorties.ablon_niveau_brut_csv: 
           data/raw/hydrometry/pipeline/ablon_hixnj_raw.csv
         sorties.cartes_crue_pipeline: data/raw/flood_extent/pipeline
@@ -436,6 +486,8 @@ stages:
             nb_fichiers_attendu: 9
             colonne_fichier: fichier
             colonne_chemin: chemin
+            colonne_activation: activation
+            colonne_taille: taille_octets
             taille_min_octets: 1
           coherence:
             bbox_attendue:
@@ -476,3 +528,216 @@ stages:
             test:
               debut: '2023-01-01'
               fin: '2024-12-30'
+          execution:
+            chemin_test: tests/test_data_quality.py
+            options:
+            - -q
+            sortie_statut: logs/validation_statut.json
+    outs:
+    - path: logs/validation_statut.json
+      hash: md5
+      md5: 0b518a1a0e986f7bacf6ff2a5dd1f542
+      size: 59
+  rapport:
+    cmd: .venv\Scripts\python.exe -m src.validation.rapport configs\params.yaml
+    deps:
+    - path: data/interim/satellite/pipeline
+      hash: md5
+      md5: 5d85537d32a70d49b9df9d70ecc67442.dir
+      size: 54537618
+      nfiles: 29
+    - path: data/raw/flood_extent/pipeline
+      hash: md5
+      md5: 866acf759cd928996ccbde93881b9c11.dir
+      size: 557197130
+      nfiles: 429
+    - path: data/raw/hydrometry/pipeline
+      hash: md5
+      md5: 0126265b77817dcf374f58235aa4713a.dir
+      size: 1793123
+      nfiles: 1
+    - path: data/raw/weather/pipeline
+      hash: md5
+      md5: f908a1e38bce8667bcca2bcbfbe5e2d4.dir
+      size: 8480606
+      nfiles: 5
+    - path: logs/validation_statut.json
+      hash: md5
+      md5: 0b518a1a0e986f7bacf6ff2a5dd1f542
+      size: 59
+    - path: src/journal.py
+      hash: md5
+      md5: b72d5cf1eb10e5ede43336ed09f4c026
+      size: 2723
+    - path: src/validation/qualite.py
+      hash: md5
+      md5: 52a0579a55b23c2d696d2cfe96de7498
+      size: 4363
+    - path: src/validation/rapport.py
+      hash: md5
+      md5: 0eb61930dab8cfb1a3af141556d044da
+      size: 12162
+    params:
+      configs/params.yaml:
+        journal:
+          dossier: logs
+          motif_fichier: '{date}_{etape}.log'
+          format_date: '%Y-%m-%d'
+          format_horodatage: '%Y-%m-%dT%H:%M:%S'
+        rapport:
+          sortie_html: reports/data_report.html
+          sortie_json: reports/data_report.json
+          titre: Rapport de données — Seine à Ablon
+          decimales_pourcent: 3
+        sorties:
+          ablon_niveau_brut_csv: 
+            data/raw/hydrometry/pipeline/ablon_hixnj_raw.csv
+          pluie_orly_csv: data/raw/weather/pipeline/orly_daily_precipitation.csv
+          images_satellite_pipeline: data/interim/satellite/pipeline
+          manifeste_satellite_pipeline: 
+            data/interim/satellite/pipeline/manifest.csv
+          cartes_crue_pipeline: data/raw/flood_extent/pipeline
+          manifeste_cartes_crue_pipeline: 
+            data/raw/flood_extent/pipeline/manifest.csv
+        validation:
+          eau:
+            colonnes_attendues:
+            - code_site
+            - code_station
+            - date_obs_elab
+            - resultat_obs_elab
+            - date_prod
+            - code_statut
+            - libelle_statut
+            - code_methode
+            - libelle_methode
+            - code_qualification
+            - libelle_qualification
+            - longitude
+            - latitude
+            - grandeur_hydro_elab
+            colonne_date: date_obs_elab
+            colonne_valeur: resultat_obs_elab
+            valeur_min_mm: 0
+            valeur_max_mm: 50000
+            manquants_max: 5
+            doublons_max: 0
+          pluie:
+            colonnes_attendues:
+            - date
+            - station_id
+            - station_name
+            - latitude
+            - longitude
+            - precipitation_mm
+            - precipitation_quality
+            colonne_date: date
+            colonne_valeur: precipitation_mm
+            colonne_qualite: precipitation_quality
+            valeur_min_mm: 0
+            valeur_max_mm: 300
+            manquants_max: 20
+            doublons_max: 0
+            qualites_autorisees:
+            - 0
+            - 1
+            - 2
+            qualites_signalees:
+            - 2
+          satellite:
+            nb_images_attendu: 28
+            colonne_serie: serie
+            colonne_scene: scene_id
+            colonne_fichier: file
+            colonne_date: datetime_utc
+            max_ratio_nodata: 0.85
+            exceptions_connues: {}
+            attentes_par_serie:
+              sentinel1_2016_ablon:
+                pixels:
+                - 512
+                - 512
+                nb_bandes: 3
+                dtype: float32
+                valeur_nodata: -32768.0
+              paris_2018_s1:
+                pixels:
+                - 256
+                - 256
+                nb_bandes: 3
+                dtype: float32
+                valeur_nodata: -32768.0
+              paris_2018_s2:
+                pixels:
+                - 256
+                - 256
+                nb_bandes: 5
+                dtype: uint16
+                valeur_nodata: 0.0
+              draveil_2018_s1:
+                pixels:
+                - 512
+                - 512
+                nb_bandes: 3
+                dtype: float32
+                valeur_nodata: -32768.0
+          cartes_crue:
+            nb_fichiers_attendu: 9
+            colonne_fichier: fichier
+            colonne_chemin: chemin
+            colonne_activation: activation
+            colonne_taille: taille_octets
+            taille_min_octets: 1
+          coherence:
+            bbox_attendue:
+            - 2.2
+            - 48.59
+            - 2.55
+            - 48.95
+            evenements_crues:
+              EMSR265:
+                debut: '2018-01-24'
+                fin: '2018-02-06'
+              EMSN028:
+                debut: '2016-05-28'
+                fin: '2016-06-15'
+          decoupage:
+            chemin_table_entrainement: 
+              data/processed/alignment/seine_next_day_training_20070101_20241230.csv
+            colonnes_attendues:
+            - input_date
+            - rain_measurement_date
+            - target_date
+            - ablon_level_today_m
+            - upstream_flow_today_m3s
+            - orly_rain_previous_period_mm
+            - target_ablon_level_m_tomorrow
+            colonne_date: input_date
+            colonne_date_cible: target_date
+            colonne_date_pluie: rain_measurement_date
+            doublons_max: 0
+            manquants_max: 250
+            trou_consecutif_max_jours: 100
+            train:
+              debut: '2007-01-01'
+              fin: '2019-12-31'
+            validation:
+              debut: '2020-01-01'
+              fin: '2022-12-31'
+            test:
+              debut: '2023-01-01'
+              fin: '2024-12-30'
+          execution:
+            chemin_test: tests/test_data_quality.py
+            options:
+            - -q
+            sortie_statut: logs/validation_statut.json
+    outs:
+    - path: reports/data_report.html
+      hash: md5
+      md5: e1c6bb522c9ec3396e65a0fd50dd2aee
+      size: 4645
+    - path: reports/data_report.json
+      hash: md5
+      md5: a705b9b166878251ec4850c3bbb1167d
+      size: 2978

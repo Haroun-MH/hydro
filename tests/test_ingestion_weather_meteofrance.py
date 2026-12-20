@@ -46,6 +46,11 @@ periode_pluie:
 
 sorties:
   pluie_orly_csv: "sortie_test/pluie_orly.csv"
+journal:
+  dossier: "logs"
+  motif_fichier: "{date}_{etape}.log"
+  format_date: "%Y-%m-%d"
+  format_horodatage: "%Y-%m-%dT%H:%M:%S"
 """
 
 ARCHIVE_TEST = (

@@ -1,0 +1,99 @@
+{
+  "titre": "Rapport de données — Seine à Ablon",
+  "eau": {
+    "lignes": 12533,
+    "colonnes": 14,
+    "periode": {
+      "debut": "1991-10-11",
+      "fin": "2026-12-19"
+    },
+    "cellules_manquantes": 14,
+    "pct_cellules_manquantes": 0.008,
+    "valeurs_manquantes": 2,
+    "pct_valeurs_manquantes": 0.016
+  },
+  "pluie": {
+    "lignes": 28111,
+    "colonnes": 7,
+    "periode": {
+      "debut": "1950-01-01",
+      "fin": "2026-12-18"
+    },
+    "cellules_manquantes": 16,
+    "pct_cellules_manquantes": 0.008,
+    "valeurs_manquantes": 8,
+    "pct_valeurs_manquantes": 0.028
+  },
+  "images_satellite": {
+    "nb_images": 28,
+    "par_serie": {
+      "draveil_2018_s1": 7,
+      "paris_2018_s1": 9,
+      "paris_2018_s2": 5,
+      "sentinel1_2016_ablon": 7
+    },
+    "periode": {
+      "debut": "2016-05-31T17:40:18.626623+00:00",
+      "fin": "2018-02-01T17:48:08.191368+00:00"
+    },
+    "seuil_nodata_pct": 85.0,
+    "nodata_par_image": {
+      "S1_ablon_2016_20170806_1740.tif": 0.0,
+      "S1_ablon_2016_20170719_1739.tif": 0.0,
+      "S1_ablon_2016_20160808_0607.tif": 0.0,
+      "S1_ablon_2016_20160710_0559.tif": 0.0,
+      "S1_ablon_2016_20160609_0607.tif": 0.0,
+      "S1_ablon_2016_20160604_0559.tif": 0.0,
+      "S1_ablon_2016_20160531_1740.tif": 0.0,
+      "S1_paris_2018_20180201_1748.tif": 66.339,
+      "S1_paris_2018_20180131_0558.tif": 0.0,
+      "S1_paris_2018_20180130_0607.tif": 0.0,
+      "S1_paris_2018_20180127_1739.tif": 0.0,
+      "S1_paris_2018_20180126_1748.tif": 66.391,
+      "S1_paris_2018_20180125_0559.tif": 0.0,
+      "S1_paris_2018_20180124_0606.tif": 0.0,
+      "S1_paris_2018_20180121_1740.tif": 0.0,
+      "S1_paris_2018_20180120_1748.tif": 66.382,
+      "S2_paris_2018_20180131_1052.tif": 0.0,
+      "S2_paris_2018_20180129_1103.tif": 0.0,
+      "S2_paris_2018_20180126_1053.tif": 0.0,
+      "S2_paris_2018_20180124_1103.tif": 0.0,
+      "S2_paris_2018_20180121_1053.tif": 0.0,
+      "S1_draveil_2018_20180131_0558.tif": 0.0,
+      "S1_draveil_2018_20180130_0607.tif": 0.0,
+      "S1_draveil_2018_20180127_1739.tif": 0.0,
+      "S1_draveil_2018_20180125_0559.tif": 0.0,
+      "S1_draveil_2018_20180124_0607.tif": 59.958,
+      "S1_draveil_2018_20180124_0606.tif": 6.71,
+      "S1_draveil_2018_20180121_1740.tif": 0.0
+    },
+    "images_au_dessus_seuil": []
+  },
+  "cartes_crue": {
+    "nb_fichiers": 9,
+    "octets_total": 192209233,
+    "par_activation": {
+      "EMSN028": {
+        "fichiers": 1,
+        "octets": 155898548
+      },
+      "EMSR265": {
+        "fichiers": 8,
+        "octets": 36310685
+      }
+    },
+    "evenements_crue": {
+      "EMSR265": {
+        "debut": "2018-01-24",
+        "fin": "2018-02-06"
+      },
+      "EMSN028": {
+        "debut": "2016-05-28",
+        "fin": "2016-06-15"
+      }
+    }
+  },
+  "avertissements": [
+    "1 jour(s) avec code qualité 2 (valeur douteuse) : 2026-12-18"
+  ]
+}

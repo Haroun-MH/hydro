@@ -36,6 +36,11 @@ satellite:
 sorties:
   images_satellite_pipeline: "images_test"
   manifeste_satellite_pipeline: "images_test/manifest.csv"
+journal:
+  dossier: "logs"
+  motif_fichier: "{date}_{etape}.log"
+  format_date: "%Y-%m-%d"
+  format_horodatage: "%Y-%m-%dT%H:%M:%S"
 """
 
 

@@ -28,6 +28,11 @@ periode:
   date_fin: "today"
 sorties:
   ablon_niveau_brut_csv: "sortie_test/ablon_hixnj_raw.csv"
+journal:
+  dossier: "logs"
+  motif_fichier: "{date}_{etape}.log"
+  format_date: "%Y-%m-%d"
+  format_horodatage: "%Y-%m-%dT%H:%M:%S"
 """
 
 PAGE_1 = {

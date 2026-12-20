@@ -15,6 +15,8 @@ import pandas as pd
 import requests
 import yaml
 
+from src.journal import Journal
+
 
 def charger_config(chemin_config):
     """Lit le fichier YAML de configuration et renvoie un dictionnaire."""
@@ -102,9 +104,19 @@ def enregistrer_csv(tableau, chemin_sortie):
 def run(chemin_config, session=None):
     """Étape complète : config -> archives -> pluie -> CSV. Renvoie le chemin du CSV."""
     config = charger_config(chemin_config)
-    chemins = telecharger_archives(config, session=session)
-    tableau = extraire_pluie(config, chemins)
-    return enregistrer_csv(tableau, config["sorties"]["pluie_orly_csv"])
+    journal = Journal(config, "pluie")
+    journal.info("debut")
+    try:
+        chemins = telecharger_archives(config, session=session)
+        tableau = extraire_pluie(config, chemins)
+        chemin = enregistrer_csv(tableau, config["sorties"]["pluie_orly_csv"])
+        journal.fin(lignes=len(tableau), fichiers=len(chemins))
+        return chemin
+    except Exception as erreur:
+        journal.info("erreur", message=str(erreur))
+        raise
+    finally:
+        journal.fermer()
 
 
 if __name__ == "__main__":

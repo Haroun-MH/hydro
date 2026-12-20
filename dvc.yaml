@@ -6,67 +6,78 @@
 # poussées vers le stockage distant.
 stages:
   niveau_eau:
-    cmd: .venv\Scripts\python.exe src\ingestion\water_level_hubeau.py configs\params.yaml
+    cmd: .venv\Scripts\python.exe -m src.ingestion.water_level_hubeau configs\params.yaml
     deps:
       - src/ingestion/water_level_hubeau.py
+      - src/journal.py
     params:
       - configs/params.yaml:
           - hubeau
           - stations
           - periode
           - sorties.ablon_niveau_brut_csv
+          - journal
     outs:
       - data/raw/hydrometry/pipeline:
           cache: false
 
   pluie:
-    cmd: .venv\Scripts\python.exe src\ingestion\weather_meteofrance.py configs\params.yaml
+    cmd: .venv\Scripts\python.exe -m src.ingestion.weather_meteofrance configs\params.yaml
     deps:
       - src/ingestion/weather_meteofrance.py
+      - src/journal.py
     params:
       - configs/params.yaml:
           - meteofrance
           - periode_pluie
           - sorties.pluie_orly_csv
+          - journal
     outs:
       - data/raw/weather/pipeline:
           cache: false
 
   images_satellite:
-    cmd: .venv\Scripts\python.exe src\ingestion\sentinel_images.py configs\params.yaml
+    cmd: .venv\Scripts\python.exe -m src.ingestion.sentinel_images configs\params.yaml
     deps:
       - src/ingestion/sentinel_images.py
+      - src/journal.py
     params:
       - configs/params.yaml:
           - satellite
           - sorties.images_satellite_pipeline
           - sorties.manifeste_satellite_pipeline
+          - journal
     outs:
       - data/interim/satellite/pipeline:
           cache: false
 
   cartes_crue:
-    cmd: .venv\Scripts\python.exe src\ingestion\flood_maps_copernicus.py configs\params.yaml
+    cmd: .venv\Scripts\python.exe -m src.ingestion.flood_maps_copernicus configs\params.yaml
     deps:
       - src/ingestion/flood_maps_copernicus.py
+      - src/journal.py
     params:
       - configs/params.yaml:
           - copernicus_flood
           - sorties.cartes_crue_pipeline
           - sorties.manifeste_cartes_crue_pipeline
+          - journal
     outs:
       - data/raw/flood_extent/pipeline:
           cache: false
 
-  # Dernière étape : contrôle qualité des données produites (tests sans
-  # internet). Elle dépend des sorties des 4 étapes d'ingestion et du tableau
-  # d'entraînement : elle est relancée dès que l'une de ces entrées change.
-  # Si un test échoue, la commande pytest renvoie une erreur et dvc repro
-  # s'arrête : aucune donnée de mauvaise qualité ne passe inaperçue.
+  # Contrôle qualité des données produites (tests sans internet). Elle dépend
+  # des sorties des 4 étapes d'ingestion et du tableau d'entraînement : elle
+  # est relancée dès que l'une de ces entrées change. Si un test échoue, la
+  # commande pytest renvoie une erreur et dvc repro s'arrête : aucune donnée
+  # de mauvaise qualité ne passe inaperçue. Le lanceur journalise l'étape
+  # dans logs/ (nombre de tests, échecs, avertissements, durée).
   validation:
-    cmd: .venv\Scripts\python.exe -m pytest tests\test_data_quality.py -q
+    cmd: .venv\Scripts\python.exe -m src.validation.executer_validation configs\params.yaml
     deps:
       - src/ingestion/water_level_hubeau.py
+      - src/journal.py
+      - src/validation/executer_validation.py
       - src/validation/qualite.py
       - tests/test_data_quality.py
       - data/raw/hydrometry/pipeline
@@ -77,9 +88,38 @@ stages:
     params:
       - configs/params.yaml:
           - validation
+          - journal
           - sorties.ablon_niveau_brut_csv
           - sorties.pluie_orly_csv
           - sorties.images_satellite_pipeline
           - sorties.manifeste_satellite_pipeline
           - sorties.cartes_crue_pipeline
           - sorties.manifeste_cartes_crue_pipeline
+    outs:
+      - logs/validation_statut.json:
+          cache: false
+
+  # Rapport de statistiques (HTML + JSON) construit depuis les sorties du
+  # pipeline. Léger, non mis en cache DVC (régénérable à volonté).
+  rapport:
+    cmd: .venv\Scripts\python.exe -m src.validation.rapport configs\params.yaml
+    deps:
+      - src/journal.py
+      - src/validation/qualite.py
+      - src/validation/rapport.py
+      - logs/validation_statut.json
+      - data/raw/hydrometry/pipeline
+      - data/raw/weather/pipeline
+      - data/interim/satellite/pipeline
+      - data/raw/flood_extent/pipeline
+    params:
+      - configs/params.yaml:
+          - journal
+          - rapport
+          - sorties
+          - validation
+    outs:
+      - reports/data_report.html:
+          cache: false
+      - reports/data_report.json:
+          cache: false

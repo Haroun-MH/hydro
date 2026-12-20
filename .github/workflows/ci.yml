@@ -40,3 +40,6 @@ jobs:
 
       - name: Validation qualité sur l'échantillon réduit
         run: pytest tests/test_data_quality_echantillon.py -q
+
+      - name: Test du rapport (mini-données temporaires, sans réseau)
+        run: pytest tests/test_rapport.py -q

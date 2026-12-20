@@ -22,7 +22,7 @@ hubeau:
   ressource: "obs_elab"
   taille_page: 20000
   pages_max: 50
-  timeout_s: 30
+  timeout_s: 60
 
 # Stations de mesure (codes Hub'Eau)
 stations:
@@ -223,6 +223,8 @@ validation:
     nb_fichiers_attendu: 9
     colonne_fichier: "fichier"
     colonne_chemin: "chemin"   # chemin relatif complet (fichiers dans EMSR265/, EMSN028/)
+    colonne_activation: "activation"
+    colonne_taille: "taille_octets"
     taille_min_octets: 1      # un fichier vide (0 octet) = téléchargement cassé
 
   # --- Cohérence entre les sources (clés, géographie, dates) ---
@@ -257,6 +259,28 @@ validation:
     train: { debut: "2007-01-01", fin: "2019-12-31" }
     validation: { debut: "2020-01-01", fin: "2022-12-31" }
     test: { debut: "2023-01-01", fin: "2024-12-30" }
+
+  # Réglages de l'étape "validation" (dvc.yaml) : test lancé et options pytest.
+  execution:
+    chemin_test: "tests/test_data_quality.py"
+    options: ["-q"]
+    sortie_statut: "logs/validation_statut.json"
+
+# Journalisation structurée des étapes (un fichier par jour et par étape,
+# dans logs/ qui est ignoré par Git). Format : une ligne JSON par événement.
+journal:
+  dossier: "logs"
+  motif_fichier: "{date}_{etape}.log"
+  format_date: "%Y-%m-%d"
+  format_horodatage: "%Y-%m-%dT%H:%M:%S"
+
+# Rapport de statistiques des données (étape "rapport" de dvc.yaml),
+# généré depuis les sorties du pipeline (dossier reports/).
+rapport:
+  sortie_html: "reports/data_report.html"
+  sortie_json: "reports/data_report.json"
+  titre: "Rapport de données — Seine à Ablon"
+  decimales_pourcent: 3
 
 # Réglages du modèle de prévision — à compléter plus tard
 modele: {}

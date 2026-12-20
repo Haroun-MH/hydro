@@ -47,6 +47,11 @@ copernicus_flood:
 sorties:
   cartes_crue_pipeline: "cartes_test"
   manifeste_cartes_crue_pipeline: "cartes_test/manifest.csv"
+journal:
+  dossier: "logs"
+  motif_fichier: "{{date}}_{{etape}}.log"
+  format_date: "%Y-%m-%d"
+  format_horodatage: "%Y-%m-%dT%H:%M:%S"
 """
 
 

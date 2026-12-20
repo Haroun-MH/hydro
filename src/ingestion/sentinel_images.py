@@ -23,6 +23,8 @@ from rasterio.enums import Resampling
 from rasterio.transform import from_bounds
 from rasterio.warp import reproject
 
+from src.journal import Journal
+
 
 def charger_config(chemin_config):
     """Lit le fichier YAML de configuration et renvoie un dictionnaire."""
@@ -146,54 +148,64 @@ def ecrire_manifest(lignes, chemin_sortie):
 def run(chemin_config, client=None, signer=None):
     """Étape complète : config -> scènes -> découpes GeoTIFF + manifeste."""
     config = charger_config(chemin_config)
-    satellite = config["satellite"]
-    if client is None:
-        try:
-            client = pystac_client.Client.open(
-                satellite["stac_url"], timeout=satellite["timeout_s"]
-            )
-        except TypeError:
-            client = pystac_client.Client.open(satellite["stac_url"])
-    signer = signer or planetary_computer.sign
+    journal = Journal(config, "images_satellite")
+    journal.info("debut")
+    try:
+        satellite = config["satellite"]
+        if client is None:
+            try:
+                client = pystac_client.Client.open(
+                    satellite["stac_url"], timeout=satellite["timeout_s"]
+                )
+            except TypeError:
+                client = pystac_client.Client.open(satellite["stac_url"])
+        signer = signer or planetary_computer.sign
 
-    dossier = Path(config["sorties"]["images_satellite_pipeline"])
-    dossier.mkdir(parents=True, exist_ok=True)
+        dossier = Path(config["sorties"]["images_satellite_pipeline"])
+        dossier.mkdir(parents=True, exist_ok=True)
 
-    lignes = []
-    for serie in satellite["series"]:
-        scenes = chercher_scenes(serie, client)
-        trouvees = {scene.id for scene in scenes}
-        manquants = [sid for sid in serie["scene_ids"] if sid not in trouvees]
-        if manquants:
-            print(
-                f"ATTENTION serie {serie['nom']} : {len(manquants)} scene(s) introuvable(s) "
-                f"dans le catalogue : {manquants}"
-            )
-        for scene in scenes:
-            image, transform, dtype, nodata, descriptions = assembler_image(
-                scene, serie, config, signer
-            )
-            chemin = dossier / nom_fichier_scene(
-                serie, scene, satellite["format_horodatage_fichier"]
-            )
-            enregistrer_tif(
-                image, transform, dtype, nodata, descriptions, chemin, satellite["crs_sortie"]
-            )
-            lignes.append(
-                {
-                    "serie": serie["nom"],
-                    "collection": serie["collection"],
-                    "scene_id": scene.id,
-                    "datetime_utc": scene.properties.get("datetime", ""),
-                    "file": chemin.name,
-                    "bandes": ",".join(descriptions),
-                    "bbox_wgs84": ",".join(str(v) for v in serie["bbox_wgs84"]),
-                    "pixels": f"{image.shape[2]}x{image.shape[1]}",
-                    "source": satellite["source"],
-                    "crs": satellite["crs_sortie"],
-                }
-            )
-    return ecrire_manifest(lignes, config["sorties"]["manifeste_satellite_pipeline"])
+        lignes = []
+        for serie in satellite["series"]:
+            scenes = chercher_scenes(serie, client)
+            trouvees = {scene.id for scene in scenes}
+            manquants = [sid for sid in serie["scene_ids"] if sid not in trouvees]
+            if manquants:
+                journal.avertissement(
+                    f"serie {serie['nom']} : {len(manquants)} scene(s) introuvable(s) "
+                    f"dans le catalogue : {manquants}"
+                )
+            for scene in scenes:
+                image, transform, dtype, nodata, descriptions = assembler_image(
+                    scene, serie, config, signer
+                )
+                chemin = dossier / nom_fichier_scene(
+                    serie, scene, satellite["format_horodatage_fichier"]
+                )
+                enregistrer_tif(
+                    image, transform, dtype, nodata, descriptions, chemin, satellite["crs_sortie"]
+                )
+                lignes.append(
+                    {
+                        "serie": serie["nom"],
+                        "collection": serie["collection"],
+                        "scene_id": scene.id,
+                        "datetime_utc": scene.properties.get("datetime", ""),
+                        "file": chemin.name,
+                        "bandes": ",".join(descriptions),
+                        "bbox_wgs84": ",".join(str(v) for v in serie["bbox_wgs84"]),
+                        "pixels": f"{image.shape[2]}x{image.shape[1]}",
+                        "source": satellite["source"],
+                        "crs": satellite["crs_sortie"],
+                    }
+                )
+        manifeste = ecrire_manifest(lignes, config["sorties"]["manifeste_satellite_pipeline"])
+        journal.fin(lignes=len(lignes), fichiers=len(lignes))
+        return manifeste
+    except Exception as erreur:
+        journal.info("erreur", message=str(erreur))
+        raise
+    finally:
+        journal.fermer()
 
 
 if __name__ == "__main__":

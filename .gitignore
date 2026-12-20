@@ -15,6 +15,9 @@ venv/
 # jamais versionnes, ni dans Git ni avec DVC.
 /data/**/pipeline/
 
+# Journaux d'execution (reproductibles, un fichier par etape et par jour).
+/logs/
+
 # Reference material (PDFs and other large local files)
 /resources/
 

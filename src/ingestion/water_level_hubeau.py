@@ -14,6 +14,8 @@ import pandas as pd
 import requests
 import yaml
 
+from src.journal import Journal
+
 
 def charger_config(chemin_config):
     """Lit le fichier YAML de configuration et renvoie un dictionnaire."""
@@ -79,8 +81,18 @@ def enregistrer_csv(tableau, chemin_sortie):
 def run(chemin_config, session=None):
     """Étape complète : config -> téléchargement -> CSV. Renvoie le chemin du CSV écrit."""
     config = charger_config(chemin_config)
-    tableau = telecharger_niveau(config, session=session)
-    return enregistrer_csv(tableau, config["sorties"]["ablon_niveau_brut_csv"])
+    journal = Journal(config, "niveau_eau")
+    journal.info("debut")
+    try:
+        tableau = telecharger_niveau(config, session=session)
+        chemin = enregistrer_csv(tableau, config["sorties"]["ablon_niveau_brut_csv"])
+        journal.fin(lignes=len(tableau), fichiers=1)
+        return chemin
+    except Exception as erreur:
+        journal.info("erreur", message=str(erreur))
+        raise
+    finally:
+        journal.fermer()
 
 
 if __name__ == "__main__":
