@@ -1,22 +1,23 @@
-"""Construit les baselines simples et écrit reports/baselines_simples.json.
+"""Construit les baselines simples et ecrit reports/baselines_simples.json.
 
-Les deux baselines utilisent le même découpage officiel et la même métrique :
-RMSE (principale) et MAE (secondaire).
+Chaque baseline est evaluee sur train, validation et test (RMSE et MAE en metres,
+plus le nombre d'echantillons). L'early stopping utilise la validation seulement.
+Les scores du test sont calcules en dernier, une seule fois par modele final.
 """
 
 import json
 from pathlib import Path
 
-import pandas as pd
+import numpy as np
 import torch
 import yaml
 
-from src.alignment.alignement import attribuer_split
-from src.data.dataset import MultimodalDataset
+from src.data.dataset import CIBLE, MultimodalDataset
 from src.evaluation.evaluation import metriques
 from src.training.entrainement import entrainer
 
 RACINE = Path(__file__).resolve().parents[2]
+SPLITS = ("train", "validation", "test")
 
 
 def _charger_yaml(chemin):
@@ -24,65 +25,76 @@ def _charger_yaml(chemin):
         return yaml.safe_load(fichier)
 
 
-def _extraire(donnees):
-    X = torch.stack([d["modalites"]["A"] for d in donnees])
-    y = torch.stack([d["cible"] for d in donnees])
+def _tenseur(valeurs):
+    return torch.tensor(np.asarray(valeurs, dtype=np.float32)).reshape(-1, 1)
+
+
+def _scores(prediction, cible):
+    m = metriques(_tenseur(prediction), _tenseur(cible))
+    return {"rmse": float(m["rmse"]), "mae": float(m["mae"]), "n": int(len(cible))}
+
+
+def _extraire(dataset):
+    X = torch.stack([dataset[i]["modalites"]["A"] for i in range(len(dataset))])
+    y = torch.stack([dataset[i]["cible"] for i in range(len(dataset))])
     return X, y
 
 
-def _metriques_persistance(tableau, decoupage):
-    dates = pd.to_datetime(tableau["input_date"], errors="raise")
-    splits = attribuer_split(dates, decoupage)
-    sous_test = tableau.loc[splits == "test"]
-    pred = sous_test["ablon_level_today_m"].to_numpy(dtype=float)
-    cible = sous_test["target_ablon_level_m_tomorrow"].to_numpy(dtype=float)
-    pred_tensor = torch.tensor(pred, dtype=torch.float32).reshape(-1, 1)
-    cible_tensor = torch.tensor(cible, dtype=torch.float32).reshape(-1, 1)
-    return metriques(pred_tensor, cible_tensor)
-
-
 def construire_resultats(params_path, model_config_path):
-    params = _charger_yaml(params_path)
     model_config = _charger_yaml(model_config_path)
-    decoupage = params["validation"]["decoupage"]
 
-    table_path = RACINE / decoupage["chemin_table_entrainement"]
-    tableau = pd.read_csv(table_path)
-    met_perso = _metriques_persistance(tableau, decoupage)
+    datasets = {nom: MultimodalDataset(split=nom) for nom in SPLITS}
+    donnees = {nom: _extraire(ds) for nom, ds in datasets.items()}
+    X_train, y_train = donnees["train"]
+    X_val, y_val = donnees["validation"]
 
-    ds_train = MultimodalDataset(split="train")
-    ds_val = MultimodalDataset(split="validation")
-    ds_test = MultimodalDataset(split="test")
-    X_train, y_train = _extraire(ds_train)
-    X_val, y_val = _extraire(ds_val)
-    X_test, y_test = _extraire(ds_test)
+    # 1) Persistance : demain = aujourd'hui (aucun apprentissage)
+    persistance = {
+        nom: _scores(
+            ds.donnees["ablon_level_today_m"].to_numpy(),
+            ds.donnees[CIBLE].to_numpy(),
+        )
+        for nom, ds in datasets.items()
+    }
 
+    # 2) Regression lineaire entrainee (early stopping sur la VALIDATION)
     modele = torch.nn.Linear(X_train.shape[1], 1)
-    config_entrainement = model_config["entrainement"]
     modele, historique, meilleur_epoch = entrainer(
-        modele,
-        (X_train, y_train),
-        (X_val, y_val),
-        config_entrainement,
+        modele, (X_train, y_train), (X_val, y_val), model_config["entrainement"]
     )
+    modele.eval()
+    lineaire = {}
+    for nom in SPLITS:
+        X, y = donnees[nom]
+        with torch.no_grad():
+            prediction = modele(X).numpy().ravel()
+        lineaire[nom] = _scores(prediction, y.numpy().ravel())
 
-    with torch.no_grad():
-        prediction_test = modele(X_test)
-    met_reg = metriques(prediction_test, y_test)
-    nb_parametres = sum(p.numel() for p in modele.parameters())
+    # 3) Regression lineaire exacte : moindres carres sur le train seul, avec biais
+    def _augmente(X):
+        return np.hstack([np.ones((len(X), 1)), X.numpy()])
 
-    resultat = {
+    coefficients, *_ = np.linalg.lstsq(
+        _augmente(X_train), y_train.numpy().ravel(), rcond=None
+    )
+    exacte = {}
+    for nom in SPLITS:
+        X, y = donnees[nom]
+        prediction = _augmente(X) @ coefficients
+        exacte[nom] = _scores(prediction, y.numpy().ravel())
+
+    return {
         "baselines": [
-            {
-                "nom": "persistance",
-                "rmse": met_perso["rmse"],
-                "mae": met_perso["mae"],
-            },
+            {"nom": "persistance", "nombre_parametres": 0, "splits": persistance},
             {
                 "nom": "regression_lineaire",
-                "rmse": met_reg["rmse"],
-                "mae": met_reg["mae"],
-                "nombre_parametres": nb_parametres,
+                "nombre_parametres": sum(p.numel() for p in modele.parameters()),
+                "splits": lineaire,
+            },
+            {
+                "nom": "regression_lineaire_exacte",
+                "nombre_parametres": int(len(coefficients)),
+                "splits": exacte,
             },
         ],
         "regression_lineaire": {
@@ -91,7 +103,6 @@ def construire_resultats(params_path, model_config_path):
             "historique": historique,
         },
     }
-    return resultat
 
 
 def run(chemin_config):
@@ -112,4 +123,4 @@ if __name__ == "__main__":
 
     if len(sys.argv) != 2:
         sys.exit("Usage : python -m src.training.baselines <chemin_config>")
-    run(sys.argv[1])
+    print("Ecrit :", run(sys.argv[1]))

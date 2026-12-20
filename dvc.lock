@@ -842,8 +842,8 @@ stages:
       size: 1834
     - path: src/training/baselines.py
       hash: md5
-      md5: 072328d155102b83983f2a154036044a
-      size: 3818
+      md5: 78df8033f3f468e2315bfed233a08460
+      size: 4276
     - path: src/training/entrainement.py
       hash: md5
       md5: f692a185d30b22327bc8762c52c43634
@@ -987,5 +987,5 @@ stages:
     outs:
     - path: reports/baselines_simples.json
       hash: md5
-      md5: 83a0c391cf1b4b8149da54897adf0d76
-      size: 2925
+      md5: 147040d4820c688140c9d1de381c416f
+      size: 4189

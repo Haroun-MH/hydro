@@ -4,7 +4,7 @@ Sans réseau, sur des petits échantillons synthétiques, une seule époque.
 Les paramètres de l'entraînement sont ceux de configs/model.yaml,
 avec époques réduites à 1 pour le petit échantillon.
 """
-
+import json
 from pathlib import Path
 
 import pytest
@@ -74,3 +74,21 @@ def test_metriques_correctes():
     resultat = metriques(pred, cible)
     assert resultat["rmse"] == pytest.approx(0.7071067811865476)
     assert resultat["mae"] == pytest.approx(0.5)
+
+
+def test_baselines_json_par_split():
+    params = yaml.safe_load(
+        (RACINE / "configs" / "params.yaml").read_text(encoding="utf-8")
+    )
+    chemin = RACINE / params["sorties"]["baselines_simples"]
+    data = json.loads(chemin.read_text(encoding="utf-8"))
+
+    attendu_n = {"train": 4595, "validation": 1096, "test": 687}
+    assert len(data["baselines"]) == 3
+    for baseline in data["baselines"]:
+        assert set(baseline["splits"]) == set(attendu_n)
+        for nom, n in attendu_n.items():
+            assert baseline["splits"][nom]["n"] == n
+            assert baseline["splits"][nom]["rmse"] > 0
+        rmses = {round(baseline["splits"][s]["rmse"], 6) for s in attendu_n}
+        assert len(rmses) > 1, "RMSE identiques entre splits : suspect"
