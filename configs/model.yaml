@@ -1,0 +1,53 @@
+# Réglages des modèles multimodaux de la Tâche 4.
+# Aucun chemin, seuil ni valeur n'est écrit dans le code : tout vient d'ici.
+# Ce fichier complète configs/params.yaml (données, découpage, MLflow).
+
+modalites:
+  # Modèle A : tabulaire (niveau J, débit J, pluie J-1) -> prévision J+1.
+  A:
+    entrees: 3
+    cache: 32
+    dropout: 0.0
+  # Modèle B : indicateur image figé s (1 valeur), puis petite tête 1 -> 8 -> 1.
+  B:
+    entrees: 1
+    cache: 8
+    seuil_vv_db: -15.0
+
+tetes:
+  A:
+    entree: 32
+    sortie: 1
+  B:
+    entree: 8
+    sortie: 1
+
+fusion:
+  # Fusion utilisée par défaut par construire_modele().
+  active: "retenue"
+  # Fusion retenue (Tâche 4) : y = y_A + a * beta * (y_B - y_A).
+  # beta sera calibré sur les jours image du TRAIN seulement (T4.5, exploratoire).
+  # Valeur 0.0 tant que T4.5 ne l'a pas calibré : le modèle retombe alors sur A.
+  retenue:
+    beta: 0.0
+    source_calibrage: "train_jours_image"
+  # Variante de comparaison (règle de la Tâche 3) :
+  # y = y_A + a * beta * (s - s_ref), avec beta = 0.0.
+  tardive:
+    beta: 0.0
+    s_ref: 0.0
+  # Fusion simple par concaténation : [h_A (32) ; h_B (8) ; a (1)] -> 1.
+  concatenation:
+    entree: 41
+    sortie: 1
+
+entrainement:
+  graine: 42
+  epoques: 40
+  taille_lot: 64
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  patience: 8
+  perte: "mse"
+  # Augmentation A (train seulement) : bruit gaussien sur valeurs normalisées.
+  bruit_normalise: 0.0

@@ -1,3 +1,7 @@
+# PyTorch CPU (sans CUDA) : roue légère pour la CI et pour la machine sans GPU.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.16.0+cpu
+
 # Outils pour analyser les données (tableaux)
 pandas
 numpy
