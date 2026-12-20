@@ -4,116 +4,155 @@
 
 Deux objectifs :
 
-1. **Prévoir le niveau de la Seine à Ablon** pour le lendemain, à partir du niveau du jour, du débit en amont et de la pluie de la veille.
-2. **Repérer les zones inondées** sur des images satellite (Sentinel-1 et Sentinel-2), et comparer avec les cartes officielles de crue (Copernicus).
+1. **Prévoir le niveau de la Seine à Ablon pour le lendemain**, à partir du
+   niveau du jour, du débit en amont et de la pluie de la veille.
+2. **Repérer les zones inondées** sur des images satellite (Sentinel-1 et
+   Sentinel-2) et comparer avec les cartes officielles de crue (Copernicus).
 
-## Structure des dossiers
+Le projet est **reproductible** : les données lourdes sont versionnées par
+DVC, le pipeline est décrit dans `dvc.yaml`, les tests tournent en local et
+en intégration continue (GitHub Actions).
+
+## Arborescence
 
 ```
-configs/    réglages du projet (params.yaml)
+configs/          réglages du projet : params.yaml (chemins, seuils, périodes)
 data/
-  raw/      données brutes téléchargées (niveaux d'eau, météo, images, cartes de crue)
-  interim/  données intermédiaires (images préparées, masques d'eau)
-  processed/ données prêtes pour le modèle (tableau de prévision 2007-2024)
+  raw/            données brutes téléchargées (niveaux d'eau, météo, images, cartes)
+  interim/        données intermédiaires (images préparées, manifeste)
+  processed/      données prêtes pour le modèle (tableau de prévision 2007-2024)
 src/
-  ingestion/     téléchargement des données (une source par module)
-  validation/    vérification de la qualité des données
-  preprocessing/ préparation des données
-  alignment/     mise en commun des données par date
-  fusion/        assemblage final pour le modèle
-tests/      tests automatiques
-notebooks/  carnets d'essai (exploration)
-.github/workflows/  vérifications automatiques (CI)
+  ingestion/      téléchargement des 4 sources (un module par source)
+  validation/     contrôle qualité, lanceur de validation, rapport HTML/JSON
+  preprocessing/  préparation des données
+  alignment/      squelette futur : mise en commun par date
+  fusion/         squelettes futurs : encodeurs, fusion, tête
+  training/       squelette futur : entraînement
+  evaluation/     squelette futur : évaluation
+  journal.py      journaux structurés (un fichier JSON par jour et par étape)
+  suivi.py        suivi local des expériences avec MLflow (mlruns/)
+tests/            tests automatiques (sans réseau)
+docs/             fiche de données, études de fusion, démo
+logs/             journaux d'exécution (ignoré par Git)
+reports/          rapport de données et métriques générés (HTML/JSON)
+notebooks/        carnets d'essai (exploration)
+.github/workflows/ vérifications automatiques (CI)
+dvc.yaml, dvc.lock, *.dvc   pipeline et pointeurs de données
 ```
 
-## Comment installer
+## Installation
 
-*(À compléter plus tard — squelette.)*
+1. Installer **Python 3.11**.
+2. Créer et activer un environnement virtuel :
 
-Idée générale :
-
-1. Installer Python 3.11 ou plus récent.
-2. Créer un environnement virtuel.
-3. Installer les outils : `pip install -r requirements.txt`.
-
-## Données (DVC)
-
-Les données ne sont **pas dans Git** (trop lourdes : ~364 Mo de données utiles,
-plus de 900 Mo en comptant les doublons locaux). Elles sont versionnées avec
-**DVC** : Git contient uniquement de petits fichiers pointeurs `*.dvc`
-(quelques Ko), et les vraies données vivent sur un « stockage distant »
-(remote).
-
-**Le remote actuel est un dossier local** : `C:\hydro-dvc-storage`
-(configuré dans `.dvc/config`). Ce dossier n'existe que sur la machine du
-projet : sur une autre machine, il faut soit le récupérer (copie USB,
-disque externe...), soit remplacer le remote (voir plus bas).
-
-### Récupérer les données (nouvelle machine)
-
-1. Installer les outils : `pip install -r requirements.txt` (contient `dvc`).
-2. Cloner le dépôt : `git clone <url-du-depot>` puis `cd hydro`.
-3. Se procurer le contenu du dossier de stockage distant (copie de
-   `C:\hydro-dvc-storage`, ou accès à un remote partagé — voir plus bas) et
-   le placer à l'endroit indiqué par `.dvc/config`.
-4. Télécharger les données à leur place dans le projet :
-
-   ```
-   dvc pull
+   ```powershell
+   python -m venv .venv
+   .venv\Scripts\Activate.ps1
    ```
 
-   DVC lit les pointeurs `*.dvc`, retrouve les données dans le stockage
-   distant et les replace dans `data/`. (Les dossiers `data/**/pipeline/`
-   ne sont pas dans DVC : ils se reproduisent en lançant les modules
-   d'ingestion de `src/ingestion/`.)
+   (Sous Git Bash ou Linux/macOS : `source .venv/bin/activate`.)
 
-### Remplacer le remote par un stockage partagé
+3. Installer les dépendances :
 
-Pour partager les données entre plusieurs machines (Google Drive, S3...),
-il suffit de changer le remote et de refaire un push :
-
-1. **Google Drive** :
-   1. Créer un dossier dans Google Drive et noter son identifiant (la partie
-      après `folders/` dans l'URL).
-   2. Installer le support : `pip install dvc-gdrive`.
-   3. Remplacer le remote :
-
-      ```
-      dvc remote remove storage
-      dvc remote add -d gdrive gdrive://<ID_DU_DOSSIER>
-      dvc push
-      ```
-
-   4. Au premier `push` (ou `pull`), un navigateur demande la connexion
-      Google. Remarque : si l'accès est bloqué par la politique Google
-      (« Cette appli est bloquée »), il faut créer son propre identifiant
-      OAuth Google et le configurer — voir la doc DVC (section Google Drive).
-   5. Partager le dossier Drive avec les personnes autorisées (lecture
-      suffit pour `dvc pull`).
-
-2. **Amazon S3** (ou compatible) :
-
-   ```
-   pip install dvc-s3
-   dvc remote remove storage
-   dvc remote add -d s3remote s3://<nom-du-seau>/<chemin-optionnel>
-   dvc push
+   ```powershell
+   pip install -r requirements.txt
    ```
 
-   L'accès se configure avec les variables AWS classiques
-   (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, région).
+`requirements.txt` contient pandas, numpy, geopandas, rasterio, pyyaml,
+pytest, ruff, dvc, requests, pystac-client, planetary-computer et mlflow.
 
-Après un changement de remote, vérifier avec `dvc status -c`
-(« Cache and remote are in sync » = tout est sauvegardé).
+## Récupérer les données
 
-## Comment utiliser
+Les données ne sont **pas dans Git** (trop lourdes). Git contient seulement
+les petits fichiers pointeurs `*.dvc`. Les vraies données sont dans un
+stockage DVC.
 
-*(À compléter plus tard.)*
+```powershell
+dvc pull
+```
 
-## Données principales
+`dvc pull` lit les pointeurs et replace dans `data/` les fichiers versionnés
+(données sources téléchargées, données intermédiaires, tableau de prévision).
+Il ne restaure **pas** les dossiers `data/**/pipeline/` : ce sont des sorties
+reproductibles, non mises en cache DVC (`cache: false`).
 
-- Niveau de la Seine à Ablon : Hub'Eau (depuis 1991).
-- Débit amont : Hub'Eau, station Sainte-Assise.
-- Pluie : Orly (Météo-France, depuis 1950).
-- Images satellite : Sentinel-1 et Sentinel-2 (Microsoft Planetary Computer) — crues de 2016 et 2018.
-- Cartes officielles de crue : Copernicus (EMSN-028 pour 2016, EMSR265 pour 2018).
+Sur un clone neuf, après `dvc pull`, **lancer `dvc repro` (avec Internet)**
+pour régénérer ces dossiers `pipeline/`. C'est aussi la façon de
+**retélécharger les données par le code** : les modules de `src/ingestion/`
+retéléchargent les sources, reconstruisent les sorties `pipeline/`, puis
+enchaînent `validation` et `rapport`. Sans cette étape, seuls les tests qui
+ne lisent pas `data/**/pipeline/` passent (voir « Tests »).
+
+## Exécuter le pipeline
+
+```powershell
+dvc repro
+```
+
+ou, si `make` est installé :
+
+```powershell
+make pipeline
+```
+
+Étapes exécutées par `dvc repro` :
+
+1. `niveau_eau` : niveau d'eau Hub'Eau à Ablon ;
+2. `pluie` : pluie quotidienne Météo-France à Orly ;
+3. `images_satellite` : images Sentinel-1 et Sentinel-2 (Planetary Computer) ;
+4. `cartes_crue` : cartes de crue Copernicus ;
+5. `validation` : tests de qualité des données réelles ;
+6. `rapport` : génère `reports/data_report.html` et
+   `reports/data_report.json`.
+
+Les étapes d'ingestion demandent Internet. Les journaux sont écrits dans
+`logs/` (ignoré par Git). Les réglages (chemins, seuils, périodes) sont dans
+`configs/params.yaml`.
+
+## Tests
+
+```powershell
+pytest
+ruff check .
+```
+
+- `pytest` lance toute la suite (21 tests) : tests d'ingestion avec fausses
+  requêtes (sans réseau), tests de qualité sur les vraies données, tests du
+  rapport et du suivi MLflow local.
+- Les tests de qualité ont besoin des dossiers `data/**/pipeline/`. Sur un
+  clone neuf, après `dvc pull`, ces dossiers n'existent pas encore : il faut
+  lancer `dvc repro` (Internet requis) avant `pytest`. Vérifié sur un clone
+  neuf : sans `dvc repro`, 10 tests de qualité échouent (fichiers
+  `pipeline/` introuvables) et 11 tests passent ; ruff passe.
+- `ruff check .` vérifie le style et les erreurs simples.
+- En intégration continue, seuls les tests qui ne dépendent pas des vraies
+  données tournent : ingestion, échantillon, rapport et suivi.
+
+## Documentation
+
+- `docs/data_card.md` : fiche de données (sources, licences, volumes,
+  limites connues).
+- `docs/fusion_etude.md` : étude bibliographique de la fusion multimodale.
+- `docs/fusion_choix.md` : choix argumenté de l'approche de fusion.
+- `docs/fusion_architecture.md` : architecture, équations et algorithmes.
+- `docs/demo.md` : script de démonstration (pipeline, échec contrôlé,
+  rapport).
+
+## Limites connues
+
+- **Stockage DVC local** : le remote DVC est un dossier de la machine du
+  projet (`C:\hydro-dvc-storage`, voir `.dvc/config`). Sur une autre machine,
+  il faut copier ce dossier au même endroit ou changer de remote (voir
+  `dvc remote`). Sans ce dossier, `dvc pull` échoue. De plus, ce stockage
+  ne contient pas les sorties `data/**/pipeline/` (`cache: false`) : sur un
+  clone neuf, il faut `dvc pull` puis `dvc repro` (Internet) pour avoir
+  toutes les données des tests de qualité.
+- **Images satellite rares** : 28 scènes sur 17 jours (2016-2018), dont
+  16 jours seulement dans le tableau d'entraînement ; aucune image en
+  validation ni en test.
+- **Nodata** : 4 images sur 28 ont 60 à 66 % de pixels sans donnée.
+- **Pas de GPU dédié** : la machine du projet calcule sur processeur.
+- **Ablon seul** : une seule station pluie (Orly) ; l'amont Sainte-Assise
+  sert de débit.
+- **MLflow local** : les expériences sont stockées dans `mlruns/`, ignoré
+  par Git.
