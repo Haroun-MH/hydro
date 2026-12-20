@@ -6,8 +6,8 @@ stages:
     deps:
     - path: src/ingestion/water_level_hubeau.py
       hash: md5
-      md5: 8c8013cc799fbea01c96e1cffe64fb08
-      size: 2984
+      md5: f44369d53361f7744e2d9a93facf4885
+      size: 3075
     params:
       configs/params.yaml:
         hubeau:
@@ -37,8 +37,8 @@ stages:
     deps:
     - path: src/ingestion/flood_maps_copernicus.py
       hash: md5
-      md5: ad62753f50b71e8a0bdfdfdb395936b2
-      size: 4186
+      md5: a94c65e27b88d3f69e2dc13aa7975445
+      size: 4305
     params:
       configs/params.yaml:
         copernicus_flood:
@@ -125,8 +125,8 @@ stages:
     deps:
     - path: src/ingestion/sentinel_images.py
       hash: md5
-      md5: d3c62292ad08ba7ed93107a321e4db68
-      size: 7828
+      md5: f7b8f62d6a6c1f5bc249258603cef1c4
+      size: 8032
     params:
       configs/params.yaml:
         satellite:
@@ -244,8 +244,8 @@ stages:
     deps:
     - path: src/ingestion/weather_meteofrance.py
       hash: md5
-      md5: 3739167b0f29ede7ac3b5cf70fdeda86
-      size: 4201
+      md5: 89c75d3a0623a373f61709ee538aaf3b
+      size: 4316
     params:
       configs/params.yaml:
         meteofrance:
@@ -328,12 +328,16 @@ stages:
       nfiles: 5
     - path: src/ingestion/water_level_hubeau.py
       hash: md5
-      md5: 8c8013cc799fbea01c96e1cffe64fb08
-      size: 2984
+      md5: f44369d53361f7744e2d9a93facf4885
+      size: 3075
+    - path: src/validation/qualite.py
+      hash: md5
+      md5: 52a0579a55b23c2d696d2cfe96de7498
+      size: 4363
     - path: tests/test_data_quality.py
       hash: md5
-      md5: 311e53a9610f1156c6fba437c45016b4
-      size: 20315
+      md5: 22c108e85f42aef66df936ec6b8808d7
+      size: 18213
     params:
       configs/params.yaml:
         sorties.ablon_niveau_brut_csv: 
@@ -380,6 +384,7 @@ stages:
             - precipitation_quality
             colonne_date: date
             colonne_valeur: precipitation_mm
+            colonne_qualite: precipitation_quality
             valeur_min_mm: 0
             valeur_max_mm: 300
             manquants_max: 20

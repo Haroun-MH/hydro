@@ -1,0 +1,10 @@
+# Configuration de ruff (vérificateur de code Python).
+# Lancer localement : .venv\Scripts\ruff.exe check .
+target-version = "py311"
+line-length = 100
+
+[lint]
+# E/W : erreurs et avertissements de style (pycodestyle)
+# F : erreurs de code (pyflakes) ; I : tri des imports (isort)
+# UP : syntaxe modernisée pour Python 3.11 ; B : pièges courants (bugbear)
+select = ["E", "F", "W", "I", "UP", "B"]

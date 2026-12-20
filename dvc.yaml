@@ -67,6 +67,7 @@ stages:
     cmd: .venv\Scripts\python.exe -m pytest tests\test_data_quality.py -q
     deps:
       - src/ingestion/water_level_hubeau.py
+      - src/validation/qualite.py
       - tests/test_data_quality.py
       - data/raw/hydrometry/pipeline
       - data/raw/weather/pipeline

@@ -1,5 +1,10 @@
-# Squelette CI : installation des outils + lancement des tests.
-# À compléter plus tard quand il y aura de vrais tests.
+# Intégration continue : lancée à chaque push / pull request.
+# 1) installe les dépendances (cache pip) ;
+# 2) vérifie le code avec ruff ;
+# 3) lance les tests d'ingestion (fausses requêtes, sans réseau) ;
+# 4) valide la qualité sur le petit échantillon d'exemple (tests/data/).
+# Les données réelles ne sont pas dans Git : les tests de qualité sur les
+# vraies données tournent localement via l'étape "validation" de dvc.yaml.
 name: ci
 
 on:
@@ -17,13 +22,21 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+          cache: "pip"
 
       - name: Installer les dépendances
         run: pip install -r requirements.txt
 
-      - name: Lancer les tests
-        # Les tests d'ingestion sont auto-contenus (fausses requêtes, sans
-        # internet). Les tests de qualité des données (tests/test_data_quality.py)
-        # ont besoin des données locales : ils tournent dans l'étape
-        # "validation" du pipeline DVC (dvc repro), pas dans la CI.
-        run: pytest tests/test_ingestion_water_level_hubeau.py tests/test_ingestion_weather_meteofrance.py tests/test_ingestion_sentinel_images.py tests/test_ingestion_flood_maps_copernicus.py
+      - name: Vérifier le style et les erreurs avec ruff
+        run: ruff check .
+
+      - name: Tests d'ingestion (sans données, sans réseau)
+        run: >
+          pytest
+          tests/test_ingestion_water_level_hubeau.py
+          tests/test_ingestion_weather_meteofrance.py
+          tests/test_ingestion_sentinel_images.py
+          tests/test_ingestion_flood_maps_copernicus.py
+
+      - name: Validation qualité sur l'échantillon réduit
+        run: pytest tests/test_data_quality_echantillon.py -q

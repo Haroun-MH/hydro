@@ -186,6 +186,7 @@ validation:
       - precipitation_quality
     colonne_date: "date"
     colonne_valeur: "precipitation_mm"
+    colonne_qualite: "precipitation_quality"
     valeur_min_mm: 0          # une pluie ne peut pas être négative
     valeur_max_mm: 300        # observé : 75.4 mm/jour (record Orly bien en dessous)
     manquants_max: 20         # observé : 8 jours sans pluie mesurée

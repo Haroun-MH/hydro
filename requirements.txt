@@ -12,6 +12,9 @@ pyyaml
 # Tests automatiques
 pytest
 
+# Vérification du style et des erreurs de code (lint)
+ruff
+
 # Suivi des versions de données
 dvc
 

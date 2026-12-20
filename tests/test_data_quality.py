@@ -16,6 +16,11 @@ import pytest
 import rasterio
 
 from src.ingestion.water_level_hubeau import charger_config
+from src.validation.qualite import (
+    problemes_schema,
+    problemes_valeurs_eau,
+    problemes_valeurs_pluie,
+)
 
 # Dossier du dépôt (ce fichier vit dans tests/).
 DEPOT = Path(__file__).resolve().parents[1]
@@ -54,30 +59,16 @@ def test_eau_schema_et_types(config):
     """Le CSV d'eau a les colonnes attendues, des dates et des nombres."""
     reglages = config["validation"]["eau"]
     tableau = lit_csv(config["sorties"]["ablon_niveau_brut_csv"])
-
-    assert set(tableau.columns) == set(reglages["colonnes_attendues"]), (
-        f"colonnes inattendues : {set(tableau.columns) ^ set(reglages['colonnes_attendues'])}"
-    )
-    dates_lisibles(tableau, reglages["colonne_date"])
-    valeurs = pd.to_numeric(tableau[reglages["colonne_valeur"]], errors="coerce")
-    assert valeurs.notna().sum() > 0, "aucune valeur de niveau lisible"
-    assert pd.api.types.is_numeric_dtype(tableau[reglages["colonne_valeur"]]), (
-        "la colonne de niveau n'est pas numérique"
-    )
+    problemes = problemes_schema(tableau, reglages)
+    assert not problemes, "; ".join(problemes)
 
 
 def test_pluie_schema_et_types(config):
     """Le CSV de pluie a les colonnes attendues, des dates et des nombres."""
     reglages = config["validation"]["pluie"]
     tableau = lit_csv(config["sorties"]["pluie_orly_csv"])
-
-    assert set(tableau.columns) == set(reglages["colonnes_attendues"]), (
-        f"colonnes inattendues : {set(tableau.columns) ^ set(reglages['colonnes_attendues'])}"
-    )
-    dates_lisibles(tableau, reglages["colonne_date"])
-    assert pd.api.types.is_numeric_dtype(tableau[reglages["colonne_valeur"]]), (
-        "la colonne de pluie n'est pas numérique"
-    )
+    problemes = problemes_schema(tableau, reglages)
+    assert not problemes, "; ".join(problemes)
 
 
 # ---------------------------------------------------------------------------
@@ -89,64 +80,19 @@ def test_eau_manquants_doublons_plage(config):
     """Eau : pas de doublon, peu de manquants, valeurs dans la plage réaliste."""
     reglages = config["validation"]["eau"]
     tableau = lit_csv(config["sorties"]["ablon_niveau_brut_csv"])
-    colonne_date = reglages["colonne_date"]
-    colonne_valeur = reglages["colonne_valeur"]
-
-    doublons = int(tableau[colonne_date].duplicated().sum())
-    assert doublons <= reglages["doublons_max"], f"{doublons} dates en double"
-
-    manquants = int(tableau[colonne_valeur].isna().sum())
-    assert manquants <= reglages["manquants_max"], (
-        f"{manquants} valeurs manquantes (seuil {reglages['manquants_max']})"
-    )
-
-    valeurs = tableau[colonne_valeur].dropna()
-    assert valeurs.min() >= reglages["valeur_min_mm"], (
-        f"niveau trop bas : {valeurs.min()} mm (minimum attendu {reglages['valeur_min_mm']})"
-    )
-    assert valeurs.max() <= reglages["valeur_max_mm"], (
-        f"niveau aberrant : {valeurs.max()} mm (maximum attendu {reglages['valeur_max_mm']})"
-    )
+    problemes = problemes_valeurs_eau(tableau, reglages)
+    assert not problemes, "; ".join(problemes)
 
 
 def test_pluie_manquants_doublons_plage_et_qualite(config):
     """Pluie : pas de doublon, peu de manquants, jamais négative, qualité connue."""
     reglages = config["validation"]["pluie"]
     tableau = lit_csv(config["sorties"]["pluie_orly_csv"])
-    colonne_date = reglages["colonne_date"]
-    colonne_valeur = reglages["colonne_valeur"]
 
-    doublons = int(tableau[colonne_date].duplicated().sum())
-    assert doublons <= reglages["doublons_max"], f"{doublons} dates en double"
-
-    manquants = int(tableau[colonne_valeur].isna().sum())
-    assert manquants <= reglages["manquants_max"], (
-        f"{manquants} valeurs manquantes (seuil {reglages['manquants_max']})"
-    )
-
-    valeurs = tableau[colonne_valeur].dropna()
-    assert valeurs.min() >= reglages["valeur_min_mm"], (
-        f"pluie négative trouvée : {valeurs.min()} mm"
-    )
-    assert valeurs.max() <= reglages["valeur_max_mm"], (
-        f"pluie aberrante : {valeurs.max()} mm (maximum attendu {reglages['valeur_max_mm']})"
-    )
-
-    col_qualite = config["meteofrance"]["colonnes_sortie"]["quality"]
-    qualites = tableau[col_qualite].dropna().unique()
-    inconnues = [q for q in qualites if q not in reglages["qualites_autorisees"]]
-    assert not inconnues, f"codes qualité inconnus : {inconnues}"
-
-    # Les codes "signalés" (ex. 2 = douteuse) ne bloquent pas mais sont listés.
-    signales = reglages.get("qualites_signalees") or []
-    for code in signales:
-        jours = tableau.loc[tableau[col_qualite] == code, colonne_date].astype(str).tolist()
-        if jours:
-            warnings.warn(
-                f"{len(jours)} jour(s) avec code qualité {code} (valeur douteuse) : "
-                + ", ".join(jours[:5])
-                + (" ..." if len(jours) > 5 else "")
-            )
+    problemes, avertissements = problemes_valeurs_pluie(tableau, reglages)
+    assert not problemes, "; ".join(problemes)
+    for message in avertissements:
+        warnings.warn(message, stacklevel=2)
 
 
 # ---------------------------------------------------------------------------
@@ -238,7 +184,8 @@ def test_satellite_images_vides_seuil_nodata(config):
         if nom not in fichiers_manifeste:
             warnings.warn(
                 f"exception_connues : '{nom}' n'existe plus dans le manifeste "
-                "(entrée à retirer de la config)"
+                "(entrée à retirer de la config)",
+                stacklevel=2,
             )
 
     trop_vides = {nom: r for nom, r in ratios.items() if r > seuil}
@@ -252,7 +199,8 @@ def test_satellite_images_vides_seuil_nodata(config):
     )
     for nom, r in trop_vides.items():
         warnings.warn(
-            f"image très vide tolérée (exception_connues) : {nom} ({r:.2%} de nodata)"
+            f"image très vide tolérée (exception_connues) : {nom} ({r:.2%} de nodata)",
+            stacklevel=2,
         )
 
 
@@ -369,7 +317,8 @@ def test_coherence_dates_entre_modalites(config):
     if sans_eau or sans_pluie:
         warnings.warn(
             f"jours d'image sans mesure d'eau ce jour-là : {sorted(set(sans_eau))} ; "
-            f"jours d'image sans pluie ce jour-là : {sorted(set(sans_pluie))}"
+            f"jours d'image sans pluie ce jour-là : {sorted(set(sans_pluie))}",
+            stacklevel=2,
         )
 
 
@@ -390,7 +339,8 @@ def test_anti_fuite_decoupage_par_date(config):
     )
 
     # 2. Les bornes sont chronologiques et sans chevauchement (garde anti-fuite).
-    train_debut, train_fin = (pd.Timestamp(reglages[s][c]) for s in ("train",) for c in ("debut", "fin"))
+    train_debut = pd.Timestamp(reglages["train"]["debut"])
+    train_fin = pd.Timestamp(reglages["train"]["fin"])
     val_debut, val_fin = (pd.Timestamp(reglages["validation"][c]) for c in ("debut", "fin"))
     test_debut, test_fin = (pd.Timestamp(reglages["test"][c]) for c in ("debut", "fin"))
     assert train_debut < train_fin and val_debut < val_fin and test_debut < test_fin, (
