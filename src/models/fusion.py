@@ -26,7 +26,8 @@ class FusionConcatenation(nn.Module):
         s: torch.Tensor,
         a: torch.Tensor,
     ) -> torch.Tensor:
-        return self.couche(F.relu(torch.cat([h_a, h_b, a], dim=1)))
+        h_b_masque = h_b * a
+        return self.couche(F.relu(torch.cat([h_a, h_b_masque, a], dim=1)))
 
 
 class FusionTardive(nn.Module):
