@@ -48,4 +48,9 @@ jobs:
         run: pytest tests/test_suivi.py -q
 
       - name: Tests des modèles et du chargement multimodal
-        run: pytest tests/test_modeles.py tests/test_dataset.py -q
+        run: >
+          pytest
+          tests/test_modeles.py
+          tests/test_dataset.py
+          tests/test_training.py
+          -q

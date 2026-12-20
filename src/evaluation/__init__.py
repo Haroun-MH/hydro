@@ -1,1 +1,1 @@
-"""Paquet futur pour l'évaluation du modèle (squelette A8)."""
+"""Paquet d'évaluation des métriques de prédiction."""

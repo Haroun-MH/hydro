@@ -575,8 +575,8 @@ stages:
       size: 4363
     - path: src/validation/rapport.py
       hash: md5
-      md5: 0eb61930dab8cfb1a3af141556d044da
-      size: 12162
+      md5: fac0dbf3a9bf25727130a8c673d290a0
+      size: 12226
     params:
       configs/params.yaml:
         journal:
@@ -599,6 +599,9 @@ stages:
           cartes_crue_pipeline: data/raw/flood_extent/pipeline
           manifeste_cartes_crue_pipeline: 
             data/raw/flood_extent/pipeline/manifest.csv
+          fusion_index: data/processed/fusion/index.csv
+          embeddings_b: data/processed/fusion/embeddings_B.npz
+          baselines_simples: reports/baselines_simples.json
         validation:
           eau:
             colonnes_attendues:
@@ -742,7 +745,7 @@ stages:
       md5: b309f5a2e31051208ed759fae972ae50
       size: 2880
   fusion:
-    cmd: .venv\Scripts\python.exe -m src.alignment.alignement
+    cmd: .venv\Scripts\python.exe -m src.alignment.alignement 
       configs\params.yaml
     deps:
     - path: data/interim/satellite/pipeline
@@ -750,7 +753,7 @@ stages:
       md5: 5d85537d32a70d49b9df9d70ecc67442.dir
       size: 54537618
       nfiles: 29
-    - path:
+    - path: 
         data/processed/alignment/seine_next_day_training_20070101_20241230.csv
       hash: md5
       md5: 3a5b8d37dc6e719793ab70374c57d140
@@ -769,10 +772,10 @@ stages:
         sorties.embeddings_b: data/processed/fusion/embeddings_B.npz
         sorties.fusion_index: data/processed/fusion/index.csv
         sorties.images_satellite_pipeline: data/interim/satellite/pipeline
-        sorties.manifeste_satellite_pipeline:
+        sorties.manifeste_satellite_pipeline: 
           data/interim/satellite/pipeline/manifest.csv
         validation.decoupage:
-          chemin_table_entrainement:
+          chemin_table_entrainement: 
             data/processed/alignment/seine_next_day_training_20070101_20241230.csv
           colonnes_attendues:
           - input_date
@@ -797,3 +800,192 @@ stages:
           test:
             debut: '2023-01-01'
             fin: '2024-12-30'
+  baselines:
+    cmd: .venv\Scripts\python.exe -m src.training.baselines configs\params.yaml
+    deps:
+    - path: configs/model.yaml
+      hash: md5
+      md5: 524a5cad631937c009fff64a7a805c24
+      size: 1528
+    - path: configs/normalization.json
+      hash: md5
+      md5: ecdb77e3e24fbd88766bfcd659133d6b
+      size: 391
+    - path: 
+        data/processed/alignment/seine_next_day_training_20070101_20241230.csv
+      hash: md5
+      md5: 3a5b8d37dc6e719793ab70374c57d140
+      size: 457824
+    - path: data/processed/fusion/embeddings_B.npz
+      hash: md5
+      md5: 77632d87db7222a27564c6ccf1eec75e
+      size: 1445
+    - path: data/processed/fusion/index.csv
+      hash: md5
+      md5: 23bf04e842b06d302a0c4311fcfcade7
+      size: 178183
+    - path: src/alignment/alignement.py
+      hash: md5
+      md5: bb6ecd158d674b9fbf759aa79e71c0a2
+      size: 6315
+    - path: src/data/dataset.py
+      hash: md5
+      md5: c2526a744f7d412df7f19639643a8c2e
+      size: 8045
+    - path: src/evaluation/evaluation.py
+      hash: md5
+      md5: dd86fc1528ff1bc1a2bff929800a1b17
+      size: 700
+    - path: src/models/encoders.py
+      hash: md5
+      md5: 87b70d83512de29a04c9a795cbea5f92
+      size: 1834
+    - path: src/training/baselines.py
+      hash: md5
+      md5: 072328d155102b83983f2a154036044a
+      size: 3818
+    - path: src/training/entrainement.py
+      hash: md5
+      md5: f692a185d30b22327bc8762c52c43634
+      size: 3584
+    params:
+      configs/params.yaml:
+        sorties.baselines_simples: reports/baselines_simples.json
+        validation:
+          eau:
+            colonnes_attendues:
+            - code_site
+            - code_station
+            - date_obs_elab
+            - resultat_obs_elab
+            - date_prod
+            - code_statut
+            - libelle_statut
+            - code_methode
+            - libelle_methode
+            - code_qualification
+            - libelle_qualification
+            - longitude
+            - latitude
+            - grandeur_hydro_elab
+            colonne_date: date_obs_elab
+            colonne_valeur: resultat_obs_elab
+            valeur_min_mm: 0
+            valeur_max_mm: 50000
+            manquants_max: 5
+            doublons_max: 0
+          pluie:
+            colonnes_attendues:
+            - date
+            - station_id
+            - station_name
+            - latitude
+            - longitude
+            - precipitation_mm
+            - precipitation_quality
+            colonne_date: date
+            colonne_valeur: precipitation_mm
+            colonne_qualite: precipitation_quality
+            valeur_min_mm: 0
+            valeur_max_mm: 300
+            manquants_max: 20
+            doublons_max: 0
+            qualites_autorisees:
+            - 0
+            - 1
+            - 2
+            qualites_signalees:
+            - 2
+          satellite:
+            nb_images_attendu: 28
+            colonne_serie: serie
+            colonne_scene: scene_id
+            colonne_fichier: file
+            colonne_date: datetime_utc
+            max_ratio_nodata: 0.85
+            exceptions_connues: {}
+            attentes_par_serie:
+              sentinel1_2016_ablon:
+                pixels:
+                - 512
+                - 512
+                nb_bandes: 3
+                dtype: float32
+                valeur_nodata: -32768.0
+              paris_2018_s1:
+                pixels:
+                - 256
+                - 256
+                nb_bandes: 3
+                dtype: float32
+                valeur_nodata: -32768.0
+              paris_2018_s2:
+                pixels:
+                - 256
+                - 256
+                nb_bandes: 5
+                dtype: uint16
+                valeur_nodata: 0.0
+              draveil_2018_s1:
+                pixels:
+                - 512
+                - 512
+                nb_bandes: 3
+                dtype: float32
+                valeur_nodata: -32768.0
+          cartes_crue:
+            nb_fichiers_attendu: 9
+            colonne_fichier: fichier
+            colonne_chemin: chemin
+            colonne_activation: activation
+            colonne_taille: taille_octets
+            taille_min_octets: 1
+          coherence:
+            bbox_attendue:
+            - 2.2
+            - 48.59
+            - 2.55
+            - 48.95
+            evenements_crues:
+              EMSR265:
+                debut: '2018-01-24'
+                fin: '2018-02-06'
+              EMSN028:
+                debut: '2016-05-28'
+                fin: '2016-06-15'
+          decoupage:
+            chemin_table_entrainement: 
+              data/processed/alignment/seine_next_day_training_20070101_20241230.csv
+            colonnes_attendues:
+            - input_date
+            - rain_measurement_date
+            - target_date
+            - ablon_level_today_m
+            - upstream_flow_today_m3s
+            - orly_rain_previous_period_mm
+            - target_ablon_level_m_tomorrow
+            colonne_date: input_date
+            colonne_date_cible: target_date
+            colonne_date_pluie: rain_measurement_date
+            doublons_max: 0
+            manquants_max: 250
+            trou_consecutif_max_jours: 100
+            train:
+              debut: '2007-01-01'
+              fin: '2019-12-31'
+            validation:
+              debut: '2020-01-01'
+              fin: '2022-12-31'
+            test:
+              debut: '2023-01-01'
+              fin: '2024-12-30'
+          execution:
+            chemin_test: tests/test_data_quality.py
+            options:
+            - -q
+            sortie_statut: logs/validation_statut.json
+    outs:
+    - path: reports/baselines_simples.json
+      hash: md5
+      md5: 83a0c391cf1b4b8149da54897adf0d76
+      size: 2925

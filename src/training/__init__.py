@@ -1,1 +1,1 @@
-"""Paquet futur pour l'entraînement du modèle (squelette A8)."""
+"""Paquet de l'entraînement des modèles simples."""

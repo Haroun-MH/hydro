@@ -326,10 +326,11 @@ def run(chemin_config):
         chemin_html.parent.mkdir(parents=True, exist_ok=True)
         chemin_json.parent.mkdir(parents=True, exist_ok=True)
 
-        chemin_html.write_text(construire_html(rapport), encoding="utf-8")
-        chemin_json.write_text(
-            json.dumps(rapport, ensure_ascii=False, indent=2), encoding="utf-8"
+        chemin_html.write_text(
+            construire_html(rapport), encoding="utf-8", newline="\n"
         )
+        contenu_json = json.dumps(rapport, ensure_ascii=False, indent=2)
+        chemin_json.write_text(contenu_json, encoding="utf-8", newline="\n")
         total_lignes = (
             rapport["eau"]["lignes"]
             + rapport["pluie"]["lignes"]

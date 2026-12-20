@@ -45,9 +45,10 @@ entrainement:
   graine: 42
   epoques: 40
   taille_lot: 64
-  learning_rate: 0.001
+  learning_rate: 0.01
   weight_decay: 0.0001
   patience: 8
+  gradient_clip: 1.0
   perte: "mse"
   # Augmentation A (train seulement) : bruit gaussien sur valeurs normalisées.
   bruit_normalise: 0.0

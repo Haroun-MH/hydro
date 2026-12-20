@@ -159,6 +159,31 @@ stages:
           - validation.decoupage
     # data/processed est déjà suivi comme un seul répertoire par data/processed.dvc.
 
+  # Baselines simples (T4.3a) : persistance (demain = aujourd'hui) et
+  # régression linéaire (entraînée sur le train seul), écrites dans
+  # sorties.baselines_simples (reports/baselines_simples.json).
+  baselines:
+    cmd: .venv\Scripts\python.exe -m src.training.baselines configs\params.yaml
+    deps:
+      - src/training/baselines.py
+      - src/training/entrainement.py
+      - src/evaluation/evaluation.py
+      - src/data/dataset.py
+      - src/alignment/alignement.py
+      - src/models/encoders.py
+      - configs/normalization.json
+      - configs/model.yaml
+      - data/processed/alignment/seine_next_day_training_20070101_20241230.csv
+      - data/processed/fusion/index.csv
+      - data/processed/fusion/embeddings_B.npz
+    params:
+      - configs/params.yaml:
+          - sorties.baselines_simples
+          - validation
+    outs:
+      - reports/baselines_simples.json:
+          cache: false
+
   # entrainement:
   #   cmd: .venv\Scripts\python.exe -m src.training.entrainement configs\params.yaml
   #   deps:
