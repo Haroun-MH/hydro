@@ -83,6 +83,44 @@ retéléchargent les sources, reconstruisent les sorties `pipeline/`, puis
 enchaînent `validation` et `rapport`. Sans cette étape, seuls les tests qui
 ne lisent pas `data/**/pipeline/` passent (voir « Tests »).
 
+## Récupérer le stockage DVC
+
+Sur la machine du projet, les données lourdes sont dans un dossier local :
+`C:\hydro-dvc-storage`. Pour la remise, ce dossier est fourni sous forme
+d'archive.
+
+1. Télécharger l'archive `hydro-dvc-storage.zip` :
+   **[LIEN_A_COMPLETER]**.
+2. La dézipper, par exemple à la racine `C:\` : on obtient le dossier
+   `C:\hydro-dvc-storage` (archive d'environ 253 Mo, 207 fichiers).
+3. Indiquer ce dossier comme stockage DVC **local**. Le chemin reste sur la
+   machine et n'est pas commité (`--local` écrit dans `.dvc/config.local`,
+   ignoré par Git) :
+
+   ```powershell
+   dvc remote modify --local storage url C:\hydro-dvc-storage
+   ```
+
+   Si l'archive est dézippée ailleurs, mettre ce chemin à la place.
+
+4. Récupérer les données, puis reconstruire les sorties `pipeline/` :
+
+   ```powershell
+   dvc pull
+   dvc repro
+   ```
+
+`dvc pull` remplit `data/` à partir des pointeurs `*.dvc`. `dvc repro`
+relance ensuite les 4 ingestions (Internet), la validation et le rapport.
+Sans `dvc repro`, les dossiers `data/**/pipeline/` manquent et les tests de
+qualité réels échouent (voir « Tests »).
+
+Pour vérifier que le stockage est bien configuré et que tout est à jour :
+
+```powershell
+dvc status
+```
+
 ## Exécuter le pipeline
 
 ```powershell
