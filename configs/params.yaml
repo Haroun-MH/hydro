@@ -285,6 +285,22 @@ rapport:
 # Réglages du modèle de prévision — à compléter plus tard
 modele: {}
 
+# Réglages de la fusion des modalités — à compléter plus tard
+fusion: {}
+
+# Réglages de l'entraînement — à compléter plus tard
+entrainement:
+  graine: 42
+  # Découpage train / validation / test : voir validation.decoupage (déjà défini).
+
+# Réglages de l'évaluation — à compléter plus tard
+evaluation: {}
+
+# Suivi local des expériences avec MLflow (dossier mlruns/ ignoré par Git).
+mlflow:
+  suivi_uri: "mlruns"
+  nom_experience: "hydro"
+
 # Images satellite Sentinel-1 / Sentinel-2 (catalogue Microsoft Planetary Computer)
 # Chaque série liste les identifiants exacts des scènes à récupérer
 # (reproduction des 28 scènes des manifestes) ; zone, bandes et découpage

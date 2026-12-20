@@ -18,6 +18,9 @@ ruff
 # Suivi des versions de données
 dvc
 
+# Suivi local des expériences (paramètres, métriques, modèles)
+mlflow
+
 # Téléchargements sur le web (Hub'Eau, Météo-France, Copernicus)
 requests
 

@@ -43,3 +43,6 @@ jobs:
 
       - name: Test du rapport (mini-données temporaires, sans réseau)
         run: pytest tests/test_rapport.py -q
+
+      - name: Test du suivi MLflow local (sans réseau)
+        run: pytest tests/test_suivi.py -q

@@ -123,3 +123,69 @@ stages:
           cache: false
       - reports/data_report.json:
           cache: false
+
+  # ---------------------------------------------------------------------------
+  # Étapes futures (A8) : places réservées, désactivées pour l'instant.
+  # Pour les activer : écrire le module correspondant, décommenter le bloc,
+  # puis lancer `dvc repro`. Aucune de ces étapes ne tourne aujourd'hui.
+  # ---------------------------------------------------------------------------
+
+  # alignement:
+  #   cmd: .venv\Scripts\python.exe -m src.alignment.alignement configs\params.yaml
+  #   deps:
+  #     - src/alignment/alignement.py
+  #     - data/raw/hydrometry/pipeline
+  #     - data/raw/weather/pipeline
+  #     - data/interim/satellite/pipeline
+  #   params:
+  #     - configs/params.yaml:
+  #         - validation.decoupage
+  #   outs:
+  #     - data/processed/alignment:
+  #         cache: false
+
+  # fusion:
+  #   cmd: .venv\Scripts\python.exe -m src.fusion.fusion configs\params.yaml
+  #   deps:
+  #     - src/fusion/encodeurs.py
+  #     - src/fusion/fusion.py
+  #     - src/fusion/tete.py
+  #     - data/processed/alignment
+  #     - data/interim/satellite/pipeline
+  #   params:
+  #     - configs/params.yaml:
+  #         - fusion
+  #         - validation.decoupage
+  #   outs:
+  #     - data/processed/fusion:
+  #         cache: false
+
+  # entrainement:
+  #   cmd: .venv\Scripts\python.exe -m src.training.entrainement configs\params.yaml
+  #   deps:
+  #     - src/training/entrainement.py
+  #     - src/suivi.py
+  #     - data/processed/fusion
+  #   params:
+  #     - configs/params.yaml:
+  #         - entrainement
+  #         - mlflow
+  #         - validation.decoupage
+  #   outs:
+  #     - models/
+
+  # evaluation:
+  #   cmd: .venv\Scripts\python.exe -m src.evaluation.evaluation configs\params.yaml
+  #   deps:
+  #     - src/evaluation/evaluation.py
+  #     - src/suivi.py
+  #     - models/
+  #     - data/processed/fusion
+  #   params:
+  #     - configs/params.yaml:
+  #         - evaluation
+  #         - mlflow
+  #         - validation.decoupage
+  #   outs:
+  #     - reports/metrics.json:
+  #         cache: false

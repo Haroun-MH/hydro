@@ -18,6 +18,9 @@ venv/
 # Journaux d'execution (reproductibles, un fichier par etape et par jour).
 /logs/
 
+# Suivi local des experiences MLflow (reproductible, non versionne).
+/mlruns/
+
 # Reference material (PDFs and other large local files)
 /resources/
 
