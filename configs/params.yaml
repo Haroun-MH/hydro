@@ -146,6 +146,7 @@ sorties:
   fusion_index: "data/processed/fusion/index.csv"
   embeddings_b: "data/processed/fusion/embeddings_B.npz"
   baselines_simples: "reports/baselines_simples.json"
+  unimodal_a: "reports/unimodal_a.json"
 
 # Contrôles de qualité des données (tests/test_data_quality.py, lancés par
 # l'étape "validation" de dvc.yaml). Tous les seuils, colonnes attendues et
