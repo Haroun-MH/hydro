@@ -52,3 +52,7 @@ entrainement:
   perte: "mse"
   # Augmentation A (train seulement) : bruit gaussien sur valeurs normalisées.
   bruit_normalise: 0.0
+
+# Modele unimodal B : nombre d'epoques fixe (pas de jour image en validation).
+entrainement_b:
+  epoques: 200
