@@ -148,7 +148,7 @@ sorties:
   baselines_simples: "reports/baselines_simples.json"
   unimodal_a: "reports/unimodal_a.json"
   unimodal_b: "reports/unimodal_b.json"
-
+  fusion_simple: "reports/fusion_simple.json"
 # Contrôles de qualité des données (tests/test_data_quality.py, lancés par
 # l'étape "validation" de dvc.yaml). Tous les seuils, colonnes attendues et
 # dates de découpage sont ici : le code des tests n'a aucune valeur en dur.
