@@ -6,8 +6,8 @@ stages:
     deps:
     - path: src/ingestion/water_level_hubeau.py
       hash: md5
-      md5: bcede5c977470013f0504af72bb649b5
-      size: 3420
+      md5: 9ef0e33d084c845475c7c560237ebce7
+      size: 3317
     - path: src/journal.py
       hash: md5
       md5: b72d5cf1eb10e5ede43336ed09f4c026
@@ -46,8 +46,8 @@ stages:
     deps:
     - path: src/ingestion/flood_maps_copernicus.py
       hash: md5
-      md5: e7367860e353215643f8bfb9fce34fdf
-      size: 5079
+      md5: 93f8c881e6bdb83ef7da1dd910130ab0
+      size: 4939
     - path: src/journal.py
       hash: md5
       md5: b72d5cf1eb10e5ede43336ed09f4c026
@@ -143,8 +143,8 @@ stages:
     deps:
     - path: src/ingestion/sentinel_images.py
       hash: md5
-      md5: 61ca5b12d617cc5c3eb359b4d6996015
-      size: 8580
+      md5: dd7804123c2dd06037ed9754f42d1d2e
+      size: 8364
     - path: src/journal.py
       hash: md5
       md5: b72d5cf1eb10e5ede43336ed09f4c026
@@ -271,8 +271,8 @@ stages:
     deps:
     - path: src/ingestion/weather_meteofrance.py
       hash: md5
-      md5: 09ec4ee61541e34925acca3f8e3ecdee
-      size: 4671
+      md5: f5ba424643b0f648594dd24b8fb4c6ae
+      size: 4544
     - path: src/journal.py
       hash: md5
       md5: b72d5cf1eb10e5ede43336ed09f4c026
@@ -365,8 +365,8 @@ stages:
       nfiles: 5
     - path: src/ingestion/water_level_hubeau.py
       hash: md5
-      md5: bcede5c977470013f0504af72bb649b5
-      size: 3420
+      md5: 9ef0e33d084c845475c7c560237ebce7
+      size: 3317
     - path: src/journal.py
       hash: md5
       md5: b72d5cf1eb10e5ede43336ed09f4c026
@@ -381,8 +381,8 @@ stages:
       size: 4363
     - path: tests/test_data_quality.py
       hash: md5
-      md5: 22c108e85f42aef66df936ec6b8808d7
-      size: 18213
+      md5: b598ea4a2536cef074012ff93ea69d72
+      size: 17824
     params:
       configs/params.yaml:
         journal:
@@ -735,9 +735,9 @@ stages:
     outs:
     - path: reports/data_report.html
       hash: md5
-      md5: e1c6bb522c9ec3396e65a0fd50dd2aee
-      size: 4645
+      md5: ac1484d741cdfb510a39a2ec00ac4f35
+      size: 4376
     - path: reports/data_report.json
       hash: md5
-      md5: a705b9b166878251ec4850c3bbb1167d
-      size: 2978
+      md5: b309f5a2e31051208ed759fae972ae50
+      size: 2880

@@ -1,0 +1,22 @@
+# Normalisation des fins de ligne.
+# Dans le depot Git et dans le dossier de travail : LF uniquement.
+# Evite les faux changements CRLF/LF (notamment vus par DVC au clone).
+* text=auto eol=lf
+
+# Fichiers binaires : aucune conversion.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.pdf binary
+*.zip binary
+*.gz binary
+*.tif binary
+*.tiff binary
+*.npy binary
+*.npz binary
+*.pkl binary
+*.joblib binary
+*.pt binary
+*.parquet binary
+*.xlsx binary
