@@ -90,7 +90,7 @@ Sur la machine du projet, les données lourdes sont dans un dossier local :
 d'archive.
 
 1. Télécharger l'archive `hydro-dvc-storage.zip` :
-   **[LIEN_A_COMPLETER]**.
+   <https://drive.google.com/file/d/1jhwxvxwJADUHgP204k3CGTvi31mUGM5r/view?usp=sharing>.
 2. La dézipper, par exemple à la racine `C:\` : on obtient le dossier
    `C:\hydro-dvc-storage` (archive d'environ 253 Mo, 207 fichiers).
 3. Indiquer ce dossier comme stockage DVC **local**. Le chemin reste sur la
