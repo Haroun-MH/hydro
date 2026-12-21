@@ -1,7 +1,8 @@
+
 """Tests unitaires des modèles multimodaux (T4.1), sans données réelles.
 
-Quatre tests : dimensions, modalité image manquante, sur-apprentissage d'un
-petit lot, reproductibilité avec la même graine.
+Six tests : dimensions, batch réel, modalité image manquante,
+beta nul, sur-apprentissage et reproductibilité.
 """
 
 import copy
@@ -27,7 +28,7 @@ def _config() -> dict:
 
 
 def test_dimensions_et_nombre_de_parametres():
-    """Les sorties ont la bonne forme et les tailles de réseaux sont celles prévues."""
+    """Vérifie les dimensions et le nombre de paramètres des modèles."""
     config = _config()
     lot_a = torch.randn(8, config["modalites"]["A"]["entrees"])
     lot_s = torch.rand(8, config["modalites"]["B"]["entrees"])
@@ -37,18 +38,30 @@ def test_dimensions_et_nombre_de_parametres():
         modele = construire_modele(config, fusion=nom_fusion)
         modele.eval()
         sortie = modele(lot_a, lot_s, lot_a_present)
+
         assert sortie.shape == (8, config["tetes"]["A"]["sortie"])
         assert torch.isfinite(sortie).all()
-        assert modele.encodeur_a(lot_a).shape == (8, config["modalites"]["A"]["cache"])
-        assert modele.encodeur_b(lot_s).shape == (8, config["modalites"]["B"]["cache"])
+        assert modele.encodeur_a(lot_a).shape == (
+            8, config["modalites"]["A"]["cache"]
+        )
+        assert modele.encodeur_b(lot_s).shape == (
+            8, config["modalites"]["B"]["cache"]
+        )
 
     modele = construire_modele(config, fusion="retenue")
+
     assert compter_parametres(modele.encodeur_a) == 1184
     assert compter_parametres(modele.tete_a) == 33
-    assert compter_parametres(modele.encodeur_a) + compter_parametres(modele.tete_a) == 1217
+    assert compter_parametres(modele.encodeur_a) + compter_parametres(
+        modele.tete_a
+    ) == 1217
+
     assert compter_parametres(modele.encodeur_b) == 16
     assert compter_parametres(modele.tete_b) == 9
-    assert compter_parametres(modele.encodeur_b) + compter_parametres(modele.tete_b) == 25
+    assert compter_parametres(modele.encodeur_b) + compter_parametres(
+        modele.tete_b
+    ) == 25
+
 
 def test_dimensions_avec_vrai_batch_dataloader():
     """Vérifie les dimensions avec un batch réel du dataset."""
@@ -80,10 +93,12 @@ def test_dimensions_avec_vrai_batch_dataloader():
         assert sortie.shape == cible.shape
         assert torch.isfinite(sortie).all()
 
+
 def test_modalite_image_manquante_ignore_beta():
-    """Avec a = 0, la fusion retombe exactement sur le modèle A, même si beta != 0."""
+    """Avec a = 0, la fusion retombe exactement sur le modèle A."""
     config = _config()
     config["fusion"]["retenue"]["beta"] = 0.5
+
     modele = construire_modele(config, fusion="retenue")
     modele.eval()
 
@@ -94,13 +109,19 @@ def test_modalite_image_manquante_ignore_beta():
 
     y_a = modele.predire_a(lot_a)
     y_absente = modele(lot_a, lot_s, a_absente)
+
     assert torch.allclose(y_absente, y_a)
 
     y_b = modele.predire_b(lot_s)
-    attendu = y_a + a_presente * config["fusion"]["retenue"]["beta"] * (y_b - y_a)
+    attendu = (
+        y_a
+        + a_presente * config["fusion"]["retenue"]["beta"] * (y_b - y_a)
+    )
     y_presente = modele(lot_a, lot_s, a_presente)
+
     assert torch.allclose(y_presente, attendu)
-    # La concatenation doit ignorer B lorsque l'image est absente.
+
+    # La concaténation doit ignorer B lorsque l'image est absente.
     modele_concat = construire_modele(config, fusion="concatenation")
     modele_concat.eval()
 
@@ -112,15 +133,40 @@ def test_modalite_image_manquante_ignore_beta():
 
     assert torch.allclose(sortie_1, sortie_2)
 
+
+def test_beta_zero_retourne_exactement_modele_a():
+    """Avec beta = 0, la fusion retenue retourne exactement la prédiction A."""
+    config = _config()
+    config["fusion"]["retenue"]["beta"] = 0.0
+
+    modele = construire_modele(config, fusion="retenue")
+    modele.eval()
+
+    lot_a = torch.randn(8, 3)
+    lot_s = torch.rand(8, 1)
+    masque = torch.ones(8, 1)
+
+    y_a = modele.predire_a(lot_a)
+    y_fusion = modele(lot_a, lot_s, masque)
+
+    assert torch.allclose(y_fusion, y_a)
+
+
 def test_sur_apprentissage_petit_lot():
-    """Le modèle arrive à réduire fortement la perte sur un lot de 8 lignes."""
+    """Vérifie que le modèle réduit fortement la perte sur un petit lot."""
     config = _config()
     modele = construire_modele(config, fusion="retenue")
     modele.eval()
 
-    generateur = torch.Generator().manual_seed(config["entrainement"]["graine"])
-    lot_a = torch.randn(8, config["modalites"]["A"]["entrees"], generator=generateur)
-    lot_s = torch.rand(8, config["modalites"]["B"]["entrees"], generator=generateur)
+    generateur = torch.Generator().manual_seed(
+        config["entrainement"]["graine"]
+    )
+    lot_a = torch.randn(
+        8, config["modalites"]["A"]["entrees"], generator=generateur
+    )
+    lot_s = torch.rand(
+        8, config["modalites"]["B"]["entrees"], generator=generateur
+    )
     lot_a_present = torch.ones(8, 1)
     cible = torch.randn(8, 1, generator=generateur)
 
@@ -129,9 +175,13 @@ def test_sur_apprentissage_petit_lot():
         lr=config["entrainement"]["learning_rate"],
         weight_decay=config["entrainement"]["weight_decay"],
     )
-    perte_initiale = F.mse_loss(modele(lot_a, lot_s, lot_a_present), cible).item()
+
+    perte_initiale = F.mse_loss(
+        modele(lot_a, lot_s, lot_a_present), cible
+    ).item()
 
     modele.train()
+
     for _ in range(100):
         optimiseur.zero_grad()
         perte = F.mse_loss(modele(lot_a, lot_s, lot_a_present), cible)
@@ -142,8 +192,9 @@ def test_sur_apprentissage_petit_lot():
 
 
 def test_reproductibilite_meme_graine():
-    """Deux constructions avec la même graine donnent les mêmes poids et sorties."""
+    """Vérifie la reproductibilité avec une même graine."""
     config = _config()
+
     def entrainer_une_fois():
         modele = construire_modele(config, fusion="retenue", graine=42)
         modele.train()
@@ -169,27 +220,34 @@ def test_reproductibilite_meme_graine():
 
     for p1, p2 in zip(poids_run_1, poids_run_2, strict=True):
         assert torch.equal(p1, p2)
+
     modele_1 = construire_modele(config, fusion="retenue")
     modele_2 = construire_modele(config, fusion="retenue")
     modele_1.eval()
     modele_2.eval()
 
-    for poids_1, poids_2 in zip(modele_1.parameters(), modele_2.parameters(), strict=True):
+    for poids_1, poids_2 in zip(
+        modele_1.parameters(), modele_2.parameters(), strict=True
+    ):
         assert torch.equal(poids_1, poids_2)
 
     generateur = torch.Generator().manual_seed(7)
     lot_a = torch.randn(5, config["modalites"]["A"]["entrees"], generator=generateur)
     lot_s = torch.rand(5, config["modalites"]["B"]["entrees"], generator=generateur)
     lot_a_present = torch.ones(5, 1)
+
     assert torch.equal(
         modele_1(lot_a, lot_s, lot_a_present),
         modele_2(lot_a, lot_s, lot_a_present),
     )
 
     modele_autre = construire_modele(config, fusion="retenue", graine=43)
+
     assert any(
         not torch.equal(poids_1, poids_autre)
         for poids_1, poids_autre in zip(
-            modele_1.parameters(), modele_autre.parameters(), strict=True
+            modele_1.parameters(),
+            modele_autre.parameters(),
+            strict=True,
         )
     )

@@ -13,6 +13,7 @@ import yaml
 
 from src.evaluation.evaluation import metriques
 from src.training.entrainement import entrainer
+from src.training.fusion_retenue import calibrer_beta
 
 RACINE = Path(__file__).resolve().parents[1]
 
@@ -42,8 +43,13 @@ def test_entrainement_boucle_tourne():
     )
     assert len(historique) == 1
     assert meilleur_epoch == 1
-    assert set(historique[0]) == {"epoch", "perte", "rmse", "duree_s"}
-
+    assert set(historique[0]) == {
+        "epoch",
+        "perte",
+        "rmse",
+        "duree_s",
+        "memoire_rss_mb",
+}
 
 def test_graine_deterministe():
     X_train = torch.randn(8, 3)
@@ -92,3 +98,16 @@ def test_baselines_json_par_split():
             assert baseline["splits"][nom]["rmse"] > 0
         rmses = {round(baseline["splits"][s]["rmse"], 6) for s in attendu_n}
         assert len(rmses) > 1, "RMSE identiques entre splits : suspect"
+
+
+def test_calibrer_beta_bornes():
+    # Cas exact beta = 0.5
+    beta, beta_libre = calibrer_beta([1.5, 2.5], [1.0, 2.0], [2.0, 3.0])
+    assert beta == pytest.approx(0.5)
+    assert beta_libre == pytest.approx(0.5)
+    # Cas où B est pire et tire dans le mauvais sens -> borné à 0.0
+    beta, beta_libre = calibrer_beta([1.0, 2.0], [1.0, 2.0], [5.0, 6.0])
+    assert beta == 0.0
+    assert beta_libre == pytest.approx(0.0)
+    # Cas dégénéré où y_B == y_A
+    assert calibrer_beta([1.0], [2.0], [2.0]) == (0.0, 0.0)

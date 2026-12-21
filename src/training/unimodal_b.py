@@ -16,6 +16,7 @@ import yaml
 from torch import nn
 from torch.nn import functional as F
 
+from src import suivi
 from src.data.dataset import CIBLE, MultimodalDataset
 from src.models.encoders import EncodeurB
 from src.models.heads import TeteB
@@ -87,6 +88,44 @@ def _leave_one_out(X, y, graine, config):
     return predictions
 
 
+def _entrainer_tous_les_jours_image(X, y, graine, config):
+    """Entraîne B sur les 15 jours image, cible centrée sur leur moyenne."""
+    entr = config["entrainement"]
+    epoques = int(config["entrainement_b"]["epoques"])
+    moyenne = y.mean()
+    torch.manual_seed(graine)
+    modele = ModeleUnimodalB(config)
+    optimiseur = torch.optim.Adam(
+        modele.parameters(),
+        lr=float(entr["learning_rate"]),
+        weight_decay=float(entr["weight_decay"]),
+    )
+    modele.train()
+    for _ in range(epoques):
+        optimiseur.zero_grad()
+        perte = F.mse_loss(modele(X), y - moyenne)
+        perte.backward()
+        torch.nn.utils.clip_grad_norm_(
+            modele.parameters(), float(entr["gradient_clip"])
+        )
+        optimiseur.step()
+    modele.eval()
+    return modele
+
+
+def _evaluer_splits_officiels(modele):
+    """Même découpage que les autres modèles. s vaut déjà 0 quand l'image manque."""
+    splits = {}
+    for nom in ("train", "validation", "test"):
+        donnees = MultimodalDataset(split=nom)
+        s = torch.tensor(donnees.donnees["s"].to_numpy(dtype=np.float32)).reshape(-1, 1)
+        cible = donnees.donnees[CIBLE].to_numpy(dtype=np.float32)
+        with torch.no_grad():
+            prediction = modele(s).numpy().ravel()
+        splits[nom] = {**_scores(prediction, cible), "n": int(len(cible))}
+    return splits
+
+
 def construire_resultats(model_config_path):
     config = _charger_yaml(model_config_path)
     donnees = MultimodalDataset(split="train").donnees
@@ -95,11 +134,18 @@ def construire_resultats(model_config_path):
     y = torch.tensor(images[CIBLE].to_numpy(dtype=np.float32)).reshape(-1, 1)
     cible = y.numpy().ravel()
     n = len(cible)
+    dossier_modeles = Path(model_config_path).resolve().parents[1] / "models"
+    dossier_modeles.mkdir(exist_ok=True)
 
     par_graine = []
+    par_graine_officiel = []
     for graine in GRAINES:
         pred = _leave_one_out(X, y, graine, config)
         par_graine.append({"graine": graine, "scores": _scores(pred, cible)})
+        modele = _entrainer_tous_les_jours_image(X, y, graine, config)
+        splits = _evaluer_splits_officiels(modele)
+        par_graine_officiel.append({"graine": graine, "splits": splits})
+        torch.save(modele.state_dict(), dossier_modeles / f"unimodal_b_seed{graine}.pt")
 
     pred_moyenne = np.array([np.delete(cible, i).mean() for i in range(n)])
     pred_persistance = images["ablon_level_today_m"].to_numpy(dtype=float)
@@ -122,6 +168,24 @@ def construire_resultats(model_config_path):
             "persistance": _scores(pred_persistance, cible),
         },
         "par_graine": par_graine,
+        "test_officiel": {
+            "protocole": (
+                "mêmes splits train/validation/test ; sans image, s = 0 "
+                "(le réseau tourne quand même)"
+            ),
+            "par_graine": par_graine_officiel,
+            "resume": {
+                nom: {
+                    "rmse": _stats(
+                        [g["splits"][nom]["rmse"] for g in par_graine_officiel]
+                    ),
+                    "mae": _stats(
+                        [g["splits"][nom]["mae"] for g in par_graine_officiel]
+                    ),
+                }
+                for nom in ("train", "validation", "test")
+            },
+        },
     }
 
 
@@ -129,6 +193,36 @@ def run(chemin_config):
     params = _charger_yaml(chemin_config)
     model_config_path = Path(chemin_config).resolve().parent / "model.yaml"
     resultat = construire_resultats(model_config_path)
+    parametres_b = {
+        "evaluation": resultat["evaluation"],
+        "jours_image": resultat["jours_image"],
+        "epoques_fixes": resultat["epoques_fixes"],
+        "nombre_parametres": resultat["nombre_parametres"],
+    }
+    for g in resultat["par_graine"]:
+        officiel = next(
+            item
+            for item in resultat["test_officiel"]["par_graine"]
+            if item["graine"] == g["graine"]
+        )
+        chemin_modele = (
+            Path(chemin_config).resolve().parents[1]
+            / "models"
+            / f"unimodal_b_seed{g['graine']}.pt"
+        )
+        suivi.enregistrer_resume(
+            params,
+            "unimodal-B",
+            g["graine"],
+            parametres_b,
+            {
+                "loo_rmse": g["scores"]["rmse"],
+                "loo_mae": g["scores"]["mae"],
+                "test_rmse": officiel["splits"]["test"]["rmse"],
+                "test_mae": officiel["splits"]["test"]["mae"],
+            },
+            artefacts=[model_config_path, chemin_modele],
+        )
     sortie = Path(params["sorties"]["unimodal_b"])
     sortie.parent.mkdir(parents=True, exist_ok=True)
     sortie.write_text(

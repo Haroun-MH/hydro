@@ -1,7 +1,7 @@
 schema: '2.0'
 stages:
   niveau_eau:
-    cmd: .venv\Scripts\python.exe -m src.ingestion.water_level_hubeau 
+    cmd: .venv\Scripts\python.exe -m src.ingestion.water_level_hubeau
       configs\params.yaml
     deps:
     - path: src/ingestion/water_level_hubeau.py
@@ -28,7 +28,7 @@ stages:
         periode:
           date_debut: '1991-10-11'
           date_fin: today
-        sorties.ablon_niveau_brut_csv: 
+        sorties.ablon_niveau_brut_csv:
           data/raw/hydrometry/pipeline/ablon_hixnj_raw.csv
         stations:
           ablon:
@@ -41,7 +41,7 @@ stages:
       size: 1793123
       nfiles: 1
   cartes_crue:
-    cmd: .venv\Scripts\python.exe -m src.ingestion.flood_maps_copernicus 
+    cmd: .venv\Scripts\python.exe -m src.ingestion.flood_maps_copernicus
       configs\params.yaml
     deps:
     - path: src/ingestion/flood_maps_copernicus.py
@@ -62,65 +62,65 @@ stages:
           archives:
           - activation: EMSR265
             zone: 01DRAVEIL
-            url: 
+            url:
               https://cems-mapping-website.s3.eu-west-1.amazonaws.com/static/activations/EMSR265/EMSR265_01DRAVEIL_01DELINEATION_MONIT01_v1_vector.zip
-            sortie: 
+            sortie:
               data/raw/flood_extent/pipeline/EMSR265/EMSR265_01DRAVEIL_01DELINEATION_MONIT01_v1_vector.zip
             taille_octets: 497438
           - activation: EMSR265
             zone: 01DRAVEIL
-            url: 
+            url:
               https://cems-mapping-website.s3.eu-west-1.amazonaws.com/static/activations/EMSR265/EMSR265_01DRAVEIL_01DELINEATION_MONIT02_v1_vector.zip
-            sortie: 
+            sortie:
               data/raw/flood_extent/pipeline/EMSR265/EMSR265_01DRAVEIL_01DELINEATION_MONIT02_v1_vector.zip
             taille_octets: 362832
           - activation: EMSR265
             zone: 01DRAVEIL
-            url: 
+            url:
               https://cems-mapping-website.s3.eu-west-1.amazonaws.com/static/activations/EMSR265/EMSR265_01DRAVEIL_01DELINEATION_MONIT03_v1_vector.zip
-            sortie: 
+            sortie:
               data/raw/flood_extent/pipeline/EMSR265/EMSR265_01DRAVEIL_01DELINEATION_MONIT03_v1_vector.zip
             taille_octets: 1301121
           - activation: EMSR265
             zone: 02CRETEIL
-            url: 
+            url:
               https://cems-mapping-website.s3.eu-west-1.amazonaws.com/static/activations/EMSR265/EMSR265_02CRETEIL_01DELINEATION_MAP_v1_vector.zip
-            sortie: 
+            sortie:
               data/raw/flood_extent/pipeline/EMSR265/EMSR265_02CRETEIL_01DELINEATION_MAP_v1_vector.zip
             taille_octets: 501718
           - activation: EMSR265
             zone: 03PARIS
-            url: 
+            url:
               https://cems-mapping-website.s3.eu-west-1.amazonaws.com/static/activations/EMSR265/EMSR265_03PARIS_01DELINEATION_MAP_v1_vector.zip
-            sortie: 
+            sortie:
               data/raw/flood_extent/pipeline/EMSR265/EMSR265_03PARIS_01DELINEATION_MAP_v1_vector.zip
             taille_octets: 2108302
           - activation: EMSR265
             zone: 03PARIS
-            url: 
+            url:
               https://cems-mapping-website.s3.eu-west-1.amazonaws.com/static/activations/EMSR265/EMSR265_03PARIS_01DELINEATION_MAP_v1_200dpi.pdf
-            sortie: 
+            sortie:
               data/raw/flood_extent/pipeline/EMSR265/EMSR265_03PARIS_01DELINEATION_MAP_v1_200dpi.pdf
             taille_octets: 12339102
           - activation: EMSR265
             zone: 06PARISOVERVIEW
-            url: 
+            url:
               https://cems-mapping-website.s3.eu-west-1.amazonaws.com/static/activations/EMSR265/EMSR265_06PARISOVERVIEW_01DELINEATION_MONIT01_v2_vector.zip
-            sortie: 
+            sortie:
               data/raw/flood_extent/pipeline/EMSR265/EMSR265_06PARISOVERVIEW_01DELINEATION_MONIT01_v2_vector.zip
             taille_octets: 9534570
           - activation: EMSR265
             zone: 06PARISOVERVIEW
-            url: 
+            url:
               https://cems-mapping-website.s3.eu-west-1.amazonaws.com/static/activations/EMSR265/EMSR265_06PARISOVERVIEW_01DELINEATION_MONIT02_v2_vector.zip
-            sortie: 
+            sortie:
               data/raw/flood_extent/pipeline/EMSR265/EMSR265_06PARISOVERVIEW_01DELINEATION_MONIT02_v2_vector.zip
             taille_octets: 9665602
           - activation: EMSN028
             zone: AOI_FRANCE
-            url: 
+            url:
               https://mapping.emergency.copernicus.eu/download/EMSN028/EMNS028_AOI_FRANCE_utm31n.gdb.zip
-            sortie: 
+            sortie:
               data/raw/flood_extent/pipeline/EMSN028/EMNS028_AOI_FRANCE_utm31n.gdb.zip
             taille_octets: 155898548
         journal:
@@ -129,7 +129,7 @@ stages:
           format_date: '%Y-%m-%d'
           format_horodatage: '%Y-%m-%dT%H:%M:%S'
         sorties.cartes_crue_pipeline: data/raw/flood_extent/pipeline
-        sorties.manifeste_cartes_crue_pipeline: 
+        sorties.manifeste_cartes_crue_pipeline:
           data/raw/flood_extent/pipeline/manifest.csv
     outs:
     - path: data/raw/flood_extent/pipeline
@@ -138,7 +138,7 @@ stages:
       size: 557197130
       nfiles: 429
   images_satellite:
-    cmd: .venv\Scripts\python.exe -m src.ingestion.sentinel_images 
+    cmd: .venv\Scripts\python.exe -m src.ingestion.sentinel_images
       configs\params.yaml
     deps:
     - path: src/ingestion/sentinel_images.py
@@ -257,7 +257,7 @@ stages:
             - 512
             prefixe_sortie: S1_draveil_2018
         sorties.images_satellite_pipeline: data/interim/satellite/pipeline
-        sorties.manifeste_satellite_pipeline: 
+        sorties.manifeste_satellite_pipeline:
           data/interim/satellite/pipeline/manifest.csv
     outs:
     - path: data/interim/satellite/pipeline
@@ -266,7 +266,7 @@ stages:
       size: 54537618
       nfiles: 29
   pluie:
-    cmd: .venv\Scripts\python.exe -m src.ingestion.weather_meteofrance 
+    cmd: .venv\Scripts\python.exe -m src.ingestion.weather_meteofrance
       configs\params.yaml
     deps:
     - path: src/ingestion/weather_meteofrance.py
@@ -285,24 +285,24 @@ stages:
           format_date: '%Y-%m-%d'
           format_horodatage: '%Y-%m-%dT%H:%M:%S'
         meteofrance:
-          catalog_url: 
+          catalog_url:
             https://www.data.gouv.fr/datasets/donnees-climatologiques-de-base-quotidiennes/
-          base_url: 
+          base_url:
             https://meteofrance.s3.sbg.io.cloud.ovh.net/data/synchro_ftp/BASE/QUOT
           separateur: ;
           timeout_s: 30
           archives:
           - url: Q_91_previous-1950-2024_RR-T-Vent.csv.gz
-            sortie: 
+            sortie:
               data/raw/weather/pipeline/meteo_france_daily/Q_91_previous-1950-2024_RR-T-Vent.csv.gz
           - url: Q_91_latest-2025-2026_RR-T-Vent.csv.gz
-            sortie: 
+            sortie:
               data/raw/weather/pipeline/meteo_france_daily/Q_91_latest-2025-2026_RR-T-Vent.csv.gz
           - url: Q_94_previous-1950-2024_RR-T-Vent.csv.gz
-            sortie: 
+            sortie:
               data/raw/weather/pipeline/meteo_france_daily/Q_94_previous-1950-2024_RR-T-Vent.csv.gz
           - url: Q_94_latest-2025-2026_RR-T-Vent.csv.gz
-            sortie: 
+            sortie:
               data/raw/weather/pipeline/meteo_france_daily/Q_94_latest-2025-2026_RR-T-Vent.csv.gz
           champs:
             station: NUM_POSTE
@@ -326,7 +326,7 @@ stages:
         periode_pluie:
           date_debut: '1950-01-01'
           date_fin: today
-        sorties.pluie_orly_csv: 
+        sorties.pluie_orly_csv:
           data/raw/weather/pipeline/orly_daily_precipitation.csv
     outs:
     - path: data/raw/weather/pipeline
@@ -335,7 +335,7 @@ stages:
       size: 8480606
       nfiles: 5
   validation:
-    cmd: .venv\Scripts\python.exe -m src.validation.executer_validation 
+    cmd: .venv\Scripts\python.exe -m src.validation.executer_validation
       configs\params.yaml
     deps:
     - path: data/interim/satellite/pipeline
@@ -343,7 +343,7 @@ stages:
       md5: 5d85537d32a70d49b9df9d70ecc67442.dir
       size: 54537618
       nfiles: 29
-    - path: 
+    - path:
         data/processed/alignment/seine_next_day_training_20070101_20241230.csv
       hash: md5
       md5: 3a5b8d37dc6e719793ab70374c57d140
@@ -390,15 +390,15 @@ stages:
           motif_fichier: '{date}_{etape}.log'
           format_date: '%Y-%m-%d'
           format_horodatage: '%Y-%m-%dT%H:%M:%S'
-        sorties.ablon_niveau_brut_csv: 
+        sorties.ablon_niveau_brut_csv:
           data/raw/hydrometry/pipeline/ablon_hixnj_raw.csv
         sorties.cartes_crue_pipeline: data/raw/flood_extent/pipeline
         sorties.images_satellite_pipeline: data/interim/satellite/pipeline
-        sorties.manifeste_cartes_crue_pipeline: 
+        sorties.manifeste_cartes_crue_pipeline:
           data/raw/flood_extent/pipeline/manifest.csv
-        sorties.manifeste_satellite_pipeline: 
+        sorties.manifeste_satellite_pipeline:
           data/interim/satellite/pipeline/manifest.csv
-        sorties.pluie_orly_csv: 
+        sorties.pluie_orly_csv:
           data/raw/weather/pipeline/orly_daily_precipitation.csv
         validation:
           eau:
@@ -503,7 +503,7 @@ stages:
                 debut: '2016-05-28'
                 fin: '2016-06-15'
           decoupage:
-            chemin_table_entrainement: 
+            chemin_table_entrainement:
               data/processed/alignment/seine_next_day_training_20070101_20241230.csv
             colonnes_attendues:
             - input_date
@@ -590,18 +590,25 @@ stages:
           titre: Rapport de données — Seine à Ablon
           decimales_pourcent: 3
         sorties:
-          ablon_niveau_brut_csv: 
+          ablon_niveau_brut_csv:
             data/raw/hydrometry/pipeline/ablon_hixnj_raw.csv
           pluie_orly_csv: data/raw/weather/pipeline/orly_daily_precipitation.csv
           images_satellite_pipeline: data/interim/satellite/pipeline
-          manifeste_satellite_pipeline: 
+          manifeste_satellite_pipeline:
             data/interim/satellite/pipeline/manifest.csv
           cartes_crue_pipeline: data/raw/flood_extent/pipeline
-          manifeste_cartes_crue_pipeline: 
+          manifeste_cartes_crue_pipeline:
             data/raw/flood_extent/pipeline/manifest.csv
           fusion_index: data/processed/fusion/index.csv
           embeddings_b: data/processed/fusion/embeddings_B.npz
           baselines_simples: reports/baselines_simples.json
+          unimodal_a: reports/unimodal_a.json
+          unimodal_b: reports/unimodal_b.json
+          fusion_simple: reports/fusion_simple.json
+          fusion_retenue: reports/fusion_retenue.json
+          comparaison_json: reports/comparaison_tache4.json
+          comparaison_md: reports/comparaison_tache4.md
+          dossier_plots: reports/plots
         validation:
           eau:
             colonnes_attendues:
@@ -705,7 +712,7 @@ stages:
                 debut: '2016-05-28'
                 fin: '2016-06-15'
           decoupage:
-            chemin_table_entrainement: 
+            chemin_table_entrainement:
               data/processed/alignment/seine_next_day_training_20070101_20241230.csv
             colonnes_attendues:
             - input_date
@@ -745,7 +752,7 @@ stages:
       md5: b309f5a2e31051208ed759fae972ae50
       size: 2880
   fusion:
-    cmd: .venv\Scripts\python.exe -m src.alignment.alignement 
+    cmd: .venv\Scripts\python.exe -m src.alignment.alignement
       configs\params.yaml
     deps:
     - path: data/interim/satellite/pipeline
@@ -753,7 +760,7 @@ stages:
       md5: 5d85537d32a70d49b9df9d70ecc67442.dir
       size: 54537618
       nfiles: 29
-    - path: 
+    - path:
         data/processed/alignment/seine_next_day_training_20070101_20241230.csv
       hash: md5
       md5: 3a5b8d37dc6e719793ab70374c57d140
@@ -772,10 +779,10 @@ stages:
         sorties.embeddings_b: data/processed/fusion/embeddings_B.npz
         sorties.fusion_index: data/processed/fusion/index.csv
         sorties.images_satellite_pipeline: data/interim/satellite/pipeline
-        sorties.manifeste_satellite_pipeline: 
+        sorties.manifeste_satellite_pipeline:
           data/interim/satellite/pipeline/manifest.csv
         validation.decoupage:
-          chemin_table_entrainement: 
+          chemin_table_entrainement:
             data/processed/alignment/seine_next_day_training_20070101_20241230.csv
           colonnes_attendues:
           - input_date
@@ -805,13 +812,13 @@ stages:
     deps:
     - path: configs/model.yaml
       hash: md5
-      md5: 524a5cad631937c009fff64a7a805c24
-      size: 1528
+      md5: 1c377f1258bbe2673eafec0a10c23d39
+      size: 1849
     - path: configs/normalization.json
       hash: md5
       md5: ecdb77e3e24fbd88766bfcd659133d6b
       size: 391
-    - path: 
+    - path:
         data/processed/alignment/seine_next_day_training_20070101_20241230.csv
       hash: md5
       md5: 3a5b8d37dc6e719793ab70374c57d140
@@ -842,12 +849,12 @@ stages:
       size: 1834
     - path: src/training/baselines.py
       hash: md5
-      md5: 78df8033f3f468e2315bfed233a08460
-      size: 4276
+      md5: 38effdaf4742bb776b2488a0bef44746
+      size: 4384
     - path: src/training/entrainement.py
       hash: md5
-      md5: f692a185d30b22327bc8762c52c43634
-      size: 3584
+      md5: d4cf96bc47aa5fa54be318679993c24a
+      size: 3914
     params:
       configs/params.yaml:
         sorties.baselines_simples: reports/baselines_simples.json
@@ -954,7 +961,7 @@ stages:
                 debut: '2016-05-28'
                 fin: '2016-06-15'
           decoupage:
-            chemin_table_entrainement: 
+            chemin_table_entrainement:
               data/processed/alignment/seine_next_day_training_20070101_20241230.csv
             colonnes_attendues:
             - input_date
@@ -987,5 +994,439 @@ stages:
     outs:
     - path: reports/baselines_simples.json
       hash: md5
-      md5: 147040d4820c688140c9d1de381c416f
-      size: 4189
+      md5: 0966533c1c739b933504a93f5e5c3ed0
+      size: 4188
+  comparaison:
+    cmd: .venv\Scripts\python.exe -m src.evaluation.comparaison
+      configs\params.yaml
+    deps:
+    - path: reports/baselines_simples.json
+      hash: md5
+      md5: 0966533c1c739b933504a93f5e5c3ed0
+      size: 4188
+    - path: reports/fusion_retenue.json
+      hash: md5
+      md5: 2832ec564b574499885bed017d8ab212
+      size: 5321
+    - path: reports/fusion_simple.json
+      hash: md5
+      md5: 236aa07c24d68212c86eff607a542c7b
+      size: 21506
+    - path: reports/unimodal_a.json
+      hash: md5
+      md5: ea451fd6f05582b2d1dfc88e00246b01
+      size: 18980
+    - path: reports/unimodal_b.json
+      hash: md5
+      md5: 7797cc34f17d3a1e564090f2e11bc79d
+      size: 1517
+    - path: src/evaluation/comparaison.py
+      hash: md5
+      md5: a6c96dcad3c7d9a67feed23d6aa0032f
+      size: 11735
+    params:
+      configs/params.yaml:
+        sorties.baselines_simples: reports/baselines_simples.json
+        sorties.comparaison_json: reports/comparaison_tache4.json
+        sorties.comparaison_md: reports/comparaison_tache4.md
+        sorties.dossier_plots: reports/plots
+        sorties.fusion_retenue: reports/fusion_retenue.json
+        sorties.fusion_simple: reports/fusion_simple.json
+        sorties.unimodal_a: reports/unimodal_a.json
+        sorties.unimodal_b: reports/unimodal_b.json
+    outs:
+    - path: reports/comparaison_tache4.json
+      hash: md5
+      md5: 60918976865560b74bbcb79f42179886
+      size: 3612
+    - path: reports/comparaison_tache4.md
+      hash: md5
+      md5: 8192c98a4c589247806a2823559e3565
+      size: 1341
+    - path: reports/plots
+      hash: md5
+      md5: 6ab1b1d6f880ba801efa6a62cb7f8ceb.dir
+      size: 271203
+      nfiles: 3
+  fusion_simple:
+    cmd: .venv\Scripts\python.exe -m src.training.fusion_simple
+      configs\params.yaml
+    deps:
+    - path: configs/model.yaml
+      hash: md5
+      md5: 1c377f1258bbe2673eafec0a10c23d39
+      size: 1849
+    - path: configs/normalization.json
+      hash: md5
+      md5: ecdb77e3e24fbd88766bfcd659133d6b
+      size: 391
+    - path:
+        data/processed/alignment/seine_next_day_training_20070101_20241230.csv
+      hash: md5
+      md5: 3a5b8d37dc6e719793ab70374c57d140
+      size: 457824
+    - path: data/processed/fusion/index.csv
+      hash: md5
+      md5: 23bf04e842b06d302a0c4311fcfcade7
+      size: 178183
+    - path: src/data/dataset.py
+      hash: md5
+      md5: c2526a744f7d412df7f19639643a8c2e
+      size: 8045
+    - path: src/evaluation/evaluation.py
+      hash: md5
+      md5: dd86fc1528ff1bc1a2bff929800a1b17
+      size: 700
+    - path: src/models/encoders.py
+      hash: md5
+      md5: 87b70d83512de29a04c9a795cbea5f92
+      size: 1834
+    - path: src/models/fusion.py
+      hash: md5
+      md5: 91cb478dc912f00d15034b2ed05c1586
+      size: 2209
+    - path: src/models/heads.py
+      hash: md5
+      md5: 90e209b26c94abbf839b1b495c085741
+      size: 717
+    - path: src/models/multimodal.py
+      hash: md5
+      md5: 48b96c153dbb19a01046d2bbd5171e4d
+      size: 3357
+    - path: src/suivi.py
+      hash: md5
+      md5: 0ac28b98e9778ec4dda19e42827a17a0
+      size: 5058
+    - path: src/training/entrainement.py
+      hash: md5
+      md5: d4cf96bc47aa5fa54be318679993c24a
+      size: 3914
+    - path: src/training/fusion_simple.py
+      hash: md5
+      md5: 19158e9a2b1925a8ba6bfd93554b3da4
+      size: 4721
+    params:
+      configs/params.yaml:
+        mlflow:
+          suivi_uri: mlruns
+          nom_experience: hydro
+          auteur: ' Meriem Touni &Haroun-MH'
+        sorties.fusion_simple: reports/fusion_simple.json
+        validation.decoupage:
+          chemin_table_entrainement:
+            data/processed/alignment/seine_next_day_training_20070101_20241230.csv
+          colonnes_attendues:
+          - input_date
+          - rain_measurement_date
+          - target_date
+          - ablon_level_today_m
+          - upstream_flow_today_m3s
+          - orly_rain_previous_period_mm
+          - target_ablon_level_m_tomorrow
+          colonne_date: input_date
+          colonne_date_cible: target_date
+          colonne_date_pluie: rain_measurement_date
+          doublons_max: 0
+          manquants_max: 250
+          trou_consecutif_max_jours: 100
+          train:
+            debut: '2007-01-01'
+            fin: '2019-12-31'
+          validation:
+            debut: '2020-01-01'
+            fin: '2022-12-31'
+          test:
+            debut: '2023-01-01'
+            fin: '2024-12-30'
+    outs:
+    - path: reports/fusion_simple.json
+      hash: md5
+      md5: 236aa07c24d68212c86eff607a542c7b
+      size: 21506
+  unimodal_a:
+    cmd: .venv\Scripts\python.exe -m src.training.unimodal configs\params.yaml
+    deps:
+    - path: configs/model.yaml
+      hash: md5
+      md5: 1c377f1258bbe2673eafec0a10c23d39
+      size: 1849
+    - path: configs/normalization.json
+      hash: md5
+      md5: ecdb77e3e24fbd88766bfcd659133d6b
+      size: 391
+    - path:
+        data/processed/alignment/seine_next_day_training_20070101_20241230.csv
+      hash: md5
+      md5: 3a5b8d37dc6e719793ab70374c57d140
+      size: 457824
+    - path: data/processed/fusion/index.csv
+      hash: md5
+      md5: 23bf04e842b06d302a0c4311fcfcade7
+      size: 178183
+    - path: src/data/dataset.py
+      hash: md5
+      md5: c2526a744f7d412df7f19639643a8c2e
+      size: 8045
+    - path: src/evaluation/evaluation.py
+      hash: md5
+      md5: dd86fc1528ff1bc1a2bff929800a1b17
+      size: 700
+    - path: src/models/encoders.py
+      hash: md5
+      md5: 87b70d83512de29a04c9a795cbea5f92
+      size: 1834
+    - path: src/models/heads.py
+      hash: md5
+      md5: 90e209b26c94abbf839b1b495c085741
+      size: 717
+    - path: src/models/multimodal.py
+      hash: md5
+      md5: 48b96c153dbb19a01046d2bbd5171e4d
+      size: 3357
+    - path: src/suivi.py
+      hash: md5
+      md5: 0ac28b98e9778ec4dda19e42827a17a0
+      size: 5058
+    - path: src/training/entrainement.py
+      hash: md5
+      md5: d4cf96bc47aa5fa54be318679993c24a
+      size: 3914
+    - path: src/training/unimodal.py
+      hash: md5
+      md5: 1e17243fbe06960bea5610d7785d516e
+      size: 5020
+    params:
+      configs/params.yaml:
+        mlflow:
+          suivi_uri: mlruns
+          nom_experience: hydro
+          auteur: ' Meriem Touni &Haroun-MH'
+        sorties.unimodal_a: reports/unimodal_a.json
+        validation.decoupage:
+          chemin_table_entrainement:
+            data/processed/alignment/seine_next_day_training_20070101_20241230.csv
+          colonnes_attendues:
+          - input_date
+          - rain_measurement_date
+          - target_date
+          - ablon_level_today_m
+          - upstream_flow_today_m3s
+          - orly_rain_previous_period_mm
+          - target_ablon_level_m_tomorrow
+          colonne_date: input_date
+          colonne_date_cible: target_date
+          colonne_date_pluie: rain_measurement_date
+          doublons_max: 0
+          manquants_max: 250
+          trou_consecutif_max_jours: 100
+          train:
+            debut: '2007-01-01'
+            fin: '2019-12-31'
+          validation:
+            debut: '2020-01-01'
+            fin: '2022-12-31'
+          test:
+            debut: '2023-01-01'
+            fin: '2024-12-30'
+    outs:
+    - path: reports/unimodal_a.json
+      hash: md5
+      md5: ea451fd6f05582b2d1dfc88e00246b01
+      size: 18980
+  unimodal_b:
+    cmd: .venv\Scripts\python.exe -m src.training.unimodal_b configs\params.yaml
+    deps:
+    - path: configs/model.yaml
+      hash: md5
+      md5: 1c377f1258bbe2673eafec0a10c23d39
+      size: 1849
+    - path: configs/normalization.json
+      hash: md5
+      md5: ecdb77e3e24fbd88766bfcd659133d6b
+      size: 391
+    - path:
+        data/processed/alignment/seine_next_day_training_20070101_20241230.csv
+      hash: md5
+      md5: 3a5b8d37dc6e719793ab70374c57d140
+      size: 457824
+    - path: data/processed/fusion/index.csv
+      hash: md5
+      md5: 23bf04e842b06d302a0c4311fcfcade7
+      size: 178183
+    - path: src/data/dataset.py
+      hash: md5
+      md5: c2526a744f7d412df7f19639643a8c2e
+      size: 8045
+    - path: src/models/encoders.py
+      hash: md5
+      md5: 87b70d83512de29a04c9a795cbea5f92
+      size: 1834
+    - path: src/models/heads.py
+      hash: md5
+      md5: 90e209b26c94abbf839b1b495c085741
+      size: 717
+    - path: src/models/multimodal.py
+      hash: md5
+      md5: 48b96c153dbb19a01046d2bbd5171e4d
+      size: 3357
+    - path: src/suivi.py
+      hash: md5
+      md5: 0ac28b98e9778ec4dda19e42827a17a0
+      size: 5058
+    - path: src/training/unimodal_b.py
+      hash: md5
+      md5: 3dc88435760e3c06692d10daf064e3b9
+      size: 5505
+    params:
+      configs/params.yaml:
+        mlflow:
+          suivi_uri: mlruns
+          nom_experience: hydro
+          auteur: ' Meriem Touni &Haroun-MH'
+        sorties.unimodal_b: reports/unimodal_b.json
+        validation.decoupage:
+          chemin_table_entrainement:
+            data/processed/alignment/seine_next_day_training_20070101_20241230.csv
+          colonnes_attendues:
+          - input_date
+          - rain_measurement_date
+          - target_date
+          - ablon_level_today_m
+          - upstream_flow_today_m3s
+          - orly_rain_previous_period_mm
+          - target_ablon_level_m_tomorrow
+          colonne_date: input_date
+          colonne_date_cible: target_date
+          colonne_date_pluie: rain_measurement_date
+          doublons_max: 0
+          manquants_max: 250
+          trou_consecutif_max_jours: 100
+          train:
+            debut: '2007-01-01'
+            fin: '2019-12-31'
+          validation:
+            debut: '2020-01-01'
+            fin: '2022-12-31'
+          test:
+            debut: '2023-01-01'
+            fin: '2024-12-30'
+    outs:
+    - path: reports/unimodal_b.json
+      hash: md5
+      md5: 7797cc34f17d3a1e564090f2e11bc79d
+      size: 1517
+  fusion_retenue:
+    cmd: .venv\Scripts\python.exe -m src.training.fusion_retenue
+      configs\params.yaml
+    deps:
+    - path: configs/model.yaml
+      hash: md5
+      md5: dc4243f0fcc238ed841e3db98c461200
+      size: 2574
+    - path: configs/normalization.json
+      hash: md5
+      md5: ecdb77e3e24fbd88766bfcd659133d6b
+      size: 391
+    - path:
+        data/processed/alignment/seine_next_day_training_20070101_20241230.csv
+      hash: md5
+      md5: 3a5b8d37dc6e719793ab70374c57d140
+      size: 457824
+    - path: data/processed/fusion/index.csv
+      hash: md5
+      md5: 23bf04e842b06d302a0c4311fcfcade7
+      size: 178183
+    - path: src/data/dataset.py
+      hash: md5
+      md5: c2526a744f7d412df7f19639643a8c2e
+      size: 8045
+    - path: src/evaluation/evaluation.py
+      hash: md5
+      md5: dd86fc1528ff1bc1a2bff929800a1b17
+      size: 700
+    - path: src/models/encoders.py
+      hash: md5
+      md5: 87b70d83512de29a04c9a795cbea5f92
+      size: 1834
+    - path: src/models/fusion.py
+      hash: md5
+      md5: 2796e252534a5bbdc2a969fe6485dd6c
+      size: 2501
+    - path: src/models/heads.py
+      hash: md5
+      md5: 90e209b26c94abbf839b1b495c085741
+      size: 717
+    - path: src/models/multimodal.py
+      hash: md5
+      md5: 3a725f8e18f66fe1b983d5ad736bb73e
+      size: 3528
+    - path: src/suivi.py
+      hash: md5
+      md5: 4358331568e6020bcb03b2bd2f4f5be3
+      size: 5045
+    - path: src/training/entrainement.py
+      hash: md5
+      md5: 9f1e068a70d61364b492b72bf21559cd
+      size: 5998
+    - path: src/training/fusion_retenue.py
+      hash: md5
+      md5: 93fe0769d2e587a4af5531042a5d4745
+      size: 10597
+    - path: src/training/unimodal.py
+      hash: md5
+      md5: 1e17243fbe06960bea5610d7785d516e
+      size: 5020
+    - path: src/training/unimodal_b.py
+      hash: md5
+      md5: 85b5af3712c40e2b809f98893959cb61
+      size: 8574
+    params:
+      configs/params.yaml:
+        mlflow:
+          suivi_uri: mlruns
+          nom_experience: hydro
+          auteur: ' Meriem Touni &Haroun-MH'
+        sorties.fusion_retenue: reports/fusion_retenue.json
+        validation.decoupage:
+          chemin_table_entrainement:
+            data/processed/alignment/seine_next_day_training_20070101_20241230.csv
+          colonnes_attendues:
+          - input_date
+          - rain_measurement_date
+          - target_date
+          - ablon_level_today_m
+          - upstream_flow_today_m3s
+          - orly_rain_previous_period_mm
+          - target_ablon_level_m_tomorrow
+          colonne_date: input_date
+          colonne_date_cible: target_date
+          colonne_date_pluie: rain_measurement_date
+          doublons_max: 0
+          manquants_max: 250
+          trou_consecutif_max_jours: 100
+          train:
+            debut: '2007-01-01'
+            fin: '2019-12-31'
+          validation:
+            debut: '2020-01-01'
+            fin: '2022-12-31'
+          test:
+            debut: '2023-01-01'
+            fin: '2024-12-30'
+    outs:
+    - path: models/fusion_retenue_seed42.pt
+      hash: md5
+      md5: 91c0184cd5d46d40758456a68852f22a
+      size: 9904
+    - path: models/fusion_retenue_seed43.pt
+      hash: md5
+      md5: 3a2eb50f61e6b17ced77a4a0a36e34cc
+      size: 9904
+    - path: models/fusion_retenue_seed44.pt
+      hash: md5
+      md5: 62de22d6168facf287f5f07f96a8996d
+      size: 9904
+    - path: reports/fusion_retenue.json
+      hash: md5
+      md5: 3b4fcb60aa25e587736c398f512dad34
+      size: 5338

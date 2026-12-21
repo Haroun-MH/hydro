@@ -25,10 +25,11 @@ src/
   ingestion/      téléchargement des 4 sources (un module par source)
   validation/     contrôle qualité, lanceur de validation, rapport HTML/JSON
   preprocessing/  préparation des données
-  alignment/      squelette futur : mise en commun par date
-  fusion/         squelettes futurs : encodeurs, fusion, tête
-  training/       squelette futur : entraînement
-  evaluation/     squelette futur : évaluation
+  alignment/      alignement quotidien et cache des indicateurs satellite
+  data/           Dataset multimodal PyTorch et fonction collate
+  models/         encodeurs, têtes, fusions (concat, tardive, retenue)
+  training/       boucle d'entraînement, baselines, unimodaux A/B, fusions
+  evaluation/     métriques RMSE/MAE, tableau comparatif et graphiques
   journal.py      journaux structurés (un fichier JSON par jour et par étape)
   suivi.py        suivi local des expériences avec MLflow (mlruns/)
 tests/            tests automatiques (sans réseau)
@@ -141,11 +142,47 @@ make pipeline
 4. `cartes_crue` : cartes de crue Copernicus ;
 5. `validation` : tests de qualité des données réelles ;
 6. `rapport` : génère `reports/data_report.html` et
-   `reports/data_report.json`.
+   `reports/data_report.json` ;
+7. `fusion` : construit `data/processed/fusion/index.csv` et le cache
+   `data/processed/fusion/embeddings_B.npz` ;
+8. `baselines` : génère `reports/baselines_simples.json` (persistance,
+   régression linéaire entraînée, régression linéaire exacte) ;
+9. `unimodal_a` : entraîne le modèle unimodal A (3 graines) avec suivi MLflow ;
+10. `unimodal_b` : évalue le modèle unimodal B (leave-one-out sur les 15 jours
+    image du train, 3 graines) avec suivi MLflow ;
+11. `fusion_simple` : entraîne la fusion par concaténation (3 graines) avec
+    suivi MLflow ;
+12. `fusion_retenue` : calibre `beta` sur les 15 jours image du train, évalue
+    la fusion retenue et le masquage de modalités (3 graines) avec suivi MLflow ;
+13. `comparaison` : génère `reports/comparaison_tache4.json`,
+    `reports/comparaison_tache4.md` et les graphiques dans `reports/plots/`.
 
 Les étapes d'ingestion demandent Internet. Les journaux sont écrits dans
 `logs/` (ignoré par Git). Les réglages (chemins, seuils, périodes) sont dans
-`configs/params.yaml`.
+`configs/params.yaml` et `configs/model.yaml`.
+
+## Entraînement et suivi MLflow (Tâche 4)
+
+Exécuter une étape individuelle (sans Internet si les données sont présentes) :
+
+```powershell
+.venv\Scripts\python.exe -m src.training.baselines configs\params.yaml
+.venv\Scripts\python.exe -m src.training.unimodal configs\params.yaml
+.venv\Scripts\python.exe -m src.training.unimodal_b configs\params.yaml
+.venv\Scripts\python.exe -m src.training.fusion_simple configs\params.yaml
+.venv\Scripts\python.exe -m src.training.fusion_retenue configs\params.yaml
+.venv\Scripts\python.exe -m src.evaluation.comparaison configs\params.yaml
+```
+
+Consulter l'interface locale MLflow pour comparer les exécutions (métriques,
+courbes train/validation par époque, tags Git/DVC et artefacts `.pt` /
+`model.yaml`) :
+
+```powershell
+.venv\Scripts\mlflow.exe ui --backend-store-uri mlruns
+```
+
+Puis ouvrir `http://127.0.0.1:5000` dans le navigateur.
 
 ## Tests
 
@@ -154,9 +191,9 @@ pytest
 ruff check .
 ```
 
-- `pytest` lance toute la suite (21 tests) : tests d'ingestion avec fausses
-  requêtes (sans réseau), tests de qualité sur les vraies données, tests du
-  rapport et du suivi MLflow local.
+- `pytest` lance toute la suite (37 tests) : tests d'ingestion avec fausses
+  requêtes (sans réseau), tests de qualité sur les vraies données, tests des
+  modèles, du dataset, de l'entraînement, du rapport et du suivi MLflow local.
 - Les tests de qualité ont besoin des dossiers `data/**/pipeline/`. Sur un
   clone neuf, après `dvc pull`, ces dossiers n'existent pas encore : il faut
   lancer `dvc repro` (Internet requis) avant `pytest`. Vérifié sur un clone
@@ -186,8 +223,9 @@ ruff check .
   clone neuf, il faut `dvc pull` puis `dvc repro` (Internet) pour avoir
   toutes les données des tests de qualité.
 - **Images satellite rares** : 28 scènes sur 17 jours (2016-2018), dont
-  16 jours seulement dans le tableau d'entraînement ; aucune image en
-  validation ni en test.
+  **15 jours utilisables** dans le tableau d'entraînement (`2016-06-04` a une
+  image mais aucune ligne hydrométrique) ; aucune image en validation ni en
+  test.
 - **Nodata** : 4 images sur 28 ont 60 à 66 % de pixels sans donnée.
 - **Pas de GPU dédié** : la machine du projet calcule sur processeur.
 - **Ablon seul** : une seule station pluie (Orly) ; l'amont Sainte-Assise

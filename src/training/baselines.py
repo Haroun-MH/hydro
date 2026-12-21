@@ -58,9 +58,13 @@ def construire_resultats(params_path, model_config_path):
     }
 
     # 2) Regression lineaire entrainee (early stopping sur la VALIDATION)
+    params_lin = {
+        **model_config["entrainement"],
+        **model_config.get("entrainement_lineaire", {}),
+    }
     modele = torch.nn.Linear(X_train.shape[1], 1)
     modele, historique, meilleur_epoch = entrainer(
-        modele, (X_train, y_train), (X_val, y_val), model_config["entrainement"]
+        modele, (X_train, y_train), (X_val, y_val), params_lin
     )
     modele.eval()
     lineaire = {}

@@ -13,7 +13,9 @@ import numpy as np
 import torch
 import yaml
 from torch import nn
+from torch.nn import functional as F
 
+from src import suivi
 from src.data.dataset import MultimodalDataset
 from src.evaluation.evaluation import metriques
 from src.models.multimodal import compter_parametres, construire_modele
@@ -29,9 +31,23 @@ class ModeleFusionSimple(nn.Module):
     def __init__(self, config, graine):
         super().__init__()
         self.modele = construire_modele(config, fusion="concatenation", graine=graine)
+        self.modality_dropout = float(config["entrainement"].get("modality_dropout", 0.0))
 
     def forward(self, x):
+        if self.training and self.modality_dropout > 0:
+            garder = (
+                torch.rand(x.shape[0], 1, device=x.device) >= self.modality_dropout
+            ).to(x.dtype)
+            x = torch.cat([x[:, :3], x[:, 3:4] * garder, x[:, 4:5] * garder], dim=1)
         return self.modele(x[:, :3], x[:, 3:4], x[:, 4:5])
+
+    def perte_auxiliaire(self, cible, poids):
+        """MSE sur la tête A, et sur la tête B seulement quand l'image est là."""
+        perte = F.mse_loss(self.modele.dernier_y_a, cible)
+        masque = self.modele.dernier_a.squeeze(-1) > 0.5
+        if int(masque.sum()) > 0:
+            perte = perte + F.mse_loss(self.modele.dernier_y_b[masque], cible[masque])
+        return poids * perte
 
 
 def _charger_yaml(chemin):
@@ -56,7 +72,12 @@ def _stats(valeurs):
 
 def construire_resultats(model_config_path):
     config = _charger_yaml(model_config_path)
+    suivi_config_path = Path(model_config_path).resolve().parent / "params.yaml"
+    suivi_config = _charger_yaml(suivi_config_path)
     donnees = {nom: _extraire(MultimodalDataset(split=nom)) for nom in SPLITS}
+
+    dossier_modeles = Path(model_config_path).resolve().parents[1] / "models"
+    dossier_modeles.mkdir(exist_ok=True)
 
     par_graine = []
     for graine in GRAINES:
@@ -73,6 +94,19 @@ def construire_resultats(model_config_path):
             with torch.no_grad():
                 m = metriques(modele(X), y)
             scores[nom] = {"rmse": float(m["rmse"]), "mae": float(m["mae"])}
+
+        chemin_modele = dossier_modeles / f"fusion_simple_seed{graine}.pt"
+        torch.save(modele.state_dict(), chemin_modele)
+        suivi.enregistrer_entrainement(
+            suivi_config,
+            "fusion-simple",
+            graine,
+            parametres,
+            historique,
+            scores,
+            artefacts=[chemin_modele, model_config_path],
+        )
+
         par_graine.append(
             {
                 "graine": graine,

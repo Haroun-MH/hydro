@@ -1,0 +1,114 @@
+{
+  "tableau_test_officiel": [
+    {
+      "modele": "persistance",
+      "modalites": "niveau J",
+      "protocole": "test officiel (n=687)",
+      "test_rmse_moy": 0.059599507600069046,
+      "test_rmse_std": 0.0,
+      "test_mae_moy": 0.038294028490781784,
+      "test_mae_std": 0.0,
+      "nombre_parametres": 0,
+      "temps_par_epoque_s": null
+    },
+    {
+      "modele": "regression_lineaire",
+      "modalites": "A",
+      "protocole": "test officiel (n=687)",
+      "test_rmse_moy": 0.06068224087357521,
+      "test_rmse_std": 0.0,
+      "test_mae_moy": 0.04012231528759003,
+      "test_mae_std": 0.0,
+      "nombre_parametres": 4,
+      "temps_par_epoque_s": null
+    },
+    {
+      "modele": "regression_lineaire_exacte",
+      "modalites": "A",
+      "protocole": "test officiel (n=687)",
+      "test_rmse_moy": 0.057484209537506104,
+      "test_rmse_std": 0.0,
+      "test_mae_moy": 0.03813553974032402,
+      "test_mae_std": 0.0,
+      "nombre_parametres": 4,
+      "temps_par_epoque_s": null
+    },
+    {
+      "modele": "Unimodal A",
+      "modalites": "A",
+      "protocole": "test officiel (n=687, 3 graines)",
+      "test_rmse_moy": 0.06432585666577022,
+      "test_rmse_std": 0.0020453620641967393,
+      "test_mae_moy": 0.04621766755978266,
+      "test_mae_std": 0.0017439241901611418,
+      "nombre_parametres": 1217,
+      "temps_par_epoque_s": 0.3715966853834982
+    },
+    {
+      "modele": "Fusion simple",
+      "modalites": "A + B",
+      "protocole": "test officiel (n=687, 3 graines)",
+      "test_rmse_moy": 0.06278363863627116,
+      "test_rmse_std": 0.0030543599217940356,
+      "test_mae_moy": 0.04471798986196518,
+      "test_mae_std": 0.0030414919732771094,
+      "nombre_parametres": 1284,
+      "temps_par_epoque_s": 0.5105548963829271
+    },
+    {
+      "modele": "Fusion retenue",
+      "modalites": "A + B",
+      "protocole": "test officiel (n=687, 3 graines)",
+      "test_rmse_moy": 0.06432585666577022,
+      "test_rmse_std": 0.0020453620641967393,
+      "test_mae_moy": 0.04621766755978266,
+      "test_mae_std": 0.0017439241901611418,
+      "nombre_parametres": 1242,
+      "temps_par_epoque_s": 0.3709994882600787
+    }
+  ],
+  "unimodal_b_hors_test": {
+    "modele": "Unimodal B",
+    "modalites": "B",
+    "protocole": "leave-one-out sur 15 jours image du train (0 en val/test)",
+    "rmse_moy": 0.4526234058764123,
+    "rmse_std": 0.004175469657207635,
+    "mae_moy": 0.4143600145975748,
+    "mae_std": 0.002844130141436642,
+    "persistance_memes_jours_rmse": 0.06459303494097016,
+    "moyenne_autres_jours_rmse": 0.4650534987449646,
+    "nombre_parametres": 25
+  },
+  "fusion_retenue_beta": {
+    "moyenne": 0.12976025582321257,
+    "ecart_type": 0.06027686957791506
+  },
+  "fusion_retenue_beta_libre": {
+    "moyenne": 0.12976025582321257,
+    "ecart_type": 0.06027686957791506
+  },
+  "masquage": {
+    "test_max_ecart_sans_b_m": 0.0,
+    "test_sans_a_rmse": {
+      "moyenne": 0.11231917639573415,
+      "ecart_type": 0.004467898394672523
+    },
+    "test_sans_a_mae": {
+      "moyenne": 0.09341505418221156,
+      "ecart_type": 0.0016309890962059245
+    },
+    "train_15j_a_rmse": {
+      "moyenne": 0.17401943852504095,
+      "ecart_type": 0.0784227439701348
+    },
+    "train_15j_fusion_rmse": {
+      "moyenne": 0.1515630582968394,
+      "ecart_type": 0.08788613822382015
+    }
+  },
+  "plots": [
+    "reports/plots/comparaison_test_rmse.png",
+    "reports/plots/courbes_apprentissage.png",
+    "reports/plots/masquage_modalites.png"
+  ]
+}

@@ -25,7 +25,11 @@ def _construire_fusion(nom: str, config: dict) -> nn.Module:
     fusion = config["fusion"]
     if nom == "concatenation":
         reglages = fusion["concatenation"]
-        return FusionConcatenation(reglages["entree"], reglages["sortie"])
+        return FusionConcatenation(
+            reglages["entree"],
+            reglages["sortie"],
+            config["modalites"]["B"]["cache"],
+        )
     if nom == "tardive":
         reglages = fusion["tardive"]
         return FusionTardive(reglages["beta"], reglages["s_ref"])
@@ -72,6 +76,9 @@ class ModeleMultimodal(nn.Module):
         y_a = self.tete_a(h_a)
         h_b = self.encodeur_b(s)
         y_b = self.tete_b(h_b)
+        self.dernier_y_a = y_a
+        self.dernier_y_b = y_b
+        self.dernier_a = a
         return self.fusion(
             h_a=h_a, h_b=h_b, y_a=y_a, y_b=y_b, s=s, a=a
         )

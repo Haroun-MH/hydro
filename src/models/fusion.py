@@ -11,11 +11,16 @@ from torch.nn import functional as F
 
 
 class FusionConcatenation(nn.Module):
-    """Fusion simple : concatène h_A, h_B et le masque a, puis projette vers 1."""
+    """Fusion simple : concatène h_A, h_B et le masque a, puis projette vers 1.
 
-    def __init__(self, entree: int, sortie: int) -> None:
+    Si l'image est absente (a = 0), h_B est remplacé par un jeton appris,
+    indépendant de la valeur de s.
+    """
+
+    def __init__(self, entree: int, sortie: int, dim_b: int) -> None:
         super().__init__()
         self.couche = nn.Linear(entree, sortie)
+        self.jeton_absence = nn.Parameter(torch.zeros(dim_b))
 
     def forward(
         self,
@@ -26,8 +31,9 @@ class FusionConcatenation(nn.Module):
         s: torch.Tensor,
         a: torch.Tensor,
     ) -> torch.Tensor:
-        h_b_masque = h_b * a
-        return self.couche(F.relu(torch.cat([h_a, h_b_masque, a], dim=1)))
+        jeton = self.jeton_absence.view(1, -1).expand(h_b.shape[0], -1)
+        h_b_effectif = torch.where(a > 0.5, h_b, jeton)
+        return self.couche(F.relu(torch.cat([h_a, h_b_effectif, a], dim=1)))
 
 
 class FusionTardive(nn.Module):

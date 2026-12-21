@@ -1,3 +1,4 @@
+
 # Pipeline de données — une étape par source (modules de src/ingestion/).
 # Chaque étape lit configs/params.yaml : seules les sections de paramètres
 # déclarées ci-dessous déclenchent l'étape quand elles changent.
@@ -66,12 +67,7 @@ stages:
       - data/raw/flood_extent/pipeline:
           cache: false
 
-  # Contrôle qualité des données produites (tests sans internet). Elle dépend
-  # des sorties des 4 étapes d'ingestion et du tableau d'entraînement : elle
-  # est relancée dès que l'une de ces entrées change. Si un test échoue, la
-  # commande pytest renvoie une erreur et dvc repro s'arrête : aucune donnée
-  # de mauvaise qualité ne passe inaperçue. Le lanceur journalise l'étape
-  # dans logs/ (nombre de tests, échecs, avertissements, durée).
+  # Contrôle qualité des données produites (tests sans internet).
   validation:
     cmd: .venv\Scripts\python.exe -m src.validation.executer_validation configs\params.yaml
     deps:
@@ -99,8 +95,7 @@ stages:
       - logs/validation_statut.json:
           cache: false
 
-  # Rapport de statistiques (HTML + JSON) construit depuis les sorties du
-  # pipeline. Léger, non mis en cache DVC (régénérable à volonté).
+  # Rapport de statistiques (HTML + JSON).
   rapport:
     cmd: .venv\Scripts\python.exe -m src.validation.rapport configs\params.yaml
     deps:
@@ -157,11 +152,8 @@ stages:
           - sorties.images_satellite_pipeline
           - sorties.manifeste_satellite_pipeline
           - validation.decoupage
-    # data/processed est déjà suivi comme un seul répertoire par data/processed.dvc.
 
-  # Baselines simples (T4.3a) : persistance (demain = aujourd'hui) et
-  # régression linéaire (entraînée sur le train seul), écrites dans
-  # sorties.baselines_simples (reports/baselines_simples.json).
+  # Baselines simples.
   baselines:
     cmd: .venv\Scripts\python.exe -m src.training.baselines configs\params.yaml
     deps:
@@ -184,32 +176,130 @@ stages:
       - reports/baselines_simples.json:
           cache: false
 
-  # entrainement:
-  #   cmd: .venv\Scripts\python.exe -m src.training.entrainement configs\params.yaml
-  #   deps:
-  #     - src/training/entrainement.py
-  #     - src/suivi.py
-  #     - data/processed/fusion
-  #   params:
-  #     - configs/params.yaml:
-  #         - entrainement
-  #         - mlflow
-  #         - validation.decoupage
-  #   outs:
-  #     - models/
+  unimodal_a:
+    cmd: .venv\Scripts\python.exe -m src.training.unimodal configs\params.yaml
+    deps:
+      - src/training/unimodal.py
+      - src/training/entrainement.py
+      - src/evaluation/evaluation.py
+      - src/suivi.py
+      - src/data/dataset.py
+      - src/models/encoders.py
+      - src/models/heads.py
+      - src/models/multimodal.py
+      - configs/normalization.json
+      - configs/model.yaml
+      - data/processed/alignment/seine_next_day_training_20070101_20241230.csv
+      - data/processed/fusion/index.csv
+    params:
+      - configs/params.yaml:
+          - sorties.unimodal_a
+          - mlflow
+          - validation.decoupage
+    outs:
+      - reports/unimodal_a.json:
+          cache: false
 
-  # evaluation:
-  #   cmd: .venv\Scripts\python.exe -m src.evaluation.evaluation configs\params.yaml
-  #   deps:
-  #     - src/evaluation/evaluation.py
-  #     - src/suivi.py
-  #     - models/
-  #     - data/processed/fusion
-  #   params:
-  #     - configs/params.yaml:
-  #         - evaluation
-  #         - mlflow
-  #         - validation.decoupage
-  #   outs:
-  #     - reports/metrics.json:
-  #         cache: false
+  unimodal_b:
+    cmd: .venv\Scripts\python.exe -m src.training.unimodal_b configs\params.yaml
+    deps:
+      - src/training/unimodal_b.py
+      - src/suivi.py
+      - src/data/dataset.py
+      - src/models/encoders.py
+      - src/models/heads.py
+      - src/models/multimodal.py
+      - configs/normalization.json
+      - configs/model.yaml
+      - data/processed/alignment/seine_next_day_training_20070101_20241230.csv
+      - data/processed/fusion/index.csv
+    params:
+      - configs/params.yaml:
+          - sorties.unimodal_b
+          - mlflow
+          - validation.decoupage
+    outs:
+      - reports/unimodal_b.json:
+          cache: false
+
+  fusion_simple:
+    cmd: .venv\Scripts\python.exe -m src.training.fusion_simple configs\params.yaml
+    deps:
+      - src/training/fusion_simple.py
+      - src/training/entrainement.py
+      - src/evaluation/evaluation.py
+      - src/suivi.py
+      - src/data/dataset.py
+      - src/models/encoders.py
+      - src/models/heads.py
+      - src/models/fusion.py
+      - src/models/multimodal.py
+      - configs/normalization.json
+      - configs/model.yaml
+      - data/processed/alignment/seine_next_day_training_20070101_20241230.csv
+      - data/processed/fusion/index.csv
+    params:
+      - configs/params.yaml:
+          - sorties.fusion_simple
+          - mlflow
+          - validation.decoupage
+    outs:
+      - reports/fusion_simple.json:
+          cache: false
+
+  fusion_retenue:
+    cmd: .venv\Scripts\python.exe -m src.training.fusion_retenue configs\params.yaml
+    deps:
+      - src/training/fusion_retenue.py
+      - src/training/unimodal.py
+      - src/training/unimodal_b.py
+      - src/training/entrainement.py
+      - src/evaluation/evaluation.py
+      - src/suivi.py
+      - src/data/dataset.py
+      - src/models/encoders.py
+      - src/models/heads.py
+      - src/models/fusion.py
+      - src/models/multimodal.py
+      - configs/normalization.json
+      - configs/model.yaml
+      - data/processed/alignment/seine_next_day_training_20070101_20241230.csv
+      - data/processed/fusion/index.csv
+    params:
+      - configs/params.yaml:
+          - sorties.fusion_retenue
+          - mlflow
+          - validation.decoupage
+    outs:
+      - reports/fusion_retenue.json:
+          cache: false
+      - models/fusion_retenue_seed42.pt
+      - models/fusion_retenue_seed43.pt
+      - models/fusion_retenue_seed44.pt
+
+  comparaison:
+    cmd: .venv\Scripts\python.exe -m src.evaluation.comparaison configs\params.yaml
+    deps:
+      - src/evaluation/comparaison.py
+      - reports/baselines_simples.json
+      - reports/unimodal_a.json
+      - reports/unimodal_b.json
+      - reports/fusion_simple.json
+      - reports/fusion_retenue.json
+    params:
+      - configs/params.yaml:
+          - sorties.baselines_simples
+          - sorties.unimodal_a
+          - sorties.unimodal_b
+          - sorties.fusion_simple
+          - sorties.fusion_retenue
+          - sorties.comparaison_json
+          - sorties.comparaison_md
+          - sorties.dossier_plots
+    outs:
+      - reports/comparaison_tache4.json:
+          cache: false
+      - reports/comparaison_tache4.md:
+          cache: false
+      - reports/plots:
+          cache: false

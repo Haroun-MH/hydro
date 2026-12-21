@@ -149,6 +149,10 @@ sorties:
   unimodal_a: "reports/unimodal_a.json"
   unimodal_b: "reports/unimodal_b.json"
   fusion_simple: "reports/fusion_simple.json"
+  fusion_retenue: "reports/fusion_retenue.json"
+  comparaison_json: "reports/comparaison_tache4.json"
+  comparaison_md: "reports/comparaison_tache4.md"
+  dossier_plots: "reports/plots"
 # Contrôles de qualité des données (tests/test_data_quality.py, lancés par
 # l'étape "validation" de dvc.yaml). Tous les seuils, colonnes attendues et
 # dates de découpage sont ici : le code des tests n'a aucune valeur en dur.
