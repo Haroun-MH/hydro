@@ -26,3 +26,40 @@ def enregistrer(config, parametres, metriques):
         mlflow.log_params(parametres)
         mlflow.log_metrics(metriques)
         return execution.info.run_id
+
+
+def enregistrer_entrainement(
+    config, nom_modele, graine, parametres, historique, scores
+):
+    """Enregistre une exécution d'entraînement dans MLflow."""
+    configurer(config)
+
+    with mlflow.start_run(run_name=f"{nom_modele}-seed-{graine}"):
+        mlflow.set_tag("modele", nom_modele)
+        mlflow.set_tag("graine", str(graine))
+
+        params = {
+            cle: valeur
+            for cle, valeur in parametres.items()
+            if isinstance(valeur, (str, int, float, bool))
+        }
+        mlflow.log_params(params)
+
+        for ligne in historique:
+            epoch = int(ligne["epoch"])
+            mlflow.log_metrics(
+                {
+                    "perte_train": float(ligne["perte"]),
+                    "rmse_validation": float(ligne["rmse"]),
+                    "duree_epoch_s": float(ligne["duree_s"]),
+                },
+                step=epoch,
+            )
+
+        for split, metriques_split in scores.items():
+            mlflow.log_metrics(
+                {
+                    f"{split}_rmse": float(metriques_split["rmse"]),
+                    f"{split}_mae": float(metriques_split["mae"]),
+                }
+            )

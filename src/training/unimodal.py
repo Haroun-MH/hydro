@@ -14,6 +14,7 @@ import torch
 import yaml
 from torch import nn
 
+from src import suivi
 from src.data.dataset import MultimodalDataset
 from src.evaluation.evaluation import metriques
 from src.models.encoders import EncodeurA
@@ -58,6 +59,8 @@ def _stats(valeurs):
 
 def construire_resultats(model_config_path):
     config = _charger_yaml(model_config_path)
+    suivi_config_path = Path(model_config_path).resolve().parent / "params.yaml"
+    suivi_config = _charger_yaml(suivi_config_path)
     donnees = {nom: _extraire(MultimodalDataset(split=nom)) for nom in SPLITS}
 
     par_graine = []
@@ -76,6 +79,15 @@ def construire_resultats(model_config_path):
             with torch.no_grad():
                 m = metriques(modele(X), y)
             scores[nom] = {"rmse": float(m["rmse"]), "mae": float(m["mae"])}
+        suivi.enregistrer_entrainement(
+            suivi_config,
+            "unimodal-A",
+            graine,
+            parametres,
+            historique,
+            scores,
+        )
+
         par_graine.append(
             {
                 "graine": graine,
