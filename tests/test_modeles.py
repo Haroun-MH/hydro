@@ -18,6 +18,7 @@ from src.models.multimodal import (
     compter_parametres,
     construire_modele,
 )
+from tests.test_dataset import _creer_dataset
 
 RACINE = Path(__file__).resolve().parents[1]
 CHEMIN_CONFIG = RACINE / "configs" / "model.yaml"
@@ -63,9 +64,19 @@ def test_dimensions_et_nombre_de_parametres():
     ) == 25
 
 
-def test_dimensions_avec_vrai_batch_dataloader():
-    """Vérifie les dimensions avec un batch réel du dataset."""
-    dataset = MultimodalDataset(split="train")
+def test_dimensions_avec_vrai_batch_dataloader(tmp_path):
+    """Vérifie les dimensions avec un batch réel d'un dataset synthétique."""
+    _, _, table_path, index_path, params_path, model_path, stats_path = _creer_dataset(
+        tmp_path
+    )
+    dataset = MultimodalDataset(
+        split="train",
+        table_path=table_path,
+        index_path=index_path,
+        params_path=params_path,
+        model_config_path=model_path,
+        normalization_path=stats_path,
+    )
     loader = DataLoader(
         dataset,
         batch_size=8,

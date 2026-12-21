@@ -54,3 +54,11 @@ jobs:
           tests/test_dataset.py
           tests/test_training.py
           -q
+
+      - name: Tests T5 (prédictions, évaluation rigoureuse, optimisation)
+        run: >
+          pytest
+          tests/test_predictions.py
+          tests/test_evaluation_rigoureuse.py
+          tests/test_optimisation.py
+          -q
