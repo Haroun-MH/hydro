@@ -68,7 +68,7 @@ def enregistrer(config, parametres, metriques):
 
 
 def enregistrer_entrainement(
-    config, nom_modele, graine, parametres, historique, scores
+    config, nom_modele, graine, parametres, historique, scores, artefacts=None
 ):
     """Enregistre une exécution d'entraînement dans MLflow."""
     configurer(config)
@@ -106,3 +106,6 @@ def enregistrer_entrainement(
                     f"{split}_mae": float(metriques_split["mae"]),
                 }
             )
+
+        for chemin in artefacts or []:
+            mlflow.log_artifact(str(chemin))

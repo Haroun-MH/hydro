@@ -59,26 +59,51 @@ def _stats(valeurs):
 
 def construire_resultats(model_config_path):
     config = _charger_yaml(model_config_path)
+
+    # Configuration generale utilisee pour le suivi MLflow.
     suivi_config_path = Path(model_config_path).resolve().parent / "params.yaml"
     suivi_config = _charger_yaml(suivi_config_path)
+
     donnees = {nom: _extraire(MultimodalDataset(split=nom)) for nom in SPLITS}
 
     par_graine = []
+
     for graine in GRAINES:
         parametres = dict(config["entrainement"])
         parametres["graine"] = graine
+
         torch.manual_seed(graine)
+
         modele = ModeleUnimodalA(config)
+
         modele, historique, meilleur_epoch = entrainer(
-            modele, donnees["train"], donnees["validation"], parametres
+            modele,
+            donnees["train"],
+            donnees["validation"],
+            parametres,
         )
+
         modele.eval()
         scores = {}
-        for nom in SPLITS:  # le test est calcule en dernier, une seule fois
+
+        # Evaluation de chaque split apres l'entrainement.
+        # Le test n'intervient pas dans l'early stopping.
+        for nom in SPLITS:
             X, y = donnees[nom]
+
             with torch.no_grad():
                 m = metriques(modele(X), y)
-            scores[nom] = {"rmse": float(m["rmse"]), "mae": float(m["mae"])}
+
+            scores[nom] = {
+                "rmse": float(m["rmse"]),
+                "mae": float(m["mae"]),
+            }
+
+        # Sauvegarde du meilleur modele puis enregistrement dans MLflow.
+        dossier_modeles = Path(model_config_path).resolve().parents[1] / "models"
+        dossier_modeles.mkdir(exist_ok=True)
+        chemin_modele = dossier_modeles / f"unimodal_a_seed{graine}.pt"
+        torch.save(modele.state_dict(), chemin_modele)
         suivi.enregistrer_entrainement(
             suivi_config,
             "unimodal-A",
@@ -86,6 +111,7 @@ def construire_resultats(model_config_path):
             parametres,
             historique,
             scores,
+            artefacts=[chemin_modele, model_config_path],
         )
 
         par_graine.append(
@@ -108,6 +134,7 @@ def construire_resultats(model_config_path):
         }
         for nom in SPLITS
     }
+
     return {
         "modele": "unimodal-A",
         "nombre_parametres": compter_parametres(ModeleUnimodalA(config)),
@@ -119,17 +146,24 @@ def construire_resultats(model_config_path):
 
 def run(chemin_config):
     params = _charger_yaml(chemin_config)
+
     model_config_path = Path(chemin_config).resolve().parent / "model.yaml"
+
     resultat = construire_resultats(model_config_path)
+
     sortie = Path(params["sorties"]["unimodal_a"])
     sortie.parent.mkdir(parents=True, exist_ok=True)
+
     sortie.write_text(
-        json.dumps(resultat, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        json.dumps(resultat, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
     )
+
     return sortie
 
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
         sys.exit("Usage : python -m src.training.unimodal <chemin_config>")
+
     print("Ecrit :", run(sys.argv[1]))
