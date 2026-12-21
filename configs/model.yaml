@@ -46,33 +46,13 @@ entrainement:
   epoques: 40
   taille_lot: 64
   learning_rate: 0.001
-  # Tête et fusion apprennent plus vite que les encodeurs.
-  learning_rate_encodeur: 0.0005
-  # Les encodeurs restent gelés pendant les premières époques, puis sont dégelés.
-  epoques_gel_encodeurs: 5
   weight_decay: 0.0001
   patience: 15
   gradient_clip: 1.0
   perte: "mse"
-  # ReduceLROnPlateau sur le RMSE de validation.
-  planificateur_lr: true
-  # Activé seulement si CUDA est disponible (la boucle le vérifie).
-  precision_mixte: true
   # Augmentation A (train seulement) : bruit gaussien sur valeurs normalisées.
-  bruit_normalise: 0.01
-  # Pendant l'entraînement de la fusion simple, une image présente est retirée
-  # avec cette probabilité (modality dropout). 0.1 plutôt que 0.2 : l'image
-  # manque déjà sur 99,75 % des jours.
-  modality_dropout: 0.1
-  # Pertes auxiliaires unimodales pour limiter la domination de la modalité A.
-  poids_perte_auxiliaire: 0.3
+  bruit_normalise: 0.0
 
 # Modele unimodal B : nombre d'epoques fixe (pas de jour image en validation).
 entrainement_b:
   epoques: 200
-
-# Baseline regression lineaire (4 parametres) : taux d'apprentissage plus
-# eleve pour converger en 40 epoques sans modifier les reglages des MLP.
-entrainement_lineaire:
-  learning_rate: 0.01
-  patience: 8
