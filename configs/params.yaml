@@ -1,4 +1,4 @@
-# Paramètres du projet — Seine à Ablon
+﻿# Paramètres du projet — Seine à Ablon
 # Squelette : sections vides à compléter plus tard. Pas de code ici, seulement des réglages.
 
 # Chemins des données actuelles (rien à modifier, juste pour s'y retrouver)
@@ -306,7 +306,7 @@ evaluation: {}
 mlflow:
   suivi_uri: "mlruns"
   nom_experience: "hydro"
-
+  auteur: " Meriem Touni &Haroun-MH"
 # Images satellite Sentinel-1 / Sentinel-2 (catalogue Microsoft Planetary Computer)
 # Chaque série liste les identifiants exacts des scènes à récupérer
 # (reproduction des 28 scènes des manifestes) ; zone, bandes et découpage
