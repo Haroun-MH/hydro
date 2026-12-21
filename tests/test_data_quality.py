@@ -1,3 +1,4 @@
+
 """Tests de qualité des données (étape A5) — sans appel internet.
 
 Ces tests ne téléchargent rien : ils lisent uniquement les sorties locales
@@ -109,11 +110,10 @@ def test_satellite_manifeste_et_fichiers_presents(config):
     assert len(manifeste) == reglages["nb_images_attendu"], (
         f"{len(manifeste)} images dans le manifeste (attendu {reglages['nb_images_attendu']})"
     )
-    # Chaque fichier image est unique. Une même scène Sentinel-1 peut servir
-    # deux séries (Paris et Draveil) : seul le couple (scène, série) doit être
-    # unique, pas le scene_id tout seul.
+
     doublons_fichiers = int(manifeste[reglages["colonne_fichier"]].duplicated().sum())
     assert doublons_fichiers == 0, f"{doublons_fichiers} fichiers image en double"
+
     paires = manifeste[[reglages["colonne_scene"], reglages["colonne_serie"]]]
     doublons_paires = int(paires.duplicated().sum())
     assert doublons_paires == 0, f"{doublons_paires} couples (scène, série) en double"
@@ -175,10 +175,22 @@ def test_satellite_images_vides_seuil_nodata(config):
     for _, ligne in manifeste.iterrows():
         nom = ligne[reglages["colonne_fichier"]]
         with rasterio.open(dossier / nom) as image:
-            valeurs = image.read()
-            ratios[nom] = float((valeurs == image.nodata).sum()) / valeurs.size
+            bandes_donnees = [
+                i
+                for i, description in enumerate(image.descriptions, start=1)
+                if description and description.lower() != "alpha"
+            ]
 
-    # Une exception déclarée mais absente du manifeste est une entrée à nettoyer.
+            assert bandes_donnees, f"{nom} : aucune bande de données identifiée"
+
+            ratios_bandes = []
+            for index in bandes_donnees:
+                masque = image.read_masks(index)
+                ratio_nodata = float((masque == 0).sum()) / masque.size
+                ratios_bandes.append(ratio_nodata)
+
+            ratios[nom] = max(ratios_bandes)
+
     fichiers_manifeste = set(manifeste[reglages["colonne_fichier"]])
     for nom in exceptions:
         if nom not in fichiers_manifeste:
@@ -197,6 +209,7 @@ def test_satellite_images_vides_seuil_nodata(config):
         + ", ".join(f"{nom} ({r:.2%})" for nom, r in sorted(non_autorisees.items()))
         + " — ajouter à exceptions_connues seulement si c'est justifié"
     )
+
     for nom, r in trop_vides.items():
         warnings.warn(
             f"image très vide tolérée (exception_connues) : {nom} ({r:.2%} de nodata)",
@@ -212,7 +225,9 @@ def test_satellite_images_vides_seuil_nodata(config):
 def test_cartes_crue_manifeste_et_fichiers_presents(config):
     """Le manifeste a le bon nombre de cartes, sans doublon, fichiers non vides."""
     reglages = config["validation"]["cartes_crue"]
-    manifeste = pd.read_csv(chemin_depot(config["sorties"]["manifeste_cartes_crue_pipeline"]))
+    manifeste = pd.read_csv(
+        chemin_depot(config["sorties"]["manifeste_cartes_crue_pipeline"])
+    )
 
     assert len(manifeste) == reglages["nb_fichiers_attendu"], (
         f"{len(manifeste)} fichiers dans le manifeste"
@@ -221,8 +236,6 @@ def test_cartes_crue_manifeste_et_fichiers_presents(config):
     doublons = int(manifeste[reglages["colonne_fichier"]].duplicated().sum())
     assert doublons == 0, f"{doublons} fichiers en double dans le manifeste"
 
-    # Les fichiers sont dans des sous-dossiers (EMSR265/, EMSN028/) : on passe
-    # par le chemin relatif complet écrit par l'ingestion.
     for chemin_relatif in manifeste[reglages["colonne_chemin"]]:
         chemin = chemin_depot(chemin_relatif)
         assert chemin.is_file(), f"fichier listé mais absent : {chemin_relatif}"
@@ -239,7 +252,7 @@ def test_cartes_crue_manifeste_et_fichiers_presents(config):
 def test_coherence_cles_et_geographie(config):
     """Stations, grandeur hydro et coordonnées : les clés attendues, rien d'autre."""
     coherence = config["validation"]["coherence"]
-    bbox = coherence["bbox_attendue"]  # [ouest, sud, est, nord]
+    bbox = coherence["bbox_attendue"]
     ouest, sud, est, nord = bbox
 
     eau = lit_csv(config["sorties"]["ablon_niveau_brut_csv"])
@@ -283,18 +296,17 @@ def test_coherence_dates_entre_modalites(config):
         pluie, config["validation"]["pluie"]["colonne_date"]
     ).agg(["min", "max"])
 
-    # 1. Chaque date d'image doit être couverte par les périodes eau et pluie.
     dossier = chemin_depot(config["sorties"]["images_satellite_pipeline"])
     manifeste = pd.read_csv(dossier / "manifest.csv")
     dates_images = pd.to_datetime(
         manifeste[reglages["colonne_date"]], utc=True
     ).dt.tz_convert(None)
+
     hors_eau = dates_images[(dates_images < eau_debut) | (dates_images > eau_fin)]
     hors_pluie = dates_images[(dates_images < pluie_debut) | (dates_images > pluie_fin)]
     assert hors_eau.empty, f"images hors période d'eau : {sorted(hors_eau.dt.date.unique())}"
     assert hors_pluie.empty, f"images hors période de pluie : {sorted(hors_pluie.dt.date.unique())}"
 
-    # 2. Chaque événement de crue doit tomber dans les périodes eau et pluie.
     for nom, periode in coherence["evenements_crues"].items():
         debut = pd.Timestamp(periode["debut"])
         fin = pd.Timestamp(periode["fin"])
@@ -305,15 +317,15 @@ def test_coherence_dates_entre_modalites(config):
             f"crue {nom} hors période de pluie disponible"
         )
 
-    # 3. Absence explicitement marquée : on liste les jours d'image sans mesure
-    #    ce jour-là (avertissement, pas une erreur — les sources ne coïncident
-    #    pas toujours au jour près).
-    dates_eau = set(dates_lisibles(eau, config["validation"]["eau"]["colonne_date"]).dt.date)
+    dates_eau = set(
+        dates_lisibles(eau, config["validation"]["eau"]["colonne_date"]).dt.date
+    )
     dates_pluie = set(
         dates_lisibles(pluie, config["validation"]["pluie"]["colonne_date"]).dt.date
     )
     sans_eau = [d.date() for d in dates_images if d.date() not in dates_eau]
     sans_pluie = [d.date() for d in dates_images if d.date() not in dates_pluie]
+
     if sans_eau or sans_pluie:
         warnings.warn(
             f"jours d'image sans mesure d'eau ce jour-là : {sorted(set(sans_eau))} ; "
@@ -333,23 +345,25 @@ def test_anti_fuite_decoupage_par_date(config):
     chemin_table = chemin_depot(reglages["chemin_table_entrainement"])
     table = pd.read_csv(chemin_table)
 
-    # 1. La table a les colonnes attendues.
     assert set(reglages["colonnes_attendues"]).issubset(table.columns), (
         f"colonnes manquantes : {set(reglages['colonnes_attendues']) - set(table.columns)}"
     )
 
-    # 2. Les bornes sont chronologiques et sans chevauchement (garde anti-fuite).
     train_debut = pd.Timestamp(reglages["train"]["debut"])
     train_fin = pd.Timestamp(reglages["train"]["fin"])
-    val_debut, val_fin = (pd.Timestamp(reglages["validation"][c]) for c in ("debut", "fin"))
-    test_debut, test_fin = (pd.Timestamp(reglages["test"][c]) for c in ("debut", "fin"))
+    val_debut, val_fin = (
+        pd.Timestamp(reglages["validation"][c]) for c in ("debut", "fin")
+    )
+    test_debut, test_fin = (
+        pd.Timestamp(reglages["test"][c]) for c in ("debut", "fin")
+    )
+
     assert train_debut < train_fin and val_debut < val_fin and test_debut < test_fin, (
         "chaque découpage doit avoir debut < fin"
     )
     assert train_fin < val_debut, "chevauchement train/validation (fuite possible)"
     assert val_fin < test_debut, "chevauchement validation/test (fuite possible)"
 
-    # 3. Les dates de la table sont valides, sans doublon, et dans la période déclarée.
     dates = dates_lisibles(table, reglages["colonne_date"])
     doublons = int(table[reglages["colonne_date"]].duplicated().sum())
     assert doublons <= reglages["doublons_max"], f"{doublons} dates en double"
@@ -358,10 +372,10 @@ def test_anti_fuite_decoupage_par_date(config):
     )
     assert dates.max() <= test_fin, f"des dates dépassent la fin du test : {dates.max().date()}"
 
-    # 4. Chaque jour tombe dans UN SEUL découpage, et les 3 découpages ne sont pas vides.
     dans_train = int(dates.between(train_debut, train_fin).sum())
     dans_val = int(dates.between(val_debut, val_fin).sum())
     dans_test = int(dates.between(test_debut, test_fin).sum())
+
     assert dans_train + dans_val + dans_test == len(table), (
         "des lignes ne tombent dans aucun découpage (bornes mal réglées ?)"
     )
@@ -369,7 +383,6 @@ def test_anti_fuite_decoupage_par_date(config):
         f"découpage vide : train={dans_train}, validation={dans_val}, test={dans_test}"
     )
 
-    # 5. Les trous de dates restent sous les seuils (et sont donc explicites).
     tous_les_jours = pd.date_range(dates.min(), dates.max(), freq="D")
     manquants = len(tous_les_jours) - dates.nunique()
     assert manquants <= reglages["manquants_max"], (
@@ -377,12 +390,14 @@ def test_anti_fuite_decoupage_par_date(config):
     )
     ecart_max = int(dates.sort_values().diff().dt.days.max())
     assert ecart_max <= reglages["trou_consecutif_max_jours"], (
-        f"trou consécutif de {ecart_max} jours (seuil {reglages['trou_consecutif_max_jours']})"
+        f"trou consécutif de {ecart_max} jours "
+        f"(seuil {reglages['trou_consecutif_max_jours']})"
     )
 
-    # 6. La logique du problème reste correcte : cible = J+1, pluie = J-1.
     cible = dates_lisibles(table, reglages["colonne_date_cible"])
-    assert (cible - dates).dt.days.eq(1).all(), "target_date n'est pas toujours input_date + 1"
+    assert (cible - dates).dt.days.eq(1).all(), (
+        "target_date n'est pas toujours input_date + 1"
+    )
     jour_pluie = dates_lisibles(table, reglages["colonne_date_pluie"])
     assert (dates - jour_pluie).dt.days.eq(1).all(), (
         "rain_measurement_date n'est pas toujours input_date - 1"

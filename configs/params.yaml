@@ -153,6 +153,7 @@ sorties:
   comparaison_json: "reports/comparaison_tache4.json"
   comparaison_md: "reports/comparaison_tache4.md"
   dossier_plots: "reports/plots"
+  predictions_test: "reports/predictions_test.json"
 # Contrôles de qualité des données (tests/test_data_quality.py, lancés par
 # l'étape "validation" de dvc.yaml). Tous les seuils, colonnes attendues et
 # dates de découpage sont ici : le code des tests n'a aucune valeur en dur.
@@ -215,11 +216,24 @@ validation:
     # Part de pixels "nodata" tolérée par image. Au-dessus : échec, SAUF si le
     # nom du fichier est listé dans exceptions_connues (toléré avec avertissement).
     max_ratio_nodata: 0.85
-    # Images connues pour être très vides (déjà ainsi à la source). Aujourd'hui
-    # aucune ne dépasse 0.85 (la plus vide est à 0.6639) : la liste est vide.
-    # Si un jour une image dépasse le seuil, ajoute son nom ici avec son ratio
-    # et le motif — elle sera tolérée avec un avertissement, pas une erreur.
-    exceptions_connues: {}
+    # Images connues pour être très vides (déjà ainsi à la source).
+    # Si une image dépasse 0.85, ajoute son nom ici avec son ratio et le motif :
+    # elle sera tolérée avec un avertissement, pas une erreur.
+    # Ces 4 scènes sont conservées pour rester cohérent avec les 15 jours image
+    # de la Tâche 4 (elles sont quasi vides mais présentes dans le manifeste).
+    exceptions_connues:
+      "S1_draveil_2018_20180124_0607.tif":
+        ratio_nodata: 0.8993759155273438
+        motif: "Scène quasi vide à la source ; cohérence avec les 15 jours image T4."
+      "S1_paris_2018_20180120_1748.tif":
+        ratio_nodata: 0.9957275390625
+        motif: "Scène quasi vide à la source ; cohérence avec les 15 jours image T4."
+      "S1_paris_2018_20180126_1748.tif":
+        ratio_nodata: 0.9958648681640625
+        motif: "Scène quasi vide à la source ; cohérence avec les 15 jours image T4."
+      "S1_paris_2018_20180201_1748.tif":
+        ratio_nodata: 0.995086669921875
+        motif: "Scène quasi vide à la source ; cohérence avec les 15 jours image T4."
     # Structure attendue par série (dimensions, bandes, type, nodata)
     attentes_par_serie:
       sentinel1_2016_ablon: { pixels: [512, 512], nb_bandes: 3, dtype: "float32", valeur_nodata: -32768.0 }
@@ -303,8 +317,11 @@ entrainement:
   graine: 42
   # Découpage train / validation / test : voir validation.decoupage (déjà défini).
 
-# Réglages de l'évaluation — à compléter plus tard
-evaluation: {}
+# Réglages de l'évaluation rigoureuse (Tâche 5).
+# Les seuils de régime sont les quantiles de la cible calculés sur le train.
+evaluation:
+  regimes_quantiles: [0.3333333333333333, 0.6666666666666666]
+  regimes_noms: ["bas", "moyen", "haut"]
 
 # Suivi local des expériences avec MLflow (dossier mlruns/ ignoré par Git).
 mlflow:

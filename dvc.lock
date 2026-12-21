@@ -1430,3 +1430,133 @@ stages:
       hash: md5
       md5: 3b4fcb60aa25e587736c398f512dad34
       size: 5338
+  predictions_test:
+    cmd: .venv\Scripts\python.exe -m src.evaluation.predictions
+      configs\params.yaml
+    deps:
+    - path: configs/model.yaml
+      hash: md5
+      md5: dc4243f0fcc238ed841e3db98c461200
+      size: 2574
+    - path: configs/normalization.json
+      hash: md5
+      md5: ecdb77e3e24fbd88766bfcd659133d6b
+      size: 391
+    - path:
+        data/processed/alignment/seine_next_day_training_20070101_20241230.csv
+      hash: md5
+      md5: 3a5b8d37dc6e719793ab70374c57d140
+      size: 457824
+    - path: data/processed/fusion/index.csv
+      hash: md5
+      md5: 23bf04e842b06d302a0c4311fcfcade7
+      size: 178183
+    - path: models/fusion_retenue_seed42.pt
+      hash: md5
+      md5: 91c0184cd5d46d40758456a68852f22a
+      size: 9904
+    - path: models/fusion_retenue_seed43.pt
+      hash: md5
+      md5: 3a2eb50f61e6b17ced77a4a0a36e34cc
+      size: 9904
+    - path: models/fusion_retenue_seed44.pt
+      hash: md5
+      md5: 62de22d6168facf287f5f07f96a8996d
+      size: 9904
+    - path: models/fusion_simple_seed42.pt
+      hash: md5
+      md5: 35c91afdcb6124535c66d4d6a10b2b86
+      size: 10601
+    - path: models/fusion_simple_seed43.pt
+      hash: md5
+      md5: 95bc3c56717bea43e396fcfb3d00913f
+      size: 10601
+    - path: models/fusion_simple_seed44.pt
+      hash: md5
+      md5: 57279fb8871b6033e0d001213a5634b4
+      size: 10601
+    - path: models/unimodal_a_seed42.pt
+      hash: md5
+      md5: d7e404ebd6081c1ac5971c9ca3a2de86
+      size: 8269
+    - path: models/unimodal_a_seed43.pt
+      hash: md5
+      md5: b98a36a9a2f8f0e7d0074478d4fd3534
+      size: 8269
+    - path: models/unimodal_a_seed44.pt
+      hash: md5
+      md5: 1919ff6d129813c2fad02eedbd5b7b01
+      size: 8269
+    - path: src/data/dataset.py
+      hash: md5
+      md5: c2526a744f7d412df7f19639643a8c2e
+      size: 8045
+    - path: src/evaluation/predictions.py
+      hash: md5
+      md5: 0960aaccf05064a32aa25f6a91a6648d
+      size: 12773
+    - path: src/models/encoders.py
+      hash: md5
+      md5: 87b70d83512de29a04c9a795cbea5f92
+      size: 1834
+    - path: src/models/fusion.py
+      hash: md5
+      md5: 2796e252534a5bbdc2a969fe6485dd6c
+      size: 2501
+    - path: src/models/heads.py
+      hash: md5
+      md5: 90e209b26c94abbf839b1b495c085741
+      size: 717
+    - path: src/models/multimodal.py
+      hash: md5
+      md5: 3a725f8e18f66fe1b983d5ad736bb73e
+      size: 3528
+    - path: src/training/fusion_simple.py
+      hash: md5
+      md5: 38345550f79901ea4ad256bfb7584fbe
+      size: 5536
+    - path: src/training/unimodal.py
+      hash: md5
+      md5: 1e17243fbe06960bea5610d7785d516e
+      size: 5020
+    params:
+      configs/params.yaml:
+        evaluation.regimes_noms:
+        - bas
+        - moyen
+        - haut
+        evaluation.regimes_quantiles:
+        - 0.3333333333333333
+        - 0.6666666666666666
+        sorties.predictions_test: reports/predictions_test.json
+        validation.decoupage:
+          chemin_table_entrainement:
+            data/processed/alignment/seine_next_day_training_20070101_20241230.csv
+          colonnes_attendues:
+          - input_date
+          - rain_measurement_date
+          - target_date
+          - ablon_level_today_m
+          - upstream_flow_today_m3s
+          - orly_rain_previous_period_mm
+          - target_ablon_level_m_tomorrow
+          colonne_date: input_date
+          colonne_date_cible: target_date
+          colonne_date_pluie: rain_measurement_date
+          doublons_max: 0
+          manquants_max: 250
+          trou_consecutif_max_jours: 100
+          train:
+            debut: '2007-01-01'
+            fin: '2019-12-31'
+          validation:
+            debut: '2020-01-01'
+            fin: '2022-12-31'
+          test:
+            debut: '2023-01-01'
+            fin: '2024-12-30'
+    outs:
+    - path: reports/predictions_test.json
+      hash: md5
+      md5: acf0a5827785cb6198487cbc6c0e3b81
+      size: 296095

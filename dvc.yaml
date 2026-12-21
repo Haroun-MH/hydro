@@ -303,3 +303,37 @@ stages:
           cache: false
       - reports/plots:
           cache: false
+
+  predictions_test:
+    cmd: .venv\Scripts\python.exe -m src.evaluation.predictions configs\params.yaml
+    deps:
+      - src/evaluation/predictions.py
+      - src/data/dataset.py
+      - src/training/unimodal.py
+      - src/training/fusion_simple.py
+      - src/models/encoders.py
+      - src/models/heads.py
+      - src/models/fusion.py
+      - src/models/multimodal.py
+      - configs/normalization.json
+      - configs/model.yaml
+      - data/processed/alignment/seine_next_day_training_20070101_20241230.csv
+      - data/processed/fusion/index.csv
+      - models/unimodal_a_seed42.pt
+      - models/unimodal_a_seed43.pt
+      - models/unimodal_a_seed44.pt
+      - models/fusion_simple_seed42.pt
+      - models/fusion_simple_seed43.pt
+      - models/fusion_simple_seed44.pt
+      - models/fusion_retenue_seed42.pt
+      - models/fusion_retenue_seed43.pt
+      - models/fusion_retenue_seed44.pt
+    params:
+      - configs/params.yaml:
+          - sorties.predictions_test
+          - validation.decoupage
+          - evaluation.regimes_quantiles
+          - evaluation.regimes_noms
+    outs:
+      - reports/predictions_test.json:
+          cache: false
