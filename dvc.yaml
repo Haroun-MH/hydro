@@ -337,3 +337,28 @@ stages:
     outs:
       - reports/predictions_test.json:
           cache: false
+
+  evaluation_rigoureuse:
+    cmd: .venv\Scripts\python.exe -m src.evaluation.evaluation_rigoureuse configs\params.yaml
+    deps:
+      - src/evaluation/evaluation_rigoureuse.py
+      - reports/predictions_test.json
+      - reports/unimodal_b.json
+    params:
+      - configs/params.yaml:
+          - sorties.predictions_test
+          - sorties.unimodal_b
+          - sorties.evaluation_rigoureuse_json
+          - sorties.evaluation_rigoureuse_md
+          - sorties.analyse_erreurs_md
+          - sorties.dossier_plots_t5
+          - evaluation
+    outs:
+      - reports/evaluation_rigoureuse.json:
+          cache: false
+      - reports/evaluation_rigoureuse.md:
+          cache: false
+      - reports/analyse_erreurs_t5.md:
+          cache: false
+      - reports/plots_t5:
+          cache: false

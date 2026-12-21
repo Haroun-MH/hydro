@@ -154,6 +154,10 @@ sorties:
   comparaison_md: "reports/comparaison_tache4.md"
   dossier_plots: "reports/plots"
   predictions_test: "reports/predictions_test.json"
+  evaluation_rigoureuse_json: "reports/evaluation_rigoureuse.json"
+  evaluation_rigoureuse_md: "reports/evaluation_rigoureuse.md"
+  analyse_erreurs_md: "reports/analyse_erreurs_t5.md"
+  dossier_plots_t5: "reports/plots_t5"
 # Contrôles de qualité des données (tests/test_data_quality.py, lancés par
 # l'étape "validation" de dvc.yaml). Tous les seuils, colonnes attendues et
 # dates de découpage sont ici : le code des tests n'a aucune valeur en dur.
@@ -322,6 +326,24 @@ entrainement:
 evaluation:
   regimes_quantiles: [0.3333333333333333, 0.6666666666666666]
   regimes_noms: ["bas", "moyen", "haut"]
+  # Bootstrap par rééchantillonnage des jours de test (percentiles).
+  bootstrap_repetitions: 2000
+  bootstrap_graine: 20261221
+  niveau_confiance: 0.95
+  seuil_significativite: 0.05
+  # Comparaisons T5 Partie A (test de Wilcoxon sur erreurs absolues appariées).
+  comparaisons_wilcoxon:
+    - nom: "Fusion retenue vs Unimodal A"
+      modele_reference: "fusion_retenue"
+      modele_compare: "unimodal_a"
+    - nom: "Fusion retenue vs Fusion simple"
+      modele_reference: "fusion_retenue"
+      modele_compare: "fusion_simple"
+    - nom: "Fusion retenue vs Régression linéaire exacte"
+      modele_reference: "fusion_retenue"
+      modele_compare: "regression_lineaire_exacte"
+  modele_analyse_erreurs: "fusion_retenue"
+  nb_pires_erreurs: 20
 
 # Suivi local des expériences avec MLflow (dossier mlruns/ ignoré par Git).
 mlflow:

@@ -5,6 +5,7 @@ torch==2.16.0+cpu
 # Outils pour analyser les données (tableaux)
 pandas
 numpy
+scipy
 
 # Outils pour les cartes et images satellite
 geopandas

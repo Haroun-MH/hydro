@@ -1,0 +1,948 @@
+{
+  "meta": {
+    "split": "test",
+    "n": 687,
+    "date_debut": "2023-01-01",
+    "date_fin": "2024-12-30",
+    "protocole": "prédictions gelées sur le test officiel (2023-2024) ; aucune décision de modèle n'utilise ces prédictions",
+    "regimes": {
+      "source_seuils": "quantiles de la cible sur le train uniquement",
+      "quantiles": [
+        0.3333333333333333,
+        0.6666666666666666
+      ],
+      "seuils_m": [
+        4.110000133514404,
+        4.176666736602783
+      ],
+      "noms": [
+        "bas",
+        "moyen",
+        "haut"
+      ],
+      "effectifs_test": {
+        "bas": 243,
+        "moyen": 141,
+        "haut": 303
+      }
+    },
+    "images": {
+      "a_present_test": 0
+    },
+    "modeles_inclus": [
+      "unimodal_a",
+      "fusion_simple",
+      "fusion_retenue",
+      "persistance",
+      "regression_lineaire_exacte"
+    ],
+    "modeles_non_inclus": {
+      "unimodal_b": "0 jour(s) avec image (a=1) dans le test officiel ; évaluation leave-one-out sur les jours image du train uniquement (voir reports/unimodal_b.json).",
+      "regression_lineaire": "poids du modèle T4 non sauvegardés et initialisation non fixée ; score non reproductible à l'identique (voir reports/baselines_simples.json)."
+    },
+    "agregation_graines": "Les scores par graine sont résumés par moyenne ± écart-type (ddof=0, comme en Tâche 4). Les IC 95 % bootstrap, les métriques par sous-groupe et les tests de Wilcoxon portent sur la prédiction moyennée sur les graines, jour par jour.",
+    "bootstrap": {
+      "repetitions": 2000,
+      "graine": 20261221,
+      "niveau_confiance": 0.95,
+      "unite": "jour de test",
+      "meme_reechantillonnage_pour_tous_les_modeles": true
+    },
+    "test_statistique": {
+      "methode": "test de Wilcoxon bilatéral sur les erreurs absolues appariées par jour de test",
+      "seuil_significativite": 0.05,
+      "adaptation_regression": "La cible est continue : le test de McNemar n'est pas adapté, d'où un test de Wilcoxon sur les erreurs absolues appariées. Les prédictions sont moyennées sur les graines avant le test."
+    },
+    "metriques_complementaires": "Biais, R², résultats par régime de niveau et par année. Matrice de confusion, ROC et ECE non applicables à une régression continue sans probabilités."
+  },
+  "modeles": {
+    "unimodal_a": {
+      "protocole": "test officiel (3 graines, checkpoints T4)",
+      "graines": [
+        "42",
+        "43",
+        "44"
+      ],
+      "scores_par_graine": {
+        "42": {
+          "rmse": 0.06620722413872958,
+          "mae": 0.04859814859026557,
+          "biais": -0.024249673063231,
+          "r2": 0.6297149058585791
+        },
+        "43": {
+          "rmse": 0.061482383378512834,
+          "mae": 0.0444689508435334,
+          "biais": 0.0029681957444769847,
+          "r2": 0.68067945643445
+        },
+        "44": {
+          "rmse": 0.06528795521555875,
+          "mae": 0.04558589746511312,
+          "biais": -0.012746025901694486,
+          "r2": 0.6399261316838968
+        }
+      },
+      "resume_graines": {
+        "rmse": {
+          "moyenne": 0.06432585424426705,
+          "ecart_type": 0.0020453620317801447
+        },
+        "mae": {
+          "moyenne": 0.0462176656329707,
+          "ecart_type": 0.001743925986836043
+        }
+      },
+      "prediction_agregee": {
+        "definition": "moyenne arithmétique des prédictions des graines (la graine unique pour un modèle déterministe)",
+        "n": 687,
+        "metriques": {
+          "rmse": 0.05851527636156086,
+          "mae": 0.040966989576440585,
+          "biais": -0.01134250107348283,
+          "r2": 0.7107562446280071
+        },
+        "bootstrap": {
+          "niveau_confiance": 0.95,
+          "repetitions": 2000,
+          "graine": 20261221,
+          "methode": "percentiles par rééchantillonnage des jours de test",
+          "rmse": {
+            "ic_bas": 0.05298062630840647,
+            "ic_haut": 0.06454375497125375,
+            "moyenne_bootstrap": 0.05839020496771478
+          },
+          "mae": {
+            "ic_bas": 0.03789268871466551,
+            "ic_haut": 0.04432956114490884,
+            "moyenne_bootstrap": 0.040940044896860595
+          }
+        }
+      },
+      "par_regime": {
+        "bas": {
+          "n": 243,
+          "part_pct": 35.37117903930131,
+          "rmse": 0.05735452126077838,
+          "mae": 0.04133137688551748,
+          "biais": 0.005119050317667491,
+          "y_moyen_m": 4.053382697909948,
+          "prediction_moyenne_m": 4.058501748227616
+        },
+        "moyen": {
+          "n": 141,
+          "part_pct": 20.524017467248907,
+          "rmse": 0.05304940382232117,
+          "mae": 0.03936720852592593,
+          "biais": -0.015922455641113022,
+          "y_moyen_m": 4.142992895545689,
+          "prediction_moyenne_m": 4.127070439904576
+        },
+        "haut": {
+          "n": 303,
+          "part_pct": 44.10480349344978,
+          "rmse": 0.06177109842034261,
+          "mae": 0.041419210738212475,
+          "biais": -0.022413073330953694,
+          "y_moyen_m": 4.272089116250721,
+          "prediction_moyenne_m": 4.249676042919768
+        }
+      },
+      "par_annee": {
+        "2023": {
+          "n": 365,
+          "part_pct": 53.12954876273653,
+          "rmse": 0.051505771818307504,
+          "mae": 0.03735560369273844,
+          "biais": -0.009197096628685526,
+          "y_moyen_m": 4.228175344205883,
+          "prediction_moyenne_m": 4.218978247577197
+        },
+        "2024": {
+          "n": 322,
+          "part_pct": 46.87045123726347,
+          "rmse": 0.06556078103799272,
+          "mae": 0.045060641276910424,
+          "biais": -0.013774403627367975,
+          "y_moyen_m": 4.100288805754288,
+          "prediction_moyenne_m": 4.08651440212692
+        }
+      }
+    },
+    "fusion_simple": {
+      "protocole": "test officiel (3 graines, checkpoints T4)",
+      "graines": [
+        "42",
+        "43",
+        "44"
+      ],
+      "scores_par_graine": {
+        "42": {
+          "rmse": 0.06594695920361006,
+          "mae": 0.04798468509268726,
+          "biais": -0.0192682250271371,
+          "r2": 0.6326204136634124
+        },
+        "43": {
+          "rmse": 0.06374927339286003,
+          "mae": 0.04550797554082746,
+          "biais": 0.007168611931835546,
+          "r2": 0.656698304195164
+        },
+        "44": {
+          "rmse": 0.0586546786511497,
+          "mae": 0.040661307922096754,
+          "biais": -0.005355381722707068,
+          "r2": 0.7093764589252177
+        }
+      },
+      "resume_graines": {
+        "rmse": {
+          "moyenne": 0.06278363708253994,
+          "ecart_type": 0.0030543607107221156
+        },
+        "mae": {
+          "moyenne": 0.04471798951853715,
+          "ecart_type": 0.0030414932442515896
+        }
+      },
+      "prediction_agregee": {
+        "definition": "moyenne arithmétique des prédictions des graines (la graine unique pour un modèle déterministe)",
+        "n": 687,
+        "metriques": {
+          "rmse": 0.057812379553695545,
+          "mae": 0.039400269833656854,
+          "biais": -0.005818331606002872,
+          "r2": 0.7176634126135842
+        },
+        "bootstrap": {
+          "niveau_confiance": 0.95,
+          "repetitions": 2000,
+          "graine": 20261221,
+          "methode": "percentiles par rééchantillonnage des jours de test",
+          "rmse": {
+            "ic_bas": 0.0519816607748523,
+            "ic_haut": 0.0640237277529295,
+            "moyenne_bootstrap": 0.05767428542030413
+          },
+          "mae": {
+            "ic_bas": 0.03631935453079445,
+            "ic_haut": 0.04297135122073386,
+            "moyenne_bootstrap": 0.03937428002279978
+          }
+        }
+      },
+      "par_regime": {
+        "bas": {
+          "n": 243,
+          "part_pct": 35.37117903930131,
+          "rmse": 0.0582794944339046,
+          "mae": 0.03875336692820527,
+          "biais": 0.012043865292814716,
+          "y_moyen_m": 4.053382697909948,
+          "prediction_moyenne_m": 4.065426563202763
+        },
+        "moyen": {
+          "n": 141,
+          "part_pct": 20.524017467248907,
+          "rmse": 0.051222649473743845,
+          "mae": 0.03812075112164727,
+          "biais": -0.016516091412122645,
+          "y_moyen_m": 4.142992895545689,
+          "prediction_moyenne_m": 4.126476804133566
+        },
+        "haut": {
+          "n": 303,
+          "part_pct": 44.10480349344978,
+          "rmse": 0.060275517820781874,
+          "mae": 0.040514492752528435,
+          "biais": -0.015165294357652329,
+          "y_moyen_m": 4.272089116250721,
+          "prediction_moyenne_m": 4.256923821893069
+        }
+      },
+      "par_annee": {
+        "2023": {
+          "n": 365,
+          "part_pct": 53.12954876273653,
+          "rmse": 0.05136784967825625,
+          "mae": 0.03707196179045936,
+          "biais": -0.0033406157471818016,
+          "y_moyen_m": 4.228175344205883,
+          "prediction_moyenne_m": 4.224834728458701
+        },
+        "2024": {
+          "n": 322,
+          "part_pct": 46.87045123726347,
+          "rmse": 0.06434164686526038,
+          "mae": 0.04203950100063539,
+          "biais": -0.008626922563983279,
+          "y_moyen_m": 4.100288805754288,
+          "prediction_moyenne_m": 4.091661883190305
+        }
+      }
+    },
+    "fusion_retenue": {
+      "protocole": "test officiel (3 graines, checkpoints T4)",
+      "graines": [
+        "42",
+        "43",
+        "44"
+      ],
+      "scores_par_graine": {
+        "42": {
+          "rmse": 0.06131767006048827,
+          "mae": 0.04369109652101386,
+          "biais": 0.011359041955273224,
+          "r2": 0.6823881049835447
+        },
+        "43": {
+          "rmse": 0.06477615444755482,
+          "mae": 0.0446854716999215,
+          "biais": -0.007491438322886282,
+          "r2": 0.6455493361619185
+        },
+        "44": {
+          "rmse": 0.06245222938548755,
+          "mae": 0.04496343271180532,
+          "biais": -0.020273963089766634,
+          "r2": 0.6705258373491751
+        }
+      },
+      "resume_graines": {
+        "rmse": {
+          "moyenne": 0.06284868463117688,
+          "ecart_type": 0.0014394816509822094
+        },
+        "mae": {
+          "moyenne": 0.04444666697758023,
+          "ecart_type": 0.0005461871578856454
+        }
+      },
+      "prediction_agregee": {
+        "definition": "moyenne arithmétique des prédictions des graines (la graine unique pour un modèle déterministe)",
+        "n": 687,
+        "metriques": {
+          "rmse": 0.0576477688869912,
+          "mae": 0.039590254968257264,
+          "biais": -0.00546878648579323,
+          "r2": 0.719268932007217
+        },
+        "bootstrap": {
+          "niveau_confiance": 0.95,
+          "repetitions": 2000,
+          "graine": 20261221,
+          "methode": "percentiles par rééchantillonnage des jours de test",
+          "rmse": {
+            "ic_bas": 0.05225052770806999,
+            "ic_haut": 0.06357587121955671,
+            "moyenne_bootstrap": 0.05752767649319718
+          },
+          "mae": {
+            "ic_bas": 0.03653732281989808,
+            "ic_haut": 0.04304011453707665,
+            "moyenne_bootstrap": 0.03956358065170202
+          }
+        }
+      },
+      "par_regime": {
+        "bas": {
+          "n": 243,
+          "part_pct": 35.37117903930131,
+          "rmse": 0.05893602209193097,
+          "mae": 0.040122288571790704,
+          "biais": 0.01381045996897504,
+          "y_moyen_m": 4.053382697909948,
+          "prediction_moyenne_m": 4.067193157878923
+        },
+        "moyen": {
+          "n": 141,
+          "part_pct": 20.524017467248907,
+          "rmse": 0.054713851631517076,
+          "mae": 0.040490400142985314,
+          "biais": -0.013089452229493013,
+          "y_moyen_m": 4.142992895545689,
+          "prediction_moyenne_m": 4.129903443316196
+        },
+        "haut": {
+          "n": 303,
+          "part_pct": 44.10480349344978,
+          "rmse": 0.057932912033345475,
+          "mae": 0.038744695115797596,
+          "biais": -0.017384109979677785,
+          "y_moyen_m": 4.272089116250721,
+          "prediction_moyenne_m": 4.254705006271043
+        }
+      },
+      "par_annee": {
+        "2023": {
+          "n": 365,
+          "part_pct": 53.12954876273653,
+          "rmse": 0.049886183506707815,
+          "mae": 0.03556875855955359,
+          "biais": -0.006365448590282985,
+          "y_moyen_m": 4.228175344205883,
+          "prediction_moyenne_m": 4.221809895615599
+        },
+        "2024": {
+          "n": 322,
+          "part_pct": 46.87045123726347,
+          "rmse": 0.06534031328000599,
+          "mae": 0.04414878350607355,
+          "biais": -0.004452383789710123,
+          "y_moyen_m": 4.100288805754288,
+          "prediction_moyenne_m": 4.095836421964578
+        }
+      }
+    },
+    "persistance": {
+      "protocole": "test officiel (aucun apprentissage)",
+      "graines": [
+        "unique"
+      ],
+      "scores_par_graine": {
+        "unique": {
+          "rmse": 0.05959950698933759,
+          "mae": 0.038294028680570955,
+          "biais": -0.00010771522355391989,
+          "r2": 0.6999381344693526
+        }
+      },
+      "resume_graines": {
+        "rmse": {
+          "moyenne": 0.05959950698933759,
+          "ecart_type": 0.0
+        },
+        "mae": {
+          "moyenne": 0.038294028680570955,
+          "ecart_type": 0.0
+        }
+      },
+      "prediction_agregee": {
+        "definition": "moyenne arithmétique des prédictions des graines (la graine unique pour un modèle déterministe)",
+        "n": 687,
+        "metriques": {
+          "rmse": 0.05959950698933759,
+          "mae": 0.038294028680570955,
+          "biais": -0.00010771522355391989,
+          "r2": 0.6999381344693526
+        },
+        "bootstrap": {
+          "niveau_confiance": 0.95,
+          "repetitions": 2000,
+          "graine": 20261221,
+          "methode": "percentiles par rééchantillonnage des jours de test",
+          "rmse": {
+            "ic_bas": 0.05316669122040037,
+            "ic_haut": 0.06667257402889816,
+            "moyenne_bootstrap": 0.05944711418748822
+          },
+          "mae": {
+            "ic_bas": 0.03496774804644189,
+            "ic_haut": 0.04203154583511741,
+            "moyenne_bootstrap": 0.03827418946890158
+          }
+        }
+      },
+      "par_regime": {
+        "bas": {
+          "n": 243,
+          "part_pct": 35.37117903930131,
+          "rmse": 0.06373010023074398,
+          "mae": 0.039798353925163364,
+          "biais": 0.019123448265923396,
+          "y_moyen_m": 4.053382697909948,
+          "prediction_moyenne_m": 4.072506146175871
+        },
+        "moyen": {
+          "n": 141,
+          "part_pct": 20.524017467248907,
+          "rmse": 0.05324177022423417,
+          "mae": 0.03607797791771855,
+          "biais": -0.006929064473361834,
+          "y_moyen_m": 4.142992895545689,
+          "prediction_moyenne_m": 4.1360638310723274
+        },
+        "haut": {
+          "n": 303,
+          "part_pct": 44.10480349344978,
+          "rmse": 0.05896947995583795,
+          "mae": 0.03811882116613608,
+          "biais": -0.012356436291936994,
+          "y_moyen_m": 4.272089116250721,
+          "prediction_moyenne_m": 4.259732679958784
+        }
+      },
+      "par_annee": {
+        "2023": {
+          "n": 365,
+          "part_pct": 53.12954876273653,
+          "rmse": 0.05207454373238308,
+          "mae": 0.03556164519427574,
+          "biais": -0.0002684932865508615,
+          "y_moyen_m": 4.228175344205883,
+          "prediction_moyenne_m": 4.227906850919331
+        },
+        "2024": {
+          "n": 322,
+          "part_pct": 46.87045123726347,
+          "rmse": 0.06711679444335111,
+          "mae": 0.0413912956759056,
+          "biais": 7.453320189292386e-05,
+          "y_moyen_m": 4.100288805754288,
+          "prediction_moyenne_m": 4.100363338956181
+        }
+      }
+    },
+    "regression_lineaire_exacte": {
+      "protocole": "moindres carrés sur le train seul",
+      "graines": [
+        "unique"
+      ],
+      "scores_par_graine": {
+        "unique": {
+          "rmse": 0.05748421084954405,
+          "mae": 0.03813554327527909,
+          "biais": -0.0012950595877584117,
+          "r2": 0.7208596505142933
+        }
+      },
+      "resume_graines": {
+        "rmse": {
+          "moyenne": 0.05748421084954405,
+          "ecart_type": 0.0
+        },
+        "mae": {
+          "moyenne": 0.03813554327527909,
+          "ecart_type": 0.0
+        }
+      },
+      "prediction_agregee": {
+        "definition": "moyenne arithmétique des prédictions des graines (la graine unique pour un modèle déterministe)",
+        "n": 687,
+        "metriques": {
+          "rmse": 0.05748421084954405,
+          "mae": 0.03813554327527909,
+          "biais": -0.0012950595877584117,
+          "r2": 0.7208596505142933
+        },
+        "bootstrap": {
+          "niveau_confiance": 0.95,
+          "repetitions": 2000,
+          "graine": 20261221,
+          "methode": "percentiles par rééchantillonnage des jours de test",
+          "rmse": {
+            "ic_bas": 0.05140034781257898,
+            "ic_haut": 0.06403602939565428,
+            "moyenne_bootstrap": 0.05733546658536167
+          },
+          "mae": {
+            "ic_bas": 0.034957477809499704,
+            "ic_haut": 0.04167780982174511,
+            "moyenne_bootstrap": 0.03811053158665707
+          }
+        }
+      },
+      "par_regime": {
+        "bas": {
+          "n": 243,
+          "part_pct": 35.37117903930131,
+          "rmse": 0.06221742277972069,
+          "mae": 0.040706775130002884,
+          "biais": 0.026934698440029763,
+          "y_moyen_m": 4.053382697909948,
+          "prediction_moyenne_m": 4.080317396349978
+        },
+        "moyen": {
+          "n": 141,
+          "part_pct": 20.524017467248907,
+          "rmse": 0.04718700904016859,
+          "mae": 0.03266520733132,
+          "biais": -0.005430087146402434,
+          "y_moyen_m": 4.142992895545689,
+          "prediction_moyenne_m": 4.137562808399286
+        },
+        "haut": {
+          "n": 303,
+          "part_pct": 44.10480349344978,
+          "rmse": 0.05789312675607144,
+          "mae": 0.03861906811818455,
+          "biais": -0.02201054577582349,
+          "y_moyen_m": 4.272089116250721,
+          "prediction_moyenne_m": 4.250078570474898
+        }
+      },
+      "par_annee": {
+        "2023": {
+          "n": 365,
+          "part_pct": 53.12954876273653,
+          "rmse": 0.050531684275990654,
+          "mae": 0.03531958468177055,
+          "biais": -0.006821648806928067,
+          "y_moyen_m": 4.228175344205883,
+          "prediction_moyenne_m": 4.221353695398955
+        },
+        "2024": {
+          "n": 322,
+          "part_pct": 46.87045123726347,
+          "rmse": 0.06446475377149777,
+          "mae": 0.04132754602879033,
+          "biais": 0.004969552415337627,
+          "y_moyen_m": 4.100288805754288,
+          "prediction_moyenne_m": 4.1052583581696265
+        }
+      }
+    }
+  },
+  "comparaisons_wilcoxon": [
+    {
+      "nom": "Fusion retenue vs Unimodal A",
+      "modele_reference": "fusion_retenue",
+      "modele_compare": "unimodal_a",
+      "n_paires": 687,
+      "n_differences_non_nulles": 687,
+      "statistique_wilcoxon": 105811.5,
+      "p_value": 0.017608058790534363,
+      "seuil_significativite": 0.05,
+      "significatif": true,
+      "difference_moyenne_erreurs_absolues_m": -0.0013767346081833213,
+      "difference_mediane_erreurs_absolues_m": -0.0015021959940595409,
+      "mae_reference_m": 0.039590254968257264,
+      "mae_comparee_m": 0.040966989576440585,
+      "gain_mae_m": 0.0013767346081833207,
+      "gain_relatif_pct": 3.360595011782504,
+      "sens": "reference_moins_d_erreurs"
+    },
+    {
+      "nom": "Fusion retenue vs Fusion simple",
+      "modele_reference": "fusion_retenue",
+      "modele_compare": "fusion_simple",
+      "n_paires": 687,
+      "n_differences_non_nulles": 687,
+      "statistique_wilcoxon": 114584.0,
+      "p_value": 0.4914764516791683,
+      "seuil_significativite": 0.05,
+      "significatif": false,
+      "difference_moyenne_erreurs_absolues_m": 0.00018998513460041078,
+      "difference_mediane_erreurs_absolues_m": 0.00018787384033203125,
+      "mae_reference_m": 0.039590254968257264,
+      "mae_comparee_m": 0.039400269833656854,
+      "gain_mae_m": -0.00018998513460041083,
+      "gain_relatif_pct": -0.48219247076861393,
+      "sens": "comparaison_moins_d_erreurs"
+    },
+    {
+      "nom": "Fusion retenue vs Régression linéaire exacte",
+      "modele_reference": "fusion_retenue",
+      "modele_compare": "regression_lineaire_exacte",
+      "n_paires": 687,
+      "n_differences_non_nulles": 687,
+      "statistique_wilcoxon": 107790.0,
+      "p_value": 0.04620085494127659,
+      "seuil_significativite": 0.05,
+      "significatif": true,
+      "difference_moyenne_erreurs_absolues_m": 0.001454711692978169,
+      "difference_mediane_erreurs_absolues_m": 0.0008868740349843307,
+      "mae_reference_m": 0.039590254968257264,
+      "mae_comparee_m": 0.03813554327527909,
+      "gain_mae_m": -0.0014547116929781723,
+      "gain_relatif_pct": -3.814582324099659,
+      "sens": "comparaison_moins_d_erreurs"
+    }
+  ],
+  "analyse_erreurs": {
+    "modele": "fusion_retenue",
+    "definition_prediction": "prédictions moyennées sur les graines, comparées à la cible observée jour par jour",
+    "metriques_globales": {
+      "rmse": 0.0576477688869912,
+      "mae": 0.039590254968257264,
+      "biais": -0.00546878648579323,
+      "r2": 0.719268932007217
+    },
+    "quantiles_erreur_absolue_m": {
+      "p50": 0.025196870168049834,
+      "p90": 0.09096221923828139,
+      "p95": 0.11534541447957326,
+      "p99": 0.19559217135111479
+    },
+    "par_regime": {
+      "bas": {
+        "n": 243,
+        "part_pct": 35.37117903930131,
+        "rmse": 0.05893602209193097,
+        "mae": 0.040122288571790704,
+        "biais": 0.01381045996897504,
+        "y_moyen_m": 4.053382697909948,
+        "prediction_moyenne_m": 4.067193157878923
+      },
+      "moyen": {
+        "n": 141,
+        "part_pct": 20.524017467248907,
+        "rmse": 0.054713851631517076,
+        "mae": 0.040490400142985314,
+        "biais": -0.013089452229493013,
+        "y_moyen_m": 4.142992895545689,
+        "prediction_moyenne_m": 4.129903443316196
+      },
+      "haut": {
+        "n": 303,
+        "part_pct": 44.10480349344978,
+        "rmse": 0.057932912033345475,
+        "mae": 0.038744695115797596,
+        "biais": -0.017384109979677785,
+        "y_moyen_m": 4.272089116250721,
+        "prediction_moyenne_m": 4.254705006271043
+      }
+    },
+    "par_annee": {
+      "2023": {
+        "n": 365,
+        "part_pct": 53.12954876273653,
+        "rmse": 0.049886183506707815,
+        "mae": 0.03556875855955359,
+        "biais": -0.006365448590282985,
+        "y_moyen_m": 4.228175344205883,
+        "prediction_moyenne_m": 4.221809895615599
+      },
+      "2024": {
+        "n": 322,
+        "part_pct": 46.87045123726347,
+        "rmse": 0.06534031328000599,
+        "mae": 0.04414878350607355,
+        "biais": -0.004452383789710123,
+        "y_moyen_m": 4.100288805754288,
+        "prediction_moyenne_m": 4.095836421964578
+      }
+    },
+    "nb_pires_erreurs": 20,
+    "pires_erreurs": [
+      {
+        "rang": 1,
+        "date": "2024-04-03",
+        "y_vrai_m": 4.354000091552734,
+        "prediction_m": 4.01950724919637,
+        "erreur_m": -0.33449284235636423,
+        "erreur_absolue_m": 0.33449284235636423,
+        "regime": "haut",
+        "annee": 2024
+      },
+      {
+        "rang": 2,
+        "date": "2024-04-07",
+        "y_vrai_m": 3.992000102996826,
+        "prediction_m": 4.300873915354411,
+        "erreur_m": 0.30887381235758493,
+        "erreur_absolue_m": 0.30887381235758493,
+        "regime": "bas",
+        "annee": 2024
+      },
+      {
+        "rang": 3,
+        "date": "2024-03-15",
+        "y_vrai_m": 4.195000171661377,
+        "prediction_m": 3.943939208984375,
+        "erreur_m": -0.25106096267700195,
+        "erreur_absolue_m": 0.25106096267700195,
+        "regime": "haut",
+        "annee": 2024
+      },
+      {
+        "rang": 4,
+        "date": "2024-03-04",
+        "y_vrai_m": 4.329999923706055,
+        "prediction_m": 4.087325096130371,
+        "erreur_m": -0.2426748275756836,
+        "erreur_absolue_m": 0.2426748275756836,
+        "regime": "haut",
+        "annee": 2024
+      },
+      {
+        "rang": 5,
+        "date": "2023-03-21",
+        "y_vrai_m": 4.306000232696533,
+        "prediction_m": 4.091492493947347,
+        "erreur_m": -0.2145077387491865,
+        "erreur_absolue_m": 0.2145077387491865,
+        "regime": "haut",
+        "annee": 2023
+      },
+      {
+        "rang": 6,
+        "date": "2024-09-05",
+        "y_vrai_m": 4.017000198364258,
+        "prediction_m": 4.230736414591472,
+        "erreur_m": 0.21373621622721384,
+        "erreur_absolue_m": 0.21373621622721384,
+        "regime": "bas",
+        "annee": 2024
+      },
+      {
+        "rang": 7,
+        "date": "2024-03-07",
+        "y_vrai_m": 3.9739999771118164,
+        "prediction_m": 4.1742275555928545,
+        "erreur_m": 0.20022757848103812,
+        "erreur_absolue_m": 0.20022757848103812,
+        "regime": "bas",
+        "annee": 2024
+      },
+      {
+        "rang": 8,
+        "date": "2023-03-14",
+        "y_vrai_m": 4.083000183105469,
+        "prediction_m": 4.277837753295898,
+        "erreur_m": 0.1948375701904297,
+        "erreur_absolue_m": 0.1948375701904297,
+        "regime": "bas",
+        "annee": 2023
+      },
+      {
+        "rang": 9,
+        "date": "2024-05-06",
+        "y_vrai_m": 4.1529998779296875,
+        "prediction_m": 4.33236837387085,
+        "erreur_m": 0.1793684959411621,
+        "erreur_absolue_m": 0.1793684959411621,
+        "regime": "moyen",
+        "annee": 2024
+      },
+      {
+        "rang": 10,
+        "date": "2023-02-05",
+        "y_vrai_m": 4.199999809265137,
+        "prediction_m": 4.021714528401692,
+        "erreur_m": -0.1782852808634443,
+        "erreur_absolue_m": 0.1782852808634443,
+        "regime": "haut",
+        "annee": 2023
+      },
+      {
+        "rang": 11,
+        "date": "2024-01-19",
+        "y_vrai_m": 4.01200008392334,
+        "prediction_m": 4.189274946848552,
+        "erreur_m": 0.17727486292521188,
+        "erreur_absolue_m": 0.17727486292521188,
+        "regime": "bas",
+        "annee": 2024
+      },
+      {
+        "rang": 12,
+        "date": "2024-06-24",
+        "y_vrai_m": 4.14300012588501,
+        "prediction_m": 3.968864997227987,
+        "erreur_m": -0.17413512865702296,
+        "erreur_absolue_m": 0.17413512865702296,
+        "regime": "moyen",
+        "annee": 2024
+      },
+      {
+        "rang": 13,
+        "date": "2024-07-02",
+        "y_vrai_m": 4.008999824523926,
+        "prediction_m": 4.178901831309001,
+        "erreur_m": 0.16990200678507517,
+        "erreur_absolue_m": 0.16990200678507517,
+        "regime": "bas",
+        "annee": 2024
+      },
+      {
+        "rang": 14,
+        "date": "2024-07-12",
+        "y_vrai_m": 4.045000076293945,
+        "prediction_m": 4.214378197987874,
+        "erreur_m": 0.16937812169392874,
+        "erreur_absolue_m": 0.16937812169392874,
+        "regime": "bas",
+        "annee": 2024
+      },
+      {
+        "rang": 15,
+        "date": "2024-02-12",
+        "y_vrai_m": 4.015999794006348,
+        "prediction_m": 4.184560616811116,
+        "erreur_m": 0.16856082280476858,
+        "erreur_absolue_m": 0.16856082280476858,
+        "regime": "bas",
+        "annee": 2024
+      },
+      {
+        "rang": 16,
+        "date": "2024-09-24",
+        "y_vrai_m": 4.182000160217285,
+        "prediction_m": 4.019097805023193,
+        "erreur_m": -0.1629023551940918,
+        "erreur_absolue_m": 0.1629023551940918,
+        "regime": "haut",
+        "annee": 2024
+      },
+      {
+        "rang": 17,
+        "date": "2024-05-04",
+        "y_vrai_m": 4.304999828338623,
+        "prediction_m": 4.152879079182942,
+        "erreur_m": -0.15212074915568063,
+        "erreur_absolue_m": 0.15212074915568063,
+        "regime": "haut",
+        "annee": 2024
+      },
+      {
+        "rang": 18,
+        "date": "2023-11-16",
+        "y_vrai_m": 4.083000183105469,
+        "prediction_m": 4.2332763671875,
+        "erreur_m": 0.15027618408203125,
+        "erreur_absolue_m": 0.15027618408203125,
+        "regime": "bas",
+        "annee": 2023
+      },
+      {
+        "rang": 19,
+        "date": "2023-02-14",
+        "y_vrai_m": 4.314000129699707,
+        "prediction_m": 4.16380500793457,
+        "erreur_m": -0.15019512176513672,
+        "erreur_absolue_m": 0.15019512176513672,
+        "regime": "haut",
+        "annee": 2023
+      },
+      {
+        "rang": 20,
+        "date": "2023-12-11",
+        "y_vrai_m": 4.098999977111816,
+        "prediction_m": 4.246066411336263,
+        "erreur_m": 0.14706643422444632,
+        "erreur_absolue_m": 0.14706643422444632,
+        "regime": "bas",
+        "annee": 2023
+      }
+    ],
+    "repartition_pires_erreurs_par_regime": {
+      "bas": 10,
+      "moyen": 2,
+      "haut": 8
+    },
+    "pires_erreurs_surestimation": 11,
+    "pires_erreurs_sous_estimation": 9,
+    "annees_couvertes": [
+      2023,
+      2024
+    ],
+    "limites_modalite_b": {
+      "jours_image_test": 0,
+      "jours_s_non_nul_test": 0,
+      "raison_non_evaluation_unimodal_b_test": "0 jour(s) avec image (a=1) dans le test officiel ; évaluation leave-one-out sur les jours image du train uniquement (voir reports/unimodal_b.json).",
+      "encodage": "La modalité B est résumée par un scalaire s par jour ; les prédictions sur le test ne disposent d'aucune image.",
+      "jours_image_train_loo": 15,
+      "dates_s_suspectes_train": 3,
+      "protocole_unimodal_b": "leave-one-out sur les jours image du train",
+      "source_unimodal_b": "reports/unimodal_b.json"
+    }
+  },
+  "plots": [
+    "reports/plots_t5/rmse_ic95_bootstrap.png",
+    "reports/plots_t5/prediction_vs_observation.png",
+    "reports/plots_t5/erreurs_par_regime.png",
+    "reports/plots_t5/residus_temporels.png"
+  ]
+}

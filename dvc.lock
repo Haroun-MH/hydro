@@ -1238,8 +1238,8 @@ stages:
     deps:
     - path: configs/model.yaml
       hash: md5
-      md5: 1c377f1258bbe2673eafec0a10c23d39
-      size: 1849
+      md5: dc4243f0fcc238ed841e3db98c461200
+      size: 2574
     - path: configs/normalization.json
       hash: md5
       md5: ecdb77e3e24fbd88766bfcd659133d6b
@@ -1267,16 +1267,16 @@ stages:
       size: 717
     - path: src/models/multimodal.py
       hash: md5
-      md5: 48b96c153dbb19a01046d2bbd5171e4d
-      size: 3357
+      md5: 3a725f8e18f66fe1b983d5ad736bb73e
+      size: 3528
     - path: src/suivi.py
       hash: md5
-      md5: 0ac28b98e9778ec4dda19e42827a17a0
-      size: 5058
+      md5: 4358331568e6020bcb03b2bd2f4f5be3
+      size: 5045
     - path: src/training/unimodal_b.py
       hash: md5
-      md5: 3dc88435760e3c06692d10daf064e3b9
-      size: 5505
+      md5: 85b5af3712c40e2b809f98893959cb61
+      size: 8574
     params:
       configs/params.yaml:
         mlflow:
@@ -1313,8 +1313,8 @@ stages:
     outs:
     - path: reports/unimodal_b.json
       hash: md5
-      md5: 7797cc34f17d3a1e564090f2e11bc79d
-      size: 1517
+      md5: b8bf0a2298fbdc5c4534d5eb92bae2a7
+      size: 3968
   fusion_retenue:
     cmd: .venv\Scripts\python.exe -m src.training.fusion_retenue
       configs\params.yaml
@@ -1560,3 +1560,70 @@ stages:
       hash: md5
       md5: acf0a5827785cb6198487cbc6c0e3b81
       size: 296095
+
+  evaluation_rigoureuse:
+    cmd: .venv\Scripts\python.exe -m src.evaluation.evaluation_rigoureuse
+      configs\params.yaml
+    deps:
+    - path: reports/predictions_test.json
+      hash: md5
+      md5: acf0a5827785cb6198487cbc6c0e3b81
+      size: 296095
+    - path: reports/unimodal_b.json
+      hash: md5
+      md5: b8bf0a2298fbdc5c4534d5eb92bae2a7
+      size: 3968
+    - path: src/evaluation/evaluation_rigoureuse.py
+      hash: md5
+      md5: aba8b92e522942814baac30bb38504c3
+      size: 36641
+    params:
+      configs/params.yaml:
+        evaluation:
+          regimes_quantiles:
+          - 0.3333333333333333
+          - 0.6666666666666666
+          regimes_noms:
+          - bas
+          - moyen
+          - haut
+          bootstrap_repetitions: 2000
+          bootstrap_graine: 20261221
+          niveau_confiance: 0.95
+          seuil_significativite: 0.05
+          comparaisons_wilcoxon:
+          - nom: Fusion retenue vs Unimodal A
+            modele_reference: fusion_retenue
+            modele_compare: unimodal_a
+          - nom: Fusion retenue vs Fusion simple
+            modele_reference: fusion_retenue
+            modele_compare: fusion_simple
+          - nom: Fusion retenue vs Régression linéaire exacte
+            modele_reference: fusion_retenue
+            modele_compare: regression_lineaire_exacte
+          modele_analyse_erreurs: fusion_retenue
+          nb_pires_erreurs: 20
+        sorties.analyse_erreurs_md: reports/analyse_erreurs_t5.md
+        sorties.dossier_plots_t5: reports/plots_t5
+        sorties.evaluation_rigoureuse_json: reports/evaluation_rigoureuse.json
+        sorties.evaluation_rigoureuse_md: reports/evaluation_rigoureuse.md
+        sorties.predictions_test: reports/predictions_test.json
+        sorties.unimodal_b: reports/unimodal_b.json
+    outs:
+    - path: reports/analyse_erreurs_t5.md
+      hash: md5
+      md5: c4e60f3554fe54a83630c7b1a5f61019
+      size: 3762
+    - path: reports/evaluation_rigoureuse.json
+      hash: md5
+      md5: bc591f086367c2d536dcefc51c7ece37
+      size: 31058
+    - path: reports/evaluation_rigoureuse.md
+      hash: md5
+      md5: 95b2abdbc4e6d3a889947659af722e10
+      size: 5110
+    - path: reports/plots_t5
+      hash: md5
+      md5: 7fbde391ccc8ebe6135b261918194a8d.dir
+      size: 343267
+      nfiles: 4
