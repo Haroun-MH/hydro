@@ -1,0 +1,1117 @@
+{
+  "bruit_modalite_a": [
+    {
+      "graine": 42,
+      "intensite": 0.0,
+      "modele": "unimodal_a",
+      "rmse": 0.06620722264051437
+    },
+    {
+      "graine": 42,
+      "intensite": 0.0,
+      "modele": "fusion_simple",
+      "rmse": 0.06594695895910263
+    },
+    {
+      "graine": 42,
+      "intensite": 0.0,
+      "modele": "fusion_retenue",
+      "rmse": 0.061317671090364456
+    },
+    {
+      "graine": 42,
+      "intensite": 0.1,
+      "modele": "unimodal_a",
+      "rmse": 0.06823277473449707
+    },
+    {
+      "graine": 42,
+      "intensite": 0.1,
+      "modele": "fusion_simple",
+      "rmse": 0.06747396290302277
+    },
+    {
+      "graine": 42,
+      "intensite": 0.1,
+      "modele": "fusion_retenue",
+      "rmse": 0.06262388080358505
+    },
+    {
+      "graine": 42,
+      "intensite": 0.25,
+      "modele": "unimodal_a",
+      "rmse": 0.07306870818138123
+    },
+    {
+      "graine": 42,
+      "intensite": 0.25,
+      "modele": "fusion_simple",
+      "rmse": 0.07279641181230545
+    },
+    {
+      "graine": 42,
+      "intensite": 0.25,
+      "modele": "fusion_retenue",
+      "rmse": 0.06806646287441254
+    },
+    {
+      "graine": 42,
+      "intensite": 0.5,
+      "modele": "unimodal_a",
+      "rmse": 0.09129223972558975
+    },
+    {
+      "graine": 42,
+      "intensite": 0.5,
+      "modele": "fusion_simple",
+      "rmse": 0.09452049434185028
+    },
+    {
+      "graine": 42,
+      "intensite": 0.5,
+      "modele": "fusion_retenue",
+      "rmse": 0.08882024884223938
+    },
+    {
+      "graine": 42,
+      "intensite": 1.0,
+      "modele": "unimodal_a",
+      "rmse": 0.20033825933933258
+    },
+    {
+      "graine": 42,
+      "intensite": 1.0,
+      "modele": "fusion_simple",
+      "rmse": 0.19974173605442047
+    },
+    {
+      "graine": 42,
+      "intensite": 1.0,
+      "modele": "fusion_retenue",
+      "rmse": 0.24113644659519196
+    },
+    {
+      "graine": 43,
+      "intensite": 0.0,
+      "modele": "unimodal_a",
+      "rmse": 0.06148238480091095
+    },
+    {
+      "graine": 43,
+      "intensite": 0.0,
+      "modele": "fusion_simple",
+      "rmse": 0.0637492761015892
+    },
+    {
+      "graine": 43,
+      "intensite": 0.0,
+      "modele": "fusion_retenue",
+      "rmse": 0.06477615982294083
+    },
+    {
+      "graine": 43,
+      "intensite": 0.1,
+      "modele": "unimodal_a",
+      "rmse": 0.06284773349761963
+    },
+    {
+      "graine": 43,
+      "intensite": 0.1,
+      "modele": "fusion_simple",
+      "rmse": 0.06467171013355255
+    },
+    {
+      "graine": 43,
+      "intensite": 0.1,
+      "modele": "fusion_retenue",
+      "rmse": 0.06485525518655777
+    },
+    {
+      "graine": 43,
+      "intensite": 0.25,
+      "modele": "unimodal_a",
+      "rmse": 0.06921371817588806
+    },
+    {
+      "graine": 43,
+      "intensite": 0.25,
+      "modele": "fusion_simple",
+      "rmse": 0.07318854331970215
+    },
+    {
+      "graine": 43,
+      "intensite": 0.25,
+      "modele": "fusion_retenue",
+      "rmse": 0.07208584994077682
+    },
+    {
+      "graine": 43,
+      "intensite": 0.5,
+      "modele": "unimodal_a",
+      "rmse": 0.09491433203220367
+    },
+    {
+      "graine": 43,
+      "intensite": 0.5,
+      "modele": "fusion_simple",
+      "rmse": 0.10515690594911575
+    },
+    {
+      "graine": 43,
+      "intensite": 0.5,
+      "modele": "fusion_retenue",
+      "rmse": 0.10104335844516754
+    },
+    {
+      "graine": 43,
+      "intensite": 1.0,
+      "modele": "unimodal_a",
+      "rmse": 0.18183188140392303
+    },
+    {
+      "graine": 43,
+      "intensite": 1.0,
+      "modele": "fusion_simple",
+      "rmse": 0.21558812260627747
+    },
+    {
+      "graine": 43,
+      "intensite": 1.0,
+      "modele": "fusion_retenue",
+      "rmse": 0.21508412063121796
+    },
+    {
+      "graine": 44,
+      "intensite": 0.0,
+      "modele": "unimodal_a",
+      "rmse": 0.06528796255588531
+    },
+    {
+      "graine": 44,
+      "intensite": 0.0,
+      "modele": "fusion_simple",
+      "rmse": 0.05865468084812164
+    },
+    {
+      "graine": 44,
+      "intensite": 0.0,
+      "modele": "fusion_retenue",
+      "rmse": 0.06245223060250282
+    },
+    {
+      "graine": 44,
+      "intensite": 0.1,
+      "modele": "unimodal_a",
+      "rmse": 0.06714469194412231
+    },
+    {
+      "graine": 44,
+      "intensite": 0.1,
+      "modele": "fusion_simple",
+      "rmse": 0.0601215660572052
+    },
+    {
+      "graine": 44,
+      "intensite": 0.1,
+      "modele": "fusion_retenue",
+      "rmse": 0.0635250136256218
+    },
+    {
+      "graine": 44,
+      "intensite": 0.25,
+      "modele": "unimodal_a",
+      "rmse": 0.07592932134866714
+    },
+    {
+      "graine": 44,
+      "intensite": 0.25,
+      "modele": "fusion_simple",
+      "rmse": 0.06638458371162415
+    },
+    {
+      "graine": 44,
+      "intensite": 0.25,
+      "modele": "fusion_retenue",
+      "rmse": 0.06937441229820251
+    },
+    {
+      "graine": 44,
+      "intensite": 0.5,
+      "modele": "unimodal_a",
+      "rmse": 0.09690982848405838
+    },
+    {
+      "graine": 44,
+      "intensite": 0.5,
+      "modele": "fusion_simple",
+      "rmse": 0.08427794277667999
+    },
+    {
+      "graine": 44,
+      "intensite": 0.5,
+      "modele": "fusion_retenue",
+      "rmse": 0.0853920429944992
+    },
+    {
+      "graine": 44,
+      "intensite": 1.0,
+      "modele": "unimodal_a",
+      "rmse": 0.15662065148353577
+    },
+    {
+      "graine": 44,
+      "intensite": 1.0,
+      "modele": "fusion_simple",
+      "rmse": 0.13888198137283325
+    },
+    {
+      "graine": 44,
+      "intensite": 1.0,
+      "modele": "fusion_retenue",
+      "rmse": 0.14593249559402466
+    }
+  ],
+  "modalite_a_absente": [
+    {
+      "graine": 42,
+      "taux_absence": 0.0,
+      "modele": "unimodal_a",
+      "rmse": 0.06620722264051437
+    },
+    {
+      "graine": 42,
+      "taux_absence": 0.0,
+      "modele": "fusion_simple",
+      "rmse": 0.06594695895910263
+    },
+    {
+      "graine": 42,
+      "taux_absence": 0.0,
+      "modele": "fusion_retenue",
+      "rmse": 0.061317671090364456
+    },
+    {
+      "graine": 42,
+      "taux_absence": 0.25,
+      "modele": "unimodal_a",
+      "rmse": 0.08509907871484756
+    },
+    {
+      "graine": 42,
+      "taux_absence": 0.25,
+      "modele": "fusion_simple",
+      "rmse": 0.09057402610778809
+    },
+    {
+      "graine": 42,
+      "taux_absence": 0.25,
+      "modele": "fusion_retenue",
+      "rmse": 0.08840472251176834
+    },
+    {
+      "graine": 42,
+      "taux_absence": 0.5,
+      "modele": "unimodal_a",
+      "rmse": 0.09698525071144104
+    },
+    {
+      "graine": 42,
+      "taux_absence": 0.5,
+      "modele": "fusion_simple",
+      "rmse": 0.10454781353473663
+    },
+    {
+      "graine": 42,
+      "taux_absence": 0.5,
+      "modele": "fusion_retenue",
+      "rmse": 0.10282979160547256
+    },
+    {
+      "graine": 42,
+      "taux_absence": 1.0,
+      "modele": "unimodal_a",
+      "rmse": 0.11863352358341217
+    },
+    {
+      "graine": 42,
+      "taux_absence": 1.0,
+      "modele": "fusion_simple",
+      "rmse": 0.130637988448143
+    },
+    {
+      "graine": 42,
+      "taux_absence": 1.0,
+      "modele": "fusion_retenue",
+      "rmse": 0.13050247728824615
+    },
+    {
+      "graine": 43,
+      "taux_absence": 0.0,
+      "modele": "unimodal_a",
+      "rmse": 0.06148238480091095
+    },
+    {
+      "graine": 43,
+      "taux_absence": 0.0,
+      "modele": "fusion_simple",
+      "rmse": 0.0637492761015892
+    },
+    {
+      "graine": 43,
+      "taux_absence": 0.0,
+      "modele": "fusion_retenue",
+      "rmse": 0.06477615982294083
+    },
+    {
+      "graine": 43,
+      "taux_absence": 0.25,
+      "modele": "unimodal_a",
+      "rmse": 0.07402971386909485
+    },
+    {
+      "graine": 43,
+      "taux_absence": 0.25,
+      "modele": "fusion_simple",
+      "rmse": 0.07561459392309189
+    },
+    {
+      "graine": 43,
+      "taux_absence": 0.25,
+      "modele": "fusion_retenue",
+      "rmse": 0.07766403257846832
+    },
+    {
+      "graine": 43,
+      "taux_absence": 0.5,
+      "modele": "unimodal_a",
+      "rmse": 0.08489035069942474
+    },
+    {
+      "graine": 43,
+      "taux_absence": 0.5,
+      "modele": "fusion_simple",
+      "rmse": 0.08552534878253937
+    },
+    {
+      "graine": 43,
+      "taux_absence": 0.5,
+      "modele": "fusion_retenue",
+      "rmse": 0.08778039366006851
+    },
+    {
+      "graine": 43,
+      "taux_absence": 1.0,
+      "modele": "unimodal_a",
+      "rmse": 0.10936184972524643
+    },
+    {
+      "graine": 43,
+      "taux_absence": 1.0,
+      "modele": "fusion_simple",
+      "rmse": 0.10948435962200165
+    },
+    {
+      "graine": 43,
+      "taux_absence": 1.0,
+      "modele": "fusion_retenue",
+      "rmse": 0.11118092387914658
+    },
+    {
+      "graine": 44,
+      "taux_absence": 0.0,
+      "modele": "unimodal_a",
+      "rmse": 0.06528796255588531
+    },
+    {
+      "graine": 44,
+      "taux_absence": 0.0,
+      "modele": "fusion_simple",
+      "rmse": 0.05865468084812164
+    },
+    {
+      "graine": 44,
+      "taux_absence": 0.0,
+      "modele": "fusion_retenue",
+      "rmse": 0.06245223060250282
+    },
+    {
+      "graine": 44,
+      "taux_absence": 0.25,
+      "modele": "unimodal_a",
+      "rmse": 0.0800148993730545
+    },
+    {
+      "graine": 44,
+      "taux_absence": 0.25,
+      "modele": "fusion_simple",
+      "rmse": 0.07561475038528442
+    },
+    {
+      "graine": 44,
+      "taux_absence": 0.25,
+      "modele": "fusion_retenue",
+      "rmse": 0.0781216025352478
+    },
+    {
+      "graine": 44,
+      "taux_absence": 0.5,
+      "modele": "unimodal_a",
+      "rmse": 0.09288816154003143
+    },
+    {
+      "graine": 44,
+      "taux_absence": 0.5,
+      "modele": "fusion_simple",
+      "rmse": 0.09008912742137909
+    },
+    {
+      "graine": 44,
+      "taux_absence": 0.5,
+      "modele": "fusion_retenue",
+      "rmse": 0.09310665726661682
+    },
+    {
+      "graine": 44,
+      "taux_absence": 1.0,
+      "modele": "unimodal_a",
+      "rmse": 0.10896215587854385
+    },
+    {
+      "graine": 44,
+      "taux_absence": 1.0,
+      "modele": "fusion_simple",
+      "rmse": 0.10883810371160507
+    },
+    {
+      "graine": 44,
+      "taux_absence": 1.0,
+      "modele": "fusion_retenue",
+      "rmse": 0.11190365999937057
+    }
+  ],
+  "modalite_b_absente": [
+    {
+      "graine": 42,
+      "taux_absence": 0.0,
+      "modele": "fusion_simple",
+      "rmse": 0.06594695895910263
+    },
+    {
+      "graine": 42,
+      "taux_absence": 0.0,
+      "modele": "fusion_retenue",
+      "rmse": 0.061317671090364456
+    },
+    {
+      "graine": 42,
+      "taux_absence": 0.25,
+      "modele": "fusion_simple",
+      "rmse": 0.06594695895910263
+    },
+    {
+      "graine": 42,
+      "taux_absence": 0.25,
+      "modele": "fusion_retenue",
+      "rmse": 0.061317671090364456
+    },
+    {
+      "graine": 42,
+      "taux_absence": 0.5,
+      "modele": "fusion_simple",
+      "rmse": 0.06594695895910263
+    },
+    {
+      "graine": 42,
+      "taux_absence": 0.5,
+      "modele": "fusion_retenue",
+      "rmse": 0.061317671090364456
+    },
+    {
+      "graine": 42,
+      "taux_absence": 1.0,
+      "modele": "fusion_simple",
+      "rmse": 0.06594695895910263
+    },
+    {
+      "graine": 42,
+      "taux_absence": 1.0,
+      "modele": "fusion_retenue",
+      "rmse": 0.061317671090364456
+    },
+    {
+      "graine": 43,
+      "taux_absence": 0.0,
+      "modele": "fusion_simple",
+      "rmse": 0.0637492761015892
+    },
+    {
+      "graine": 43,
+      "taux_absence": 0.0,
+      "modele": "fusion_retenue",
+      "rmse": 0.06477615982294083
+    },
+    {
+      "graine": 43,
+      "taux_absence": 0.25,
+      "modele": "fusion_simple",
+      "rmse": 0.0637492761015892
+    },
+    {
+      "graine": 43,
+      "taux_absence": 0.25,
+      "modele": "fusion_retenue",
+      "rmse": 0.06477615982294083
+    },
+    {
+      "graine": 43,
+      "taux_absence": 0.5,
+      "modele": "fusion_simple",
+      "rmse": 0.0637492761015892
+    },
+    {
+      "graine": 43,
+      "taux_absence": 0.5,
+      "modele": "fusion_retenue",
+      "rmse": 0.06477615982294083
+    },
+    {
+      "graine": 43,
+      "taux_absence": 1.0,
+      "modele": "fusion_simple",
+      "rmse": 0.0637492761015892
+    },
+    {
+      "graine": 43,
+      "taux_absence": 1.0,
+      "modele": "fusion_retenue",
+      "rmse": 0.06477615982294083
+    },
+    {
+      "graine": 44,
+      "taux_absence": 0.0,
+      "modele": "fusion_simple",
+      "rmse": 0.05865468084812164
+    },
+    {
+      "graine": 44,
+      "taux_absence": 0.0,
+      "modele": "fusion_retenue",
+      "rmse": 0.06245223060250282
+    },
+    {
+      "graine": 44,
+      "taux_absence": 0.25,
+      "modele": "fusion_simple",
+      "rmse": 0.05865468084812164
+    },
+    {
+      "graine": 44,
+      "taux_absence": 0.25,
+      "modele": "fusion_retenue",
+      "rmse": 0.06245223060250282
+    },
+    {
+      "graine": 44,
+      "taux_absence": 0.5,
+      "modele": "fusion_simple",
+      "rmse": 0.05865468084812164
+    },
+    {
+      "graine": 44,
+      "taux_absence": 0.5,
+      "modele": "fusion_retenue",
+      "rmse": 0.06245223060250282
+    },
+    {
+      "graine": 44,
+      "taux_absence": 1.0,
+      "modele": "fusion_simple",
+      "rmse": 0.05865468084812164
+    },
+    {
+      "graine": 44,
+      "taux_absence": 1.0,
+      "modele": "fusion_retenue",
+      "rmse": 0.06245223060250282
+    }
+  ],
+  "incoherence_modalites": [
+    {
+      "statut": "non mesurable",
+      "motif": "aucune image presente dans le test officiel",
+      "graines": [
+        42,
+        43,
+        44
+      ]
+    },
+    {
+      "statut": "non mesurable",
+      "motif": "aucune image presente dans le test officiel",
+      "graines": [
+        42,
+        43,
+        44
+      ]
+    },
+    {
+      "statut": "non mesurable",
+      "motif": "aucune image presente dans le test officiel",
+      "graines": [
+        42,
+        43,
+        44
+      ]
+    }
+  ],
+  "decalage_distribution": [
+    {
+      "graine": 42,
+      "annee": 2023,
+      "modele": "unimodal_a",
+      "rmse": 0.059297628700733185
+    },
+    {
+      "graine": 42,
+      "annee": 2023,
+      "modele": "fusion_simple",
+      "rmse": 0.0581897608935833
+    },
+    {
+      "graine": 42,
+      "annee": 2023,
+      "modele": "fusion_retenue",
+      "rmse": 0.052070602774620056
+    },
+    {
+      "graine": 43,
+      "annee": 2023,
+      "modele": "unimodal_a",
+      "rmse": 0.05439416319131851
+    },
+    {
+      "graine": 43,
+      "annee": 2023,
+      "modele": "fusion_simple",
+      "rmse": 0.05790392681956291
+    },
+    {
+      "graine": 43,
+      "annee": 2023,
+      "modele": "fusion_retenue",
+      "rmse": 0.053149107843637466
+    },
+    {
+      "graine": 44,
+      "annee": 2023,
+      "modele": "unimodal_a",
+      "rmse": 0.05742928385734558
+    },
+    {
+      "graine": 44,
+      "annee": 2023,
+      "modele": "fusion_simple",
+      "rmse": 0.05243916064500809
+    },
+    {
+      "graine": 44,
+      "annee": 2023,
+      "modele": "fusion_retenue",
+      "rmse": 0.05558640882372856
+    },
+    {
+      "graine": 42,
+      "annee": 2024,
+      "modele": "unimodal_a",
+      "rmse": 0.07325563579797745
+    },
+    {
+      "graine": 42,
+      "annee": 2024,
+      "modele": "fusion_simple",
+      "rmse": 0.07376006245613098
+    },
+    {
+      "graine": 42,
+      "annee": 2024,
+      "modele": "fusion_retenue",
+      "rmse": 0.07034476101398468
+    },
+    {
+      "graine": 43,
+      "annee": 2024,
+      "modele": "unimodal_a",
+      "rmse": 0.06863764673471451
+    },
+    {
+      "graine": 43,
+      "annee": 2024,
+      "modele": "fusion_simple",
+      "rmse": 0.06978564709424973
+    },
+    {
+      "graine": 43,
+      "annee": 2024,
+      "modele": "fusion_retenue",
+      "rmse": 0.0758298859000206
+    },
+    {
+      "graine": 44,
+      "annee": 2024,
+      "modele": "unimodal_a",
+      "rmse": 0.07318263500928879
+    },
+    {
+      "graine": 44,
+      "annee": 2024,
+      "modele": "fusion_simple",
+      "rmse": 0.06498528271913528
+    },
+    {
+      "graine": 44,
+      "annee": 2024,
+      "modele": "fusion_retenue",
+      "rmse": 0.06941857933998108
+    }
+  ],
+  "bruit_modalite_a_resume": [
+    {
+      "graine": 42,
+      "intensite": 0.0,
+      "modele": "unimodal_a",
+      "rmse": 0.06620722264051437,
+      "rmse_moyenne": 0.06432585666577022,
+      "rmse_ecart_type": 0.0020453620641967393
+    },
+    {
+      "graine": 42,
+      "intensite": 0.0,
+      "modele": "fusion_simple",
+      "rmse": 0.06594695895910263,
+      "rmse_moyenne": 0.06278363863627116,
+      "rmse_ecart_type": 0.0030543599217940356
+    },
+    {
+      "graine": 42,
+      "intensite": 0.0,
+      "modele": "fusion_retenue",
+      "rmse": 0.061317671090364456,
+      "rmse_moyenne": 0.06284868717193604,
+      "rmse_ecart_type": 0.0014394835733517978
+    },
+    {
+      "graine": 42,
+      "intensite": 0.1,
+      "modele": "unimodal_a",
+      "rmse": 0.06823277473449707,
+      "rmse_moyenne": 0.06607506672541301,
+      "rmse_ecart_type": 0.002324900121452079
+    },
+    {
+      "graine": 42,
+      "intensite": 0.1,
+      "modele": "fusion_simple",
+      "rmse": 0.06747396290302277,
+      "rmse_moyenne": 0.06408907969792683,
+      "rmse_ecart_type": 0.0030297446001255703
+    },
+    {
+      "graine": 42,
+      "intensite": 0.1,
+      "modele": "fusion_retenue",
+      "rmse": 0.06262388080358505,
+      "rmse_moyenne": 0.06366804987192154,
+      "rmse_ecart_type": 0.0009165523935063612
+    },
+    {
+      "graine": 42,
+      "intensite": 0.25,
+      "modele": "unimodal_a",
+      "rmse": 0.07306870818138123,
+      "rmse_moyenne": 0.07273724923531215,
+      "rmse_ecart_type": 0.002751633486768304
+    },
+    {
+      "graine": 42,
+      "intensite": 0.25,
+      "modele": "fusion_simple",
+      "rmse": 0.07279641181230545,
+      "rmse_moyenne": 0.07078984628121059,
+      "rmse_ecart_type": 0.0031191019551598254
+    },
+    {
+      "graine": 42,
+      "intensite": 0.25,
+      "modele": "fusion_retenue",
+      "rmse": 0.06806646287441254,
+      "rmse_moyenne": 0.06984224170446396,
+      "rmse_ecart_type": 0.0016739208189828516
+    },
+    {
+      "graine": 42,
+      "intensite": 0.5,
+      "modele": "unimodal_a",
+      "rmse": 0.09129223972558975,
+      "rmse_moyenne": 0.0943721334139506,
+      "rmse_ecart_type": 0.002325196819059257
+    },
+    {
+      "graine": 42,
+      "intensite": 0.5,
+      "modele": "fusion_simple",
+      "rmse": 0.09452049434185028,
+      "rmse_moyenne": 0.09465178102254868,
+      "rmse_ecart_type": 0.008524306538105365
+    },
+    {
+      "graine": 42,
+      "intensite": 0.5,
+      "modele": "fusion_retenue",
+      "rmse": 0.08882024884223938,
+      "rmse_moyenne": 0.09175188342730205,
+      "rmse_ecart_type": 0.006717478685704133
+    },
+    {
+      "graine": 42,
+      "intensite": 1.0,
+      "modele": "unimodal_a",
+      "rmse": 0.20033825933933258,
+      "rmse_moyenne": 0.1795969307422638,
+      "rmse_ecart_type": 0.017917469361926182
+    },
+    {
+      "graine": 42,
+      "intensite": 1.0,
+      "modele": "fusion_simple",
+      "rmse": 0.19974173605442047,
+      "rmse_moyenne": 0.18473728001117706,
+      "rmse_ecart_type": 0.03306365881746393
+    },
+    {
+      "graine": 42,
+      "intensite": 1.0,
+      "modele": "fusion_retenue",
+      "rmse": 0.24113644659519196,
+      "rmse_moyenne": 0.20071768760681152,
+      "rmse_ecart_type": 0.04017249365707613
+    }
+  ],
+  "modalite_a_absente_resume": [
+    {
+      "graine": 42,
+      "taux_absence": 0.0,
+      "modele": "unimodal_a",
+      "rmse": 0.06620722264051437,
+      "rmse_moyenne": 0.06432585666577022,
+      "rmse_ecart_type": 0.0020453620641967393
+    },
+    {
+      "graine": 42,
+      "taux_absence": 0.0,
+      "modele": "fusion_simple",
+      "rmse": 0.06594695895910263,
+      "rmse_moyenne": 0.06278363863627116,
+      "rmse_ecart_type": 0.0030543599217940356
+    },
+    {
+      "graine": 42,
+      "taux_absence": 0.0,
+      "modele": "fusion_retenue",
+      "rmse": 0.061317671090364456,
+      "rmse_moyenne": 0.06284868717193604,
+      "rmse_ecart_type": 0.0014394835733517978
+    },
+    {
+      "graine": 42,
+      "taux_absence": 0.25,
+      "modele": "unimodal_a",
+      "rmse": 0.08509907871484756,
+      "rmse_moyenne": 0.07971456398566563,
+      "rmse_ecart_type": 0.0045240365847905506
+    },
+    {
+      "graine": 42,
+      "taux_absence": 0.25,
+      "modele": "fusion_simple",
+      "rmse": 0.09057402610778809,
+      "rmse_moyenne": 0.0806011234720548,
+      "rmse_ecart_type": 0.007051907082129489
+    },
+    {
+      "graine": 42,
+      "taux_absence": 0.25,
+      "modele": "fusion_retenue",
+      "rmse": 0.08840472251176834,
+      "rmse_moyenne": 0.08139678587516148,
+      "rmse_ecart_type": 0.004958879207600525
+    },
+    {
+      "graine": 42,
+      "taux_absence": 0.5,
+      "modele": "unimodal_a",
+      "rmse": 0.09698525071144104,
+      "rmse_moyenne": 0.0915879209836324,
+      "rmse_ecart_type": 0.005022590347854819
+    },
+    {
+      "graine": 42,
+      "taux_absence": 0.5,
+      "modele": "fusion_simple",
+      "rmse": 0.10454781353473663,
+      "rmse_moyenne": 0.09338742991288503,
+      "rmse_ecart_type": 0.008108540386787771
+    },
+    {
+      "graine": 42,
+      "taux_absence": 0.5,
+      "modele": "fusion_retenue",
+      "rmse": 0.10282979160547256,
+      "rmse_moyenne": 0.09457228084405263,
+      "rmse_ecart_type": 0.0062306839636771146
+    },
+    {
+      "graine": 42,
+      "taux_absence": 1.0,
+      "modele": "unimodal_a",
+      "rmse": 0.11863352358341217,
+      "rmse_moyenne": 0.11231917639573415,
+      "rmse_ecart_type": 0.004467898394672523
+    },
+    {
+      "graine": 42,
+      "taux_absence": 1.0,
+      "modele": "fusion_simple",
+      "rmse": 0.130637988448143,
+      "rmse_moyenne": 0.11632015059391658,
+      "rmse_ecart_type": 0.010127677334590596
+    },
+    {
+      "graine": 42,
+      "taux_absence": 1.0,
+      "modele": "fusion_retenue",
+      "rmse": 0.13050247728824615,
+      "rmse_moyenne": 0.11786235372225444,
+      "rmse_ecart_type": 0.008942785908113255
+    }
+  ],
+  "modalite_b_absente_resume": [
+    {
+      "graine": 42,
+      "taux_absence": 0.0,
+      "modele": "fusion_simple",
+      "rmse": 0.06594695895910263,
+      "rmse_moyenne": 0.06278363863627116,
+      "rmse_ecart_type": 0.0030543599217940356
+    },
+    {
+      "graine": 42,
+      "taux_absence": 0.0,
+      "modele": "fusion_retenue",
+      "rmse": 0.061317671090364456,
+      "rmse_moyenne": 0.06284868717193604,
+      "rmse_ecart_type": 0.0014394835733517978
+    },
+    {
+      "graine": 42,
+      "taux_absence": 0.25,
+      "modele": "fusion_simple",
+      "rmse": 0.06594695895910263,
+      "rmse_moyenne": 0.06278363863627116,
+      "rmse_ecart_type": 0.0030543599217940356
+    },
+    {
+      "graine": 42,
+      "taux_absence": 0.25,
+      "modele": "fusion_retenue",
+      "rmse": 0.061317671090364456,
+      "rmse_moyenne": 0.06284868717193604,
+      "rmse_ecart_type": 0.0014394835733517978
+    },
+    {
+      "graine": 42,
+      "taux_absence": 0.5,
+      "modele": "fusion_simple",
+      "rmse": 0.06594695895910263,
+      "rmse_moyenne": 0.06278363863627116,
+      "rmse_ecart_type": 0.0030543599217940356
+    },
+    {
+      "graine": 42,
+      "taux_absence": 0.5,
+      "modele": "fusion_retenue",
+      "rmse": 0.061317671090364456,
+      "rmse_moyenne": 0.06284868717193604,
+      "rmse_ecart_type": 0.0014394835733517978
+    },
+    {
+      "graine": 42,
+      "taux_absence": 1.0,
+      "modele": "fusion_simple",
+      "rmse": 0.06594695895910263,
+      "rmse_moyenne": 0.06278363863627116,
+      "rmse_ecart_type": 0.0030543599217940356
+    },
+    {
+      "graine": 42,
+      "taux_absence": 1.0,
+      "modele": "fusion_retenue",
+      "rmse": 0.061317671090364456,
+      "rmse_moyenne": 0.06284868717193604,
+      "rmse_ecart_type": 0.0014394835733517978
+    }
+  ],
+  "decalage_distribution_resume": [
+    {
+      "graine": 42,
+      "annee": 2023,
+      "modele": "unimodal_a",
+      "rmse": 0.059297628700733185,
+      "rmse_moyenne": 0.057040358583132424,
+      "rmse_ecart_type": 0.0020206336715984517
+    },
+    {
+      "graine": 42,
+      "annee": 2023,
+      "modele": "fusion_simple",
+      "rmse": 0.0581897608935833,
+      "rmse_moyenne": 0.056177616119384766,
+      "rmse_ecart_type": 0.0026460615109870356
+    },
+    {
+      "graine": 42,
+      "annee": 2023,
+      "modele": "fusion_retenue",
+      "rmse": 0.052070602774620056,
+      "rmse_moyenne": 0.05360203981399536,
+      "rmse_ecart_type": 0.0014706197267515494
+    },
+    {
+      "graine": 42,
+      "annee": 2024,
+      "modele": "unimodal_a",
+      "rmse": 0.07325563579797745,
+      "rmse_moyenne": 0.07169197251399358,
+      "rmse_ecart_type": 0.002159940084549234
+    },
+    {
+      "graine": 42,
+      "annee": 2024,
+      "modele": "fusion_simple",
+      "rmse": 0.07376006245613098,
+      "rmse_moyenne": 0.06951033075650533,
+      "rmse_ecart_type": 0.003587574777159756
+    },
+    {
+      "graine": 42,
+      "annee": 2024,
+      "modele": "fusion_retenue",
+      "rmse": 0.07034476101398468,
+      "rmse_moyenne": 0.07186440875132878,
+      "rmse_ecart_type": 0.0028293945036482913
+    }
+  ],
+  "plots": [
+    "reports/robustesse_plots/bruit_modalite_a.png",
+    "reports/robustesse_plots/modalite_a_absente.png"
+  ]
+}

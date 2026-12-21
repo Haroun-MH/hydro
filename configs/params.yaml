@@ -161,6 +161,18 @@ sorties:
   optimisation_json: "reports/optimisation_t5.json"
   optimisation_md: "reports/optimisation_t5.md"
   dossier_plots_optimisation: "reports/optimisation_plots"
+  ablations_json: "reports/ablations_t5.json"
+  ablations_md: "reports/ablations_t5.md"
+  dossier_plots_ablations: "reports/ablations_plots"
+  robustesse_json: "reports/robustesse_t5.json"
+  robustesse_md: "reports/robustesse_t5.md"
+  dossier_plots_robustesse: "reports/robustesse_plots"
+  xai_json: "reports/xai_t5.json"
+  xai_md: "reports/xai_t5.md"
+  dossier_plots_xai: "reports/xai_plots"
+  selection_json: "reports/selection_modele_t5.json"
+  model_card_md: "reports/model_card_t5.md"
+  rapport_tache5_pdf: "reports/rapport_tache5.pdf"
 # Contrôles de qualité des données (tests/test_data_quality.py, lancés par
 # l'étape "validation" de dvc.yaml). Tous les seuils, colonnes attendues et
 # dates de découpage sont ici : le code des tests n'a aucune valeur en dur.

@@ -396,3 +396,148 @@ stages:
           cache: false
       - reports/optimisation_plots:
           cache: false
+
+  ablations:
+    cmd: .venv\Scripts\python.exe -m src.evaluation.ablations configs\params.yaml
+    deps:
+      - src/evaluation/ablations.py
+      - reports/unimodal_a.json
+      - reports/unimodal_b.json
+      - reports/fusion_simple.json
+      - reports/fusion_retenue.json
+    params:
+      - configs/params.yaml:
+          - sorties.unimodal_a
+          - sorties.unimodal_b
+          - sorties.fusion_simple
+          - sorties.fusion_retenue
+          - sorties.ablations_json
+          - sorties.ablations_md
+          - sorties.dossier_plots_ablations
+    outs:
+      - reports/ablations_t5.json:
+          cache: false
+      - reports/ablations_t5.md:
+          cache: false
+      - reports/ablations_plots:
+          cache: false
+
+  robustesse:
+    cmd: .venv\Scripts\python.exe -m src.evaluation.robustesse configs\params.yaml
+    deps:
+      - src/evaluation/robustesse.py
+      - src/evaluation/predictions.py
+      - src/data/dataset.py
+      - configs/model.yaml
+      - configs/normalization.json
+      - data/processed/alignment/seine_next_day_training_20070101_20241230.csv
+      - data/processed/fusion/index.csv
+      - models/unimodal_a_seed42.pt
+      - models/unimodal_a_seed43.pt
+      - models/unimodal_a_seed44.pt
+      - models/fusion_simple_seed42.pt
+      - models/fusion_simple_seed43.pt
+      - models/fusion_simple_seed44.pt
+      - models/fusion_retenue_seed42.pt
+      - models/fusion_retenue_seed43.pt
+      - models/fusion_retenue_seed44.pt
+    params:
+      - configs/params.yaml:
+          - sorties.fusion_index
+          - sorties.robustesse_json
+          - sorties.robustesse_md
+          - sorties.dossier_plots_robustesse
+          - validation.decoupage
+    outs:
+      - reports/robustesse_t5.json:
+          cache: false
+      - reports/robustesse_t5.md:
+          cache: false
+      - reports/robustesse_plots:
+          cache: false
+
+  xai:
+    cmd: .venv\Scripts\python.exe -m src.evaluation.xai configs\params.yaml
+    deps:
+      - src/evaluation/xai.py
+      - src/evaluation/predictions.py
+      - src/data/dataset.py
+      - src/models/multimodal.py
+      - configs/model.yaml
+      - configs/normalization.json
+      - data/processed/alignment/seine_next_day_training_20070101_20241230.csv
+      - data/processed/fusion/index.csv
+      - models/unimodal_a_seed42.pt
+      - models/unimodal_a_seed43.pt
+      - models/unimodal_a_seed44.pt
+      - models/fusion_retenue_seed42.pt
+      - models/fusion_retenue_seed43.pt
+      - models/fusion_retenue_seed44.pt
+    params:
+      - configs/params.yaml:
+          - sorties.fusion_index
+          - sorties.xai_json
+          - sorties.xai_md
+          - sorties.dossier_plots_xai
+          - validation.decoupage
+    outs:
+      - reports/xai_t5.json:
+          cache: false
+      - reports/xai_t5.md:
+          cache: false
+      - reports/xai_plots:
+          cache: false
+
+  selection_modele:
+    cmd: .venv\Scripts\python.exe -m src.evaluation.selection_modele configs\params.yaml
+    deps:
+      - src/evaluation/selection_modele.py
+      - src/evaluation/predictions.py
+      - src/data/dataset.py
+      - src/suivi.py
+      - reports/evaluation_rigoureuse.json
+      - reports/unimodal_a.json
+      - reports/fusion_simple.json
+      - reports/fusion_retenue.json
+      - models/unimodal_a_seed42.pt
+      - models/fusion_simple_seed42.pt
+      - models/fusion_retenue_seed42.pt
+    params:
+      - configs/params.yaml:
+          - sorties.fusion_index
+          - sorties.evaluation_rigoureuse_json
+          - sorties.unimodal_a
+          - sorties.fusion_simple
+          - sorties.fusion_retenue
+          - sorties.selection_json
+          - sorties.model_card_md
+          - validation.decoupage
+          - mlflow
+    outs:
+      - reports/selection_modele_t5.json:
+          cache: false
+      - reports/model_card_t5.md:
+          cache: false
+
+  rapport_tache5:
+    cmd: .venv\Scripts\python.exe -m src.evaluation.rapport_tache5 configs\params.yaml
+    deps:
+      - src/evaluation/rapport_tache5.py
+      - reports/evaluation_rigoureuse.json
+      - reports/optimisation_t5.json
+      - reports/ablations_t5.json
+      - reports/robustesse_t5.json
+      - reports/xai_t5.json
+      - reports/selection_modele_t5.json
+    params:
+      - configs/params.yaml:
+          - sorties.evaluation_rigoureuse_json
+          - sorties.optimisation_json
+          - sorties.ablations_json
+          - sorties.robustesse_json
+          - sorties.xai_json
+          - sorties.selection_json
+          - sorties.rapport_tache5_pdf
+    outs:
+      - reports/rapport_tache5.pdf:
+          cache: false

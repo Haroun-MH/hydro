@@ -1,0 +1,51 @@
+{
+  "criteres": {
+    "performance_rmse": 0.5,
+    "taille_parametres": 0.2,
+    "latence_p95": 0.3,
+    "sens": "score plus eleve = meilleur"
+  },
+  "performance_rmse_test": {
+    "unimodal_a": 0.05851527636156086,
+    "fusion_simple": 0.057812379553695545,
+    "fusion_retenue": 0.0576477688869912
+  },
+  "taille_nombre_parametres": {
+    "unimodal_a": 1217,
+    "fusion_simple": 1284,
+    "fusion_retenue": 1242
+  },
+  "benchmarks_cpu": {
+    "unimodal_a": {
+      "p50_ms": 0.0273,
+      "p95_ms": 0.0294,
+      "taille_octets": 8269,
+      "nombre_parametres": 1217
+    },
+    "fusion_simple": {
+      "p50_ms": 0.0814,
+      "p95_ms": 0.09880499999999998,
+      "taille_octets": 10601,
+      "nombre_parametres": 1284
+    },
+    "fusion_retenue": {
+      "p50_ms": 0.0593,
+      "p95_ms": 0.062105,
+      "taille_octets": 9904,
+      "nombre_parametres": 1242
+    }
+  },
+  "scores_normalises": {
+    "unimodal_a": 0.5,
+    "fusion_simple": 0.405124352510044,
+    "fusion_retenue": 0.7840072384995274
+  },
+  "modele_final": "fusion_retenue",
+  "justification": "Sélection pondérée sur RMSE test, nombre de paramètres et latence CPU p95. La fusion retenue est conservée si elle maximise le score global.",
+  "modele_final_checkpoint": "C:/Users/HP/hydro/models/modele_final_t5.pt",
+  "mlflow": {
+    "run_id": "ea532f56584c4dfebe822f42e77e54de",
+    "registered_model_name": "hydro-t5-final",
+    "model_version": "1"
+  }
+}
