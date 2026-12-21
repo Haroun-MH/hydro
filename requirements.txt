@@ -6,6 +6,7 @@ torch==2.16.0+cpu
 pandas
 numpy
 scipy
+optuna
 
 # Outils pour les cartes et images satellite
 geopandas
@@ -25,6 +26,7 @@ dvc
 
 # Suivi local des expériences (paramètres, métriques, modèles)
 mlflow
+matplotlib
 
 # Téléchargements sur le web (Hub'Eau, Météo-France, Copernicus)
 requests

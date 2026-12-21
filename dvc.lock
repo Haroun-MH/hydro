@@ -1627,3 +1627,162 @@ stages:
       md5: 7fbde391ccc8ebe6135b261918194a8d.dir
       size: 343267
       nfiles: 4
+  optimisation:
+    cmd: .venv\Scripts\python.exe -m src.optimisation.optimisation
+      configs\params.yaml
+    deps:
+    - path: configs/model.yaml
+      hash: md5
+      md5: dc4243f0fcc238ed841e3db98c461200
+      size: 2574
+    - path: configs/normalization.json
+      hash: md5
+      md5: ecdb77e3e24fbd88766bfcd659133d6b
+      size: 391
+    - path:
+        data/processed/alignment/seine_next_day_training_20070101_20241230.csv
+      hash: md5
+      md5: 3a5b8d37dc6e719793ab70374c57d140
+      size: 457824
+    - path: data/processed/fusion/index.csv
+      hash: md5
+      md5: 23bf04e842b06d302a0c4311fcfcade7
+      size: 178183
+    - path: src/data/dataset.py
+      hash: md5
+      md5: c2526a744f7d412df7f19639643a8c2e
+      size: 8045
+    - path: src/models/encoders.py
+      hash: md5
+      md5: 87b70d83512de29a04c9a795cbea5f92
+      size: 1834
+    - path: src/models/fusion.py
+      hash: md5
+      md5: 2796e252534a5bbdc2a969fe6485dd6c
+      size: 2501
+    - path: src/models/heads.py
+      hash: md5
+      md5: 90e209b26c94abbf839b1b495c085741
+      size: 717
+    - path: src/models/multimodal.py
+      hash: md5
+      md5: 3a725f8e18f66fe1b983d5ad736bb73e
+      size: 3528
+    - path: src/optimisation/optimisation.py
+      hash: md5
+      md5: 6fc7b179115e712e98fcbe14ce12d0e6
+      size: 45428
+    - path: src/suivi.py
+      hash: md5
+      md5: 4358331568e6020bcb03b2bd2f4f5be3
+      size: 5045
+    - path: src/training/entrainement.py
+      hash: md5
+      md5: 76c15d2c04082045182e6dff50cc2134
+      size: 6200
+    - path: src/training/fusion_retenue.py
+      hash: md5
+      md5: 93fe0769d2e587a4af5531042a5d4745
+      size: 10597
+    - path: src/training/fusion_simple.py
+      hash: md5
+      md5: 38345550f79901ea4ad256bfb7584fbe
+      size: 5536
+    - path: src/training/unimodal.py
+      hash: md5
+      md5: 1e17243fbe06960bea5610d7785d516e
+      size: 5020
+    - path: src/training/unimodal_b.py
+      hash: md5
+      md5: 85b5af3712c40e2b809f98893959cb61
+      size: 8574
+    params:
+      configs/params.yaml:
+        mlflow:
+          suivi_uri: mlruns
+          nom_experience: hydro
+          auteur: ' Meriem Touni &Haroun-MH'
+        optimisation:
+          configurations:
+          - unimodal_a
+          - fusion_simple
+          - fusion_retenue
+          n_trials_par_configuration: 8
+          graine_recherche: 42
+          graines_confirmation:
+          - 42
+          - 43
+          - 44
+          epoques_max: 25
+          patience: 8
+          n_startup_trials: 2
+          pruner_n_startup_trials: 2
+          pruner_n_warmup_steps: 5
+          espace_commun:
+            learning_rate:
+              type: log_uniform
+              min: 0.0001
+              max: 0.005
+            learning_rate_encodeur:
+              type: log_uniform
+              min: 1e-05
+              max: 0.002
+            taille_lot:
+              type: categorical
+              choices:
+              - 32
+              - 64
+              - 128
+            weight_decay:
+              type: log_uniform
+              min: 1e-06
+              max: 0.01
+            dropout_a:
+              type: uniform
+              min: 0.0
+              max: 0.4
+            cache_a:
+              type: categorical
+              choices:
+              - 16
+              - 32
+              - 64
+            epoques_gel_encodeurs:
+              type: categorical
+              choices:
+              - 0
+              - 3
+              - 5
+              - 10
+          espace_par_configuration:
+            unimodal_a: {}
+            fusion_simple:
+              modality_dropout:
+                type: uniform
+                min: 0.0
+                max: 0.4
+              poids_perte_auxiliaire:
+                type: categorical
+                choices:
+                - 0.0
+                - 0.1
+                - 0.3
+                - 1.0
+            fusion_retenue: {}
+        sorties.dossier_plots_optimisation: reports/optimisation_plots
+        sorties.optimisation_json: reports/optimisation_t5.json
+        sorties.optimisation_md: reports/optimisation_t5.md
+    outs:
+    - path: reports/optimisation_plots
+      hash: md5
+      md5: ac8890d1d09d95a5450b318c94841509.dir
+      size: 468284
+      nfiles: 9
+    - path: reports/optimisation_t5.json
+      hash: md5
+      md5: 537c1c09a2c7b26e4689d56f0fd4241f
+      size: 39204
+    - path: reports/optimisation_t5.md
+      hash: md5
+      md5: 2203294c2eea0603dde2acd3979938bb
+      size: 10053

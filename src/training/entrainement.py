@@ -63,12 +63,13 @@ def _optimiseur(modele, parametres):
     )
 
 
-def entrainer(modele, dtrain, dval, parametres):
+def entrainer(modele, dtrain, dval, parametres, callback_epoch=None):
     """Entraîne le modèle sur dtrain et early-stops sur dval.
 
     dtrain et dval sont des tuples (X, y), avec y de forme (N, 1).
     Renvoie le modèle restauré au meilleur point de contrôle, l'historique
-    des époques et l'époche du meilleur point.
+    des époques et l'époche du meilleur point. Si callback_epoch est fourni,
+    il est appelé après chaque validation avec (epoch, rmse_val).
     """
     taille_lot = int(parametres["taille_lot"])
     _fixer_graine(parametres["graine"])
@@ -139,6 +140,8 @@ def entrainer(modele, dtrain, dval, parametres):
         rmse_val = rmse(prediction_val, dval[1])
         if planificateur is not None:
             planificateur.step(rmse_val)
+        if callback_epoch is not None:
+            callback_epoch(epoch, rmse_val)
 
         duree = time.perf_counter() - debut
         historique.append(

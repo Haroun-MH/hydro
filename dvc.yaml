@@ -362,3 +362,37 @@ stages:
           cache: false
       - reports/plots_t5:
           cache: false
+
+  optimisation:
+    cmd: .venv\Scripts\python.exe -m src.optimisation.optimisation configs\params.yaml
+    deps:
+      - src/optimisation/optimisation.py
+      - src/data/dataset.py
+      - src/training/entrainement.py
+      - src/training/unimodal.py
+      - src/training/unimodal_b.py
+      - src/training/fusion_simple.py
+      - src/training/fusion_retenue.py
+      - src/models/encoders.py
+      - src/models/heads.py
+      - src/models/fusion.py
+      - src/models/multimodal.py
+      - src/suivi.py
+      - configs/model.yaml
+      - configs/normalization.json
+      - data/processed/alignment/seine_next_day_training_20070101_20241230.csv
+      - data/processed/fusion/index.csv
+    params:
+      - configs/params.yaml:
+          - sorties.optimisation_json
+          - sorties.optimisation_md
+          - sorties.dossier_plots_optimisation
+          - optimisation
+          - mlflow
+    outs:
+      - reports/optimisation_t5.json:
+          cache: false
+      - reports/optimisation_t5.md:
+          cache: false
+      - reports/optimisation_plots:
+          cache: false

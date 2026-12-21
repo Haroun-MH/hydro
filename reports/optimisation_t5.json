@@ -1,0 +1,1171 @@
+{
+  "meta": {
+    "protocole": "Optimisation Optuna TPE sur validation uniquement ; entraînement sur train uniquement ; test jamais chargé.",
+    "version_optuna": "5.1.0",
+    "budget": {
+      "configurations": [
+        "unimodal_a",
+        "fusion_simple",
+        "fusion_retenue"
+      ],
+      "n_trials_par_configuration": 8,
+      "total_essais": 24,
+      "epoques_max": 25,
+      "patience": 8,
+      "graine_recherche": 42,
+      "graines_confirmation": [
+        42,
+        43,
+        44
+      ],
+      "n_startup_trials": 2,
+      "pruner_n_startup_trials": 2,
+      "pruner_n_warmup_steps": 5
+    },
+    "donnees": {
+      "n_train": 4595,
+      "n_validation": 1096,
+      "n_images_train": 15,
+      "n_images_validation": 0
+    },
+    "configurations_exclues": {
+      "unimodal_b": "0 jour(s) image en validation ; protocole leave-one-out sur les jours image du train uniquement."
+    },
+    "plots": [
+      "reports/optimisation_plots/unimodal_a_historique_optimisation.png",
+      "reports/optimisation_plots/unimodal_a_importance_hyperparametres.png",
+      "reports/optimisation_plots/unimodal_a_sensibilite_hyperparametres.png",
+      "reports/optimisation_plots/fusion_simple_historique_optimisation.png",
+      "reports/optimisation_plots/fusion_simple_importance_hyperparametres.png",
+      "reports/optimisation_plots/fusion_simple_sensibilite_hyperparametres.png",
+      "reports/optimisation_plots/fusion_retenue_historique_optimisation.png",
+      "reports/optimisation_plots/fusion_retenue_importance_hyperparametres.png",
+      "reports/optimisation_plots/fusion_retenue_sensibilite_hyperparametres.png"
+    ],
+    "mlflow_run_resume_id": "8b6080384a3d4ecdb6eb3c89d38fdb3d"
+  },
+  "configurations": {
+    "unimodal_a": {
+      "nom_affichage": "Unimodal A",
+      "direction": "minimize",
+      "metrique_objectif": "rmse_validation",
+      "nb_essais": 8,
+      "nb_essais_completes": 3,
+      "nb_essais_elagues": 5,
+      "meilleur_essai": {
+        "numero": 0,
+        "rmse_validation": 0.05257018283009529,
+        "params": {
+          "learning_rate": 0.00043284502212938834,
+          "learning_rate_encodeur": 0.0015403596595019247,
+          "taille_lot": 32,
+          "weight_decay": 4.207053950287936e-06,
+          "dropout_a": 0.023233444867279785,
+          "cache_a": 16,
+          "epoques_gel_encodeurs": 3
+        },
+        "mlflow_run_id": "cb27dfcb985f4b239fd455f731532d93"
+      },
+      "importance_hyperparametres": {
+        "learning_rate_encodeur": 0.3923845513326642,
+        "dropout_a": 0.29017214368676425,
+        "learning_rate": 0.16444191739562533,
+        "weight_decay": 0.14948471662601767,
+        "taille_lot": 0.0013887113724065877,
+        "cache_a": 0.0013887113724065877,
+        "epoques_gel_encodeurs": 0.0007392482141152722
+      },
+      "sensibilite_hyperparametres": {
+        "learning_rate": [
+          {
+            "valeur": "0.00020366442026830908",
+            "n": 1,
+            "rmse_moyen": 0.8055953979492188,
+            "rmse_min": 0.8055953979492188
+          },
+          {
+            "valeur": "0.0003512230026898049",
+            "n": 1,
+            "rmse_moyen": 0.05621282756328583,
+            "rmse_min": 0.05621282756328583
+          },
+          {
+            "valeur": "0.00043284502212938834",
+            "n": 1,
+            "rmse_moyen": 0.05257018283009529,
+            "rmse_min": 0.05257018283009529
+          }
+        ],
+        "learning_rate_encodeur": [
+          {
+            "valeur": "2.642526057549916e-05",
+            "n": 1,
+            "rmse_moyen": 0.8055953979492188,
+            "rmse_min": 0.8055953979492188
+          },
+          {
+            "valeur": "0.0006700732428389003",
+            "n": 1,
+            "rmse_moyen": 0.05621282756328583,
+            "rmse_min": 0.05621282756328583
+          },
+          {
+            "valeur": "0.0015403596595019247",
+            "n": 1,
+            "rmse_moyen": 0.05257018283009529,
+            "rmse_min": 0.05257018283009529
+          }
+        ],
+        "taille_lot": [
+          {
+            "valeur": "32",
+            "n": 2,
+            "rmse_moyen": 0.05439150519669056,
+            "rmse_min": 0.05257018283009529
+          },
+          {
+            "valeur": "64",
+            "n": 1,
+            "rmse_moyen": 0.8055953979492188,
+            "rmse_min": 0.8055953979492188
+          }
+        ],
+        "weight_decay": [
+          {
+            "valeur": "2.5209136368245254e-06",
+            "n": 1,
+            "rmse_moyen": 0.05621282756328583,
+            "rmse_min": 0.05621282756328583
+          },
+          {
+            "valeur": "4.207053950287936e-06",
+            "n": 1,
+            "rmse_moyen": 0.05257018283009529,
+            "rmse_min": 0.05257018283009529
+          },
+          {
+            "valeur": "1.461896279370496e-05",
+            "n": 1,
+            "rmse_moyen": 0.8055953979492188,
+            "rmse_min": 0.8055953979492188
+          }
+        ],
+        "dropout_a": [
+          {
+            "valeur": "0.023233444867279785",
+            "n": 1,
+            "rmse_moyen": 0.05257018283009529,
+            "rmse_min": 0.05257018283009529
+          },
+          {
+            "valeur": "0.02661820133933656",
+            "n": 1,
+            "rmse_moyen": 0.05621282756328583,
+            "rmse_min": 0.05621282756328583
+          },
+          {
+            "valeur": "0.2447411578889518",
+            "n": 1,
+            "rmse_moyen": 0.8055953979492188,
+            "rmse_min": 0.8055953979492188
+          }
+        ],
+        "cache_a": [
+          {
+            "valeur": "16",
+            "n": 2,
+            "rmse_moyen": 0.05439150519669056,
+            "rmse_min": 0.05257018283009529
+          },
+          {
+            "valeur": "64",
+            "n": 1,
+            "rmse_moyen": 0.8055953979492188,
+            "rmse_min": 0.8055953979492188
+          }
+        ],
+        "epoques_gel_encodeurs": [
+          {
+            "valeur": "3",
+            "n": 3,
+            "rmse_moyen": 0.3047928027808666,
+            "rmse_min": 0.05257018283009529
+          }
+        ]
+      },
+      "historique_optimisation": [
+        {
+          "numero": 0,
+          "etat": "COMPLETE",
+          "rmse_validation": 0.05257018283009529,
+          "meilleur_rmse_cumule": 0.05257018283009529,
+          "params": {
+            "learning_rate": 0.00043284502212938834,
+            "learning_rate_encodeur": 0.0015403596595019247,
+            "taille_lot": 32,
+            "weight_decay": 4.207053950287936e-06,
+            "dropout_a": 0.023233444867279785,
+            "cache_a": 16,
+            "epoques_gel_encodeurs": 3
+          },
+          "duree_s": 26.98699609999312,
+          "meilleur_epoch": 23,
+          "epoques": 25,
+          "mlflow_run_id": "cb27dfcb985f4b239fd455f731532d93"
+        },
+        {
+          "numero": 1,
+          "etat": "COMPLETE",
+          "rmse_validation": 0.8055953979492188,
+          "meilleur_rmse_cumule": 0.05257018283009529,
+          "params": {
+            "learning_rate": 0.00020366442026830908,
+            "learning_rate_encodeur": 2.642526057549916e-05,
+            "taille_lot": 64,
+            "weight_decay": 1.461896279370496e-05,
+            "dropout_a": 0.2447411578889518,
+            "cache_a": 64,
+            "epoques_gel_encodeurs": 3
+          },
+          "duree_s": 11.512650599994231,
+          "meilleur_epoch": 25,
+          "epoques": 25,
+          "mlflow_run_id": "56d3cd521b8d45dab138438ab5b74117"
+        },
+        {
+          "numero": 2,
+          "etat": "COMPLETE",
+          "rmse_validation": 0.05621282756328583,
+          "meilleur_rmse_cumule": 0.05257018283009529,
+          "params": {
+            "learning_rate": 0.0003512230026898049,
+            "learning_rate_encodeur": 0.0006700732428389003,
+            "taille_lot": 32,
+            "weight_decay": 2.5209136368245254e-06,
+            "dropout_a": 0.02661820133933656,
+            "cache_a": 16,
+            "epoques_gel_encodeurs": 3
+          },
+          "duree_s": 19.49682479997864,
+          "meilleur_epoch": 22,
+          "epoques": 25,
+          "mlflow_run_id": "a9fdb784305a44f3a0dadf7596bd7ce3"
+        },
+        {
+          "numero": 3,
+          "etat": "PRUNED",
+          "rmse_validation": null,
+          "meilleur_rmse_cumule": 0.05257018283009529,
+          "params": {
+            "learning_rate": 0.00011806566586200482,
+            "learning_rate_encodeur": 0.0002780800411037331,
+            "taille_lot": 32,
+            "weight_decay": 0.002253042652454043,
+            "dropout_a": 0.02712847807018834,
+            "cache_a": 16,
+            "epoques_gel_encodeurs": 3
+          },
+          "duree_s": null,
+          "meilleur_epoch": null,
+          "epoques": null,
+          "mlflow_run_id": "d52df711e82346d5a7a8b49810dce921"
+        },
+        {
+          "numero": 4,
+          "etat": "PRUNED",
+          "rmse_validation": null,
+          "meilleur_rmse_cumule": 0.05257018283009529,
+          "params": {
+            "learning_rate": 0.0022498502981864897,
+            "learning_rate_encodeur": 0.00021234000989925784,
+            "taille_lot": 32,
+            "weight_decay": 2.522617316598602e-05,
+            "dropout_a": 0.25513933373938186,
+            "cache_a": 16,
+            "epoques_gel_encodeurs": 3
+          },
+          "duree_s": null,
+          "meilleur_epoch": null,
+          "epoques": null,
+          "mlflow_run_id": "85505e962c4945ffbad3b3708a179230"
+        },
+        {
+          "numero": 5,
+          "etat": "PRUNED",
+          "rmse_validation": null,
+          "meilleur_rmse_cumule": 0.05257018283009529,
+          "params": {
+            "learning_rate": 0.001013137190619516,
+            "learning_rate_encodeur": 0.001006244724201608,
+            "taille_lot": 32,
+            "weight_decay": 0.00132618823548358,
+            "dropout_a": 0.11488720963933155,
+            "cache_a": 64,
+            "epoques_gel_encodeurs": 3
+          },
+          "duree_s": null,
+          "meilleur_epoch": null,
+          "epoques": null,
+          "mlflow_run_id": "587d1fd9819540f581b1300b32519a13"
+        },
+        {
+          "numero": 6,
+          "etat": "PRUNED",
+          "rmse_validation": null,
+          "meilleur_rmse_cumule": 0.05257018283009529,
+          "params": {
+            "learning_rate": 0.00043212610102436847,
+            "learning_rate_encodeur": 0.0015799810097986292,
+            "taille_lot": 32,
+            "weight_decay": 9.640215196320896e-05,
+            "dropout_a": 0.3704548620821886,
+            "cache_a": 16,
+            "epoques_gel_encodeurs": 0
+          },
+          "duree_s": null,
+          "meilleur_epoch": null,
+          "epoques": null,
+          "mlflow_run_id": "be9a11a7489143cc8fc57b56d680a7ee"
+        },
+        {
+          "numero": 7,
+          "etat": "PRUNED",
+          "rmse_validation": null,
+          "meilleur_rmse_cumule": 0.05257018283009529,
+          "params": {
+            "learning_rate": 0.00019808314599332338,
+            "learning_rate_encodeur": 2.4514490863832453e-05,
+            "taille_lot": 32,
+            "weight_decay": 0.00010670250442153896,
+            "dropout_a": 0.08097228077489178,
+            "cache_a": 16,
+            "epoques_gel_encodeurs": 10
+          },
+          "duree_s": null,
+          "meilleur_epoch": null,
+          "epoques": null,
+          "mlflow_run_id": "2d26419d89c44b9482f1c51509414764"
+        }
+      ],
+      "confirmation_validation": {
+        "graines": [
+          42,
+          43,
+          44
+        ],
+        "par_graine": [
+          {
+            "graine": 42,
+            "rmse_validation": 0.05257018283009529,
+            "mae_validation": 0.032572489231824875,
+            "meilleur_epoch": 23,
+            "epoques": 25,
+            "duree_s": 19.057773400010774,
+            "beta_calibre": null
+          },
+          {
+            "graine": 43,
+            "rmse_validation": 0.05083399638533592,
+            "mae_validation": 0.03211729973554611,
+            "meilleur_epoch": 25,
+            "epoques": 25,
+            "duree_s": 17.509390099992743,
+            "beta_calibre": null
+          },
+          {
+            "graine": 44,
+            "rmse_validation": 0.054641757160425186,
+            "mae_validation": 0.035928983241319656,
+            "meilleur_epoch": 24,
+            "epoques": 25,
+            "duree_s": 16.99058490002062,
+            "beta_calibre": null
+          }
+        ],
+        "resume": {
+          "rmse_validation": {
+            "moyenne": 0.05268197879195213,
+            "ecart_type": 0.001556520539085542
+          },
+          "mae_validation": {
+            "moyenne": 0.03353959073623022,
+            "ecart_type": 0.001699744446853473
+          }
+        }
+      },
+      "temps_recherche_s": 95.28998440000578,
+      "mlflow_run_id": "9dd610576373472f8bd660bb2120c9b5",
+      "plots": [
+        "reports/optimisation_plots/unimodal_a_historique_optimisation.png",
+        "reports/optimisation_plots/unimodal_a_importance_hyperparametres.png",
+        "reports/optimisation_plots/unimodal_a_sensibilite_hyperparametres.png"
+      ]
+    },
+    "fusion_simple": {
+      "nom_affichage": "Fusion simple",
+      "direction": "minimize",
+      "metrique_objectif": "rmse_validation",
+      "nb_essais": 8,
+      "nb_essais_completes": 3,
+      "nb_essais_elagues": 5,
+      "meilleur_essai": {
+        "numero": 2,
+        "rmse_validation": 0.0519794300198555,
+        "params": {
+          "learning_rate": 0.00020543780856482544,
+          "learning_rate_encodeur": 0.0012500060878010931,
+          "taille_lot": 32,
+          "weight_decay": 4.2172054034814335e-06,
+          "dropout_a": 0.10462368443034362,
+          "cache_a": 16,
+          "epoques_gel_encodeurs": 3,
+          "modality_dropout": 0.08414523760587769,
+          "poids_perte_auxiliaire": 0.3
+        },
+        "mlflow_run_id": "6d4e25b9dfec4144b0749026f0558693"
+      },
+      "importance_hyperparametres": {
+        "modality_dropout": 0.2896337169893841,
+        "dropout_a": 0.26241771694062216,
+        "weight_decay": 0.15898105810700472,
+        "learning_rate": 0.14506615146832585,
+        "learning_rate_encodeur": 0.1402949372465144,
+        "poids_perte_auxiliaire": 0.0011374044972906542,
+        "taille_lot": 0.0009749984866940638,
+        "cache_a": 0.0009749984866940638,
+        "epoques_gel_encodeurs": 0.0005190177774699273
+      },
+      "sensibilite_hyperparametres": {
+        "learning_rate": [
+          {
+            "valeur": "0.00020543780856482544",
+            "n": 1,
+            "rmse_moyen": 0.0519794300198555,
+            "rmse_min": 0.0519794300198555
+          },
+          {
+            "valeur": "0.0003124565071260876",
+            "n": 1,
+            "rmse_moyen": 0.13593672215938568,
+            "rmse_min": 0.13593672215938568
+          },
+          {
+            "valeur": "0.00043284502212938834",
+            "n": 1,
+            "rmse_moyen": 0.054270531982183456,
+            "rmse_min": 0.054270531982183456
+          }
+        ],
+        "learning_rate_encodeur": [
+          {
+            "valeur": "0.0002557948896094734",
+            "n": 1,
+            "rmse_moyen": 0.13593672215938568,
+            "rmse_min": 0.13593672215938568
+          },
+          {
+            "valeur": "0.0012500060878010931",
+            "n": 1,
+            "rmse_moyen": 0.0519794300198555,
+            "rmse_min": 0.0519794300198555
+          },
+          {
+            "valeur": "0.0015403596595019247",
+            "n": 1,
+            "rmse_moyen": 0.054270531982183456,
+            "rmse_min": 0.054270531982183456
+          }
+        ],
+        "taille_lot": [
+          {
+            "valeur": "32",
+            "n": 2,
+            "rmse_moyen": 0.05312498100101948,
+            "rmse_min": 0.0519794300198555
+          },
+          {
+            "valeur": "128",
+            "n": 1,
+            "rmse_moyen": 0.13593672215938568,
+            "rmse_min": 0.13593672215938568
+          }
+        ],
+        "weight_decay": [
+          {
+            "valeur": "4.207053950287936e-06",
+            "n": 1,
+            "rmse_moyen": 0.054270531982183456,
+            "rmse_min": 0.054270531982183456
+          },
+          {
+            "valeur": "4.2172054034814335e-06",
+            "n": 1,
+            "rmse_moyen": 0.0519794300198555,
+            "rmse_min": 0.0519794300198555
+          },
+          {
+            "valeur": "6.672367170464208e-05",
+            "n": 1,
+            "rmse_moyen": 0.13593672215938568,
+            "rmse_min": 0.13593672215938568
+          }
+        ],
+        "dropout_a": [
+          {
+            "valeur": "0.023233444867279785",
+            "n": 1,
+            "rmse_moyen": 0.054270531982183456,
+            "rmse_min": 0.054270531982183456
+          },
+          {
+            "valeur": "0.10462368443034362",
+            "n": 1,
+            "rmse_moyen": 0.0519794300198555,
+            "rmse_min": 0.0519794300198555
+          },
+          {
+            "valeur": "0.3140703845572055",
+            "n": 1,
+            "rmse_moyen": 0.13593672215938568,
+            "rmse_min": 0.13593672215938568
+          }
+        ],
+        "cache_a": [
+          {
+            "valeur": "16",
+            "n": 2,
+            "rmse_moyen": 0.05312498100101948,
+            "rmse_min": 0.0519794300198555
+          },
+          {
+            "valeur": "64",
+            "n": 1,
+            "rmse_moyen": 0.13593672215938568,
+            "rmse_min": 0.13593672215938568
+          }
+        ],
+        "epoques_gel_encodeurs": [
+          {
+            "valeur": "3",
+            "n": 3,
+            "rmse_moyen": 0.08072889472047488,
+            "rmse_min": 0.0519794300198555
+          }
+        ],
+        "modality_dropout": [
+          {
+            "valeur": "0.07272998688284026",
+            "n": 1,
+            "rmse_moyen": 0.054270531982183456,
+            "rmse_min": 0.054270531982183456
+          },
+          {
+            "valeur": "0.08414523760587769",
+            "n": 1,
+            "rmse_moyen": 0.0519794300198555,
+            "rmse_min": 0.0519794300198555
+          },
+          {
+            "valeur": "0.37955421490133334",
+            "n": 1,
+            "rmse_moyen": 0.13593672215938568,
+            "rmse_min": 0.13593672215938568
+          }
+        ],
+        "poids_perte_auxiliaire": [
+          {
+            "valeur": "0.0",
+            "n": 1,
+            "rmse_moyen": 0.13593672215938568,
+            "rmse_min": 0.13593672215938568
+          },
+          {
+            "valeur": "0.3",
+            "n": 2,
+            "rmse_moyen": 0.05312498100101948,
+            "rmse_min": 0.0519794300198555
+          }
+        ]
+      },
+      "historique_optimisation": [
+        {
+          "numero": 0,
+          "etat": "COMPLETE",
+          "rmse_validation": 0.054270531982183456,
+          "meilleur_rmse_cumule": 0.054270531982183456,
+          "params": {
+            "learning_rate": 0.00043284502212938834,
+            "learning_rate_encodeur": 0.0015403596595019247,
+            "taille_lot": 32,
+            "weight_decay": 4.207053950287936e-06,
+            "dropout_a": 0.023233444867279785,
+            "cache_a": 16,
+            "epoques_gel_encodeurs": 3,
+            "modality_dropout": 0.07272998688284026,
+            "poids_perte_auxiliaire": 0.3
+          },
+          "duree_s": 31.444626099982997,
+          "meilleur_epoch": 25,
+          "epoques": 25,
+          "mlflow_run_id": "26f36c4fb57840c1956cb7e3b7432610"
+        },
+        {
+          "numero": 1,
+          "etat": "COMPLETE",
+          "rmse_validation": 0.13593672215938568,
+          "meilleur_rmse_cumule": 0.054270531982183456,
+          "params": {
+            "learning_rate": 0.0003124565071260876,
+            "learning_rate_encodeur": 0.0002557948896094734,
+            "taille_lot": 128,
+            "weight_decay": 6.672367170464208e-05,
+            "dropout_a": 0.3140703845572055,
+            "cache_a": 64,
+            "epoques_gel_encodeurs": 3,
+            "modality_dropout": 0.37955421490133334,
+            "poids_perte_auxiliaire": 0.0
+          },
+          "duree_s": 9.24271890000091,
+          "meilleur_epoch": 25,
+          "epoques": 25,
+          "mlflow_run_id": "ae65e659af91453a8f86f50784889cbc"
+        },
+        {
+          "numero": 2,
+          "etat": "COMPLETE",
+          "rmse_validation": 0.0519794300198555,
+          "meilleur_rmse_cumule": 0.0519794300198555,
+          "params": {
+            "learning_rate": 0.00020543780856482544,
+            "learning_rate_encodeur": 0.0012500060878010931,
+            "taille_lot": 32,
+            "weight_decay": 4.2172054034814335e-06,
+            "dropout_a": 0.10462368443034362,
+            "cache_a": 16,
+            "epoques_gel_encodeurs": 3,
+            "modality_dropout": 0.08414523760587769,
+            "poids_perte_auxiliaire": 0.3
+          },
+          "duree_s": 31.55606220001937,
+          "meilleur_epoch": 24,
+          "epoques": 25,
+          "mlflow_run_id": "6d4e25b9dfec4144b0749026f0558693"
+        },
+        {
+          "numero": 3,
+          "etat": "PRUNED",
+          "rmse_validation": null,
+          "meilleur_rmse_cumule": 0.0519794300198555,
+          "params": {
+            "learning_rate": 0.0020969077587492816,
+            "learning_rate_encodeur": 0.0011921877167518251,
+            "taille_lot": 64,
+            "weight_decay": 0.009110437074900498,
+            "dropout_a": 0.10226410476217071,
+            "cache_a": 16,
+            "epoques_gel_encodeurs": 3,
+            "modality_dropout": 0.20094030818127956,
+            "poids_perte_auxiliaire": 0.3
+          },
+          "duree_s": null,
+          "meilleur_epoch": null,
+          "epoques": null,
+          "mlflow_run_id": "16b1a95e501a4650ab26725d6b63e9c0"
+        },
+        {
+          "numero": 4,
+          "etat": "PRUNED",
+          "rmse_validation": null,
+          "meilleur_rmse_cumule": 0.0519794300198555,
+          "params": {
+            "learning_rate": 0.000305468191322033,
+            "learning_rate_encodeur": 2.8486892409283465e-05,
+            "taille_lot": 32,
+            "weight_decay": 2.8650551477732375e-05,
+            "dropout_a": 0.10049608167736945,
+            "cache_a": 16,
+            "epoques_gel_encodeurs": 3,
+            "modality_dropout": 0.0670802931480147,
+            "poids_perte_auxiliaire": 0.3
+          },
+          "duree_s": null,
+          "meilleur_epoch": null,
+          "epoques": null,
+          "mlflow_run_id": "24d5bd7e18564660bc74686c869b2d65"
+        },
+        {
+          "numero": 5,
+          "etat": "PRUNED",
+          "rmse_validation": null,
+          "meilleur_rmse_cumule": 0.0519794300198555,
+          "params": {
+            "learning_rate": 0.00010935623156355921,
+            "learning_rate_encodeur": 1.1025564128591675e-05,
+            "taille_lot": 32,
+            "weight_decay": 3.046981329188751e-06,
+            "dropout_a": 0.025020026942227977,
+            "cache_a": 16,
+            "epoques_gel_encodeurs": 5,
+            "modality_dropout": 0.34357069222284653,
+            "poids_perte_auxiliaire": 0.3
+          },
+          "duree_s": null,
+          "meilleur_epoch": null,
+          "epoques": null,
+          "mlflow_run_id": "6e63734343e04f15bd6f445c94fd12d9"
+        },
+        {
+          "numero": 6,
+          "etat": "PRUNED",
+          "rmse_validation": null,
+          "meilleur_rmse_cumule": 0.0519794300198555,
+          "params": {
+            "learning_rate": 0.0009554655745691854,
+            "learning_rate_encodeur": 0.00022640150498894616,
+            "taille_lot": 32,
+            "weight_decay": 1.9501625991579267e-06,
+            "dropout_a": 0.2576543699008936,
+            "cache_a": 16,
+            "epoques_gel_encodeurs": 0,
+            "modality_dropout": 0.2943605302188147,
+            "poids_perte_auxiliaire": 0.3
+          },
+          "duree_s": null,
+          "meilleur_epoch": null,
+          "epoques": null,
+          "mlflow_run_id": "3389045b6dad4bf28f35786383ecf26b"
+        },
+        {
+          "numero": 7,
+          "etat": "PRUNED",
+          "rmse_validation": null,
+          "meilleur_rmse_cumule": 0.0519794300198555,
+          "params": {
+            "learning_rate": 0.0029678628021193435,
+            "learning_rate_encodeur": 3.0440095835733575e-05,
+            "taille_lot": 32,
+            "weight_decay": 0.00020620775989775952,
+            "dropout_a": 0.08327745912586161,
+            "cache_a": 64,
+            "epoques_gel_encodeurs": 3,
+            "modality_dropout": 0.2419030845676636,
+            "poids_perte_auxiliaire": 0.1
+          },
+          "duree_s": null,
+          "meilleur_epoch": null,
+          "epoques": null,
+          "mlflow_run_id": "89ac876451534c43b1af1e926199198d"
+        }
+      ],
+      "confirmation_validation": {
+        "graines": [
+          42,
+          43,
+          44
+        ],
+        "par_graine": [
+          {
+            "graine": 42,
+            "rmse_validation": 0.0519794300198555,
+            "mae_validation": 0.03376878425478935,
+            "meilleur_epoch": 24,
+            "epoques": 25,
+            "duree_s": 31.2164105999982,
+            "beta_calibre": null
+          },
+          {
+            "graine": 43,
+            "rmse_validation": 0.05267886444926262,
+            "mae_validation": 0.03636239841580391,
+            "meilleur_epoch": 22,
+            "epoques": 25,
+            "duree_s": 31.50416119999136,
+            "beta_calibre": null
+          },
+          {
+            "graine": 44,
+            "rmse_validation": 0.05080815404653549,
+            "mae_validation": 0.03217447176575661,
+            "meilleur_epoch": 19,
+            "epoques": 25,
+            "duree_s": 31.1512853000022,
+            "beta_calibre": null
+          }
+        ],
+        "resume": {
+          "rmse_validation": {
+            "moyenne": 0.05182214950521787,
+            "ecart_type": 0.0007717694918956828
+          },
+          "mae_validation": {
+            "moyenne": 0.03410188481211662,
+            "ecart_type": 0.0017258619860836513
+          }
+        }
+      },
+      "temps_recherche_s": 106.20978730000206,
+      "mlflow_run_id": "2e54f393b1524b76bba05ebda9d96ebb",
+      "plots": [
+        "reports/optimisation_plots/fusion_simple_historique_optimisation.png",
+        "reports/optimisation_plots/fusion_simple_importance_hyperparametres.png",
+        "reports/optimisation_plots/fusion_simple_sensibilite_hyperparametres.png"
+      ]
+    },
+    "fusion_retenue": {
+      "nom_affichage": "Fusion retenue",
+      "direction": "minimize",
+      "metrique_objectif": "rmse_validation",
+      "nb_essais": 8,
+      "nb_essais_completes": 3,
+      "nb_essais_elagues": 5,
+      "meilleur_essai": {
+        "numero": 0,
+        "rmse_validation": 0.05257018283009529,
+        "params": {
+          "learning_rate": 0.00043284502212938834,
+          "learning_rate_encodeur": 0.0015403596595019247,
+          "taille_lot": 32,
+          "weight_decay": 4.207053950287936e-06,
+          "dropout_a": 0.023233444867279785,
+          "cache_a": 16,
+          "epoques_gel_encodeurs": 3
+        },
+        "mlflow_run_id": "883f70b1cb454b71933e5edd99dfff6f"
+      },
+      "importance_hyperparametres": {
+        "learning_rate_encodeur": 0.3923845513326642,
+        "dropout_a": 0.29017214368676425,
+        "learning_rate": 0.16444191739562533,
+        "weight_decay": 0.14948471662601767,
+        "taille_lot": 0.0013887113724065877,
+        "cache_a": 0.0013887113724065877,
+        "epoques_gel_encodeurs": 0.0007392482141152722
+      },
+      "sensibilite_hyperparametres": {
+        "learning_rate": [
+          {
+            "valeur": "0.00020366442026830908",
+            "n": 1,
+            "rmse_moyen": 0.8055953979492188,
+            "rmse_min": 0.8055953979492188
+          },
+          {
+            "valeur": "0.0003512230026898049",
+            "n": 1,
+            "rmse_moyen": 0.05621282756328583,
+            "rmse_min": 0.05621282756328583
+          },
+          {
+            "valeur": "0.00043284502212938834",
+            "n": 1,
+            "rmse_moyen": 0.05257018283009529,
+            "rmse_min": 0.05257018283009529
+          }
+        ],
+        "learning_rate_encodeur": [
+          {
+            "valeur": "2.642526057549916e-05",
+            "n": 1,
+            "rmse_moyen": 0.8055953979492188,
+            "rmse_min": 0.8055953979492188
+          },
+          {
+            "valeur": "0.0006700732428389003",
+            "n": 1,
+            "rmse_moyen": 0.05621282756328583,
+            "rmse_min": 0.05621282756328583
+          },
+          {
+            "valeur": "0.0015403596595019247",
+            "n": 1,
+            "rmse_moyen": 0.05257018283009529,
+            "rmse_min": 0.05257018283009529
+          }
+        ],
+        "taille_lot": [
+          {
+            "valeur": "32",
+            "n": 2,
+            "rmse_moyen": 0.05439150519669056,
+            "rmse_min": 0.05257018283009529
+          },
+          {
+            "valeur": "64",
+            "n": 1,
+            "rmse_moyen": 0.8055953979492188,
+            "rmse_min": 0.8055953979492188
+          }
+        ],
+        "weight_decay": [
+          {
+            "valeur": "2.5209136368245254e-06",
+            "n": 1,
+            "rmse_moyen": 0.05621282756328583,
+            "rmse_min": 0.05621282756328583
+          },
+          {
+            "valeur": "4.207053950287936e-06",
+            "n": 1,
+            "rmse_moyen": 0.05257018283009529,
+            "rmse_min": 0.05257018283009529
+          },
+          {
+            "valeur": "1.461896279370496e-05",
+            "n": 1,
+            "rmse_moyen": 0.8055953979492188,
+            "rmse_min": 0.8055953979492188
+          }
+        ],
+        "dropout_a": [
+          {
+            "valeur": "0.023233444867279785",
+            "n": 1,
+            "rmse_moyen": 0.05257018283009529,
+            "rmse_min": 0.05257018283009529
+          },
+          {
+            "valeur": "0.02661820133933656",
+            "n": 1,
+            "rmse_moyen": 0.05621282756328583,
+            "rmse_min": 0.05621282756328583
+          },
+          {
+            "valeur": "0.2447411578889518",
+            "n": 1,
+            "rmse_moyen": 0.8055953979492188,
+            "rmse_min": 0.8055953979492188
+          }
+        ],
+        "cache_a": [
+          {
+            "valeur": "16",
+            "n": 2,
+            "rmse_moyen": 0.05439150519669056,
+            "rmse_min": 0.05257018283009529
+          },
+          {
+            "valeur": "64",
+            "n": 1,
+            "rmse_moyen": 0.8055953979492188,
+            "rmse_min": 0.8055953979492188
+          }
+        ],
+        "epoques_gel_encodeurs": [
+          {
+            "valeur": "3",
+            "n": 3,
+            "rmse_moyen": 0.3047928027808666,
+            "rmse_min": 0.05257018283009529
+          }
+        ]
+      },
+      "historique_optimisation": [
+        {
+          "numero": 0,
+          "etat": "COMPLETE",
+          "rmse_validation": 0.05257018283009529,
+          "meilleur_rmse_cumule": 0.05257018283009529,
+          "params": {
+            "learning_rate": 0.00043284502212938834,
+            "learning_rate_encodeur": 0.0015403596595019247,
+            "taille_lot": 32,
+            "weight_decay": 4.207053950287936e-06,
+            "dropout_a": 0.023233444867279785,
+            "cache_a": 16,
+            "epoques_gel_encodeurs": 3
+          },
+          "duree_s": 28.979366399988066,
+          "meilleur_epoch": 23,
+          "epoques": 25,
+          "mlflow_run_id": "883f70b1cb454b71933e5edd99dfff6f"
+        },
+        {
+          "numero": 1,
+          "etat": "COMPLETE",
+          "rmse_validation": 0.8055953979492188,
+          "meilleur_rmse_cumule": 0.05257018283009529,
+          "params": {
+            "learning_rate": 0.00020366442026830908,
+            "learning_rate_encodeur": 2.642526057549916e-05,
+            "taille_lot": 64,
+            "weight_decay": 1.461896279370496e-05,
+            "dropout_a": 0.2447411578889518,
+            "cache_a": 64,
+            "epoques_gel_encodeurs": 3
+          },
+          "duree_s": 23.53924349998124,
+          "meilleur_epoch": 25,
+          "epoques": 25,
+          "mlflow_run_id": "cc15939f924246a5a3232a26f2da4c49"
+        },
+        {
+          "numero": 2,
+          "etat": "COMPLETE",
+          "rmse_validation": 0.05621282756328583,
+          "meilleur_rmse_cumule": 0.05257018283009529,
+          "params": {
+            "learning_rate": 0.0003512230026898049,
+            "learning_rate_encodeur": 0.0006700732428389003,
+            "taille_lot": 32,
+            "weight_decay": 2.5209136368245254e-06,
+            "dropout_a": 0.02661820133933656,
+            "cache_a": 16,
+            "epoques_gel_encodeurs": 3
+          },
+          "duree_s": 29.539451899996493,
+          "meilleur_epoch": 22,
+          "epoques": 25,
+          "mlflow_run_id": "51301e2be0a04c829141a17403569f9b"
+        },
+        {
+          "numero": 3,
+          "etat": "PRUNED",
+          "rmse_validation": null,
+          "meilleur_rmse_cumule": 0.05257018283009529,
+          "params": {
+            "learning_rate": 0.00011806566586200482,
+            "learning_rate_encodeur": 0.0002780800411037331,
+            "taille_lot": 32,
+            "weight_decay": 0.002253042652454043,
+            "dropout_a": 0.02712847807018834,
+            "cache_a": 16,
+            "epoques_gel_encodeurs": 3
+          },
+          "duree_s": null,
+          "meilleur_epoch": null,
+          "epoques": null,
+          "mlflow_run_id": "c2804a71dbae4c6b97b9a3e96351c0f1"
+        },
+        {
+          "numero": 4,
+          "etat": "PRUNED",
+          "rmse_validation": null,
+          "meilleur_rmse_cumule": 0.05257018283009529,
+          "params": {
+            "learning_rate": 0.0022498502981864897,
+            "learning_rate_encodeur": 0.00021234000989925784,
+            "taille_lot": 32,
+            "weight_decay": 2.522617316598602e-05,
+            "dropout_a": 0.25513933373938186,
+            "cache_a": 16,
+            "epoques_gel_encodeurs": 3
+          },
+          "duree_s": null,
+          "meilleur_epoch": null,
+          "epoques": null,
+          "mlflow_run_id": "813306bf05854075b24b46f963d0febb"
+        },
+        {
+          "numero": 5,
+          "etat": "PRUNED",
+          "rmse_validation": null,
+          "meilleur_rmse_cumule": 0.05257018283009529,
+          "params": {
+            "learning_rate": 0.001013137190619516,
+            "learning_rate_encodeur": 0.001006244724201608,
+            "taille_lot": 32,
+            "weight_decay": 0.00132618823548358,
+            "dropout_a": 0.11488720963933155,
+            "cache_a": 64,
+            "epoques_gel_encodeurs": 3
+          },
+          "duree_s": null,
+          "meilleur_epoch": null,
+          "epoques": null,
+          "mlflow_run_id": "f3729c1a3d824d9c96ce08755eaaf7aa"
+        },
+        {
+          "numero": 6,
+          "etat": "PRUNED",
+          "rmse_validation": null,
+          "meilleur_rmse_cumule": 0.05257018283009529,
+          "params": {
+            "learning_rate": 0.00043212610102436847,
+            "learning_rate_encodeur": 0.0015799810097986292,
+            "taille_lot": 32,
+            "weight_decay": 9.640215196320896e-05,
+            "dropout_a": 0.3704548620821886,
+            "cache_a": 16,
+            "epoques_gel_encodeurs": 0
+          },
+          "duree_s": null,
+          "meilleur_epoch": null,
+          "epoques": null,
+          "mlflow_run_id": "cc40ebbca83d409abd732c533b39f27a"
+        },
+        {
+          "numero": 7,
+          "etat": "PRUNED",
+          "rmse_validation": null,
+          "meilleur_rmse_cumule": 0.05257018283009529,
+          "params": {
+            "learning_rate": 0.00019808314599332338,
+            "learning_rate_encodeur": 2.4514490863832453e-05,
+            "taille_lot": 32,
+            "weight_decay": 0.00010670250442153896,
+            "dropout_a": 0.08097228077489178,
+            "cache_a": 16,
+            "epoques_gel_encodeurs": 10
+          },
+          "duree_s": null,
+          "meilleur_epoch": null,
+          "epoques": null,
+          "mlflow_run_id": "af6dd99e11e949478e5cd9ba0342f9be"
+        }
+      ],
+      "confirmation_validation": {
+        "graines": [
+          42,
+          43,
+          44
+        ],
+        "par_graine": [
+          {
+            "graine": 42,
+            "rmse_validation": 0.05257018283009529,
+            "mae_validation": 0.032572489231824875,
+            "meilleur_epoch": 23,
+            "epoques": 25,
+            "duree_s": 29.31482979998691,
+            "beta_calibre": 0.07153596560420639
+          },
+          {
+            "graine": 43,
+            "rmse_validation": 0.05083399638533592,
+            "mae_validation": 0.03211729973554611,
+            "meilleur_epoch": 25,
+            "epoques": 25,
+            "duree_s": 29.58554470000672,
+            "beta_calibre": 0.0
+          },
+          {
+            "graine": 44,
+            "rmse_validation": 0.054641757160425186,
+            "mae_validation": 0.035928983241319656,
+            "meilleur_epoch": 24,
+            "epoques": 25,
+            "duree_s": 28.9914609999978,
+            "beta_calibre": 0.0
+          }
+        ],
+        "resume": {
+          "rmse_validation": {
+            "moyenne": 0.05268197879195213,
+            "ecart_type": 0.001556520539085542
+          },
+          "mae_validation": {
+            "moyenne": 0.03353959073623022,
+            "ecart_type": 0.001699744446853473
+          }
+        }
+      },
+      "temps_recherche_s": 115.22691830000258,
+      "mlflow_run_id": "3782eb7bf48947669c69bf14daf41f49",
+      "plots": [
+        "reports/optimisation_plots/fusion_retenue_historique_optimisation.png",
+        "reports/optimisation_plots/fusion_retenue_importance_hyperparametres.png",
+        "reports/optimisation_plots/fusion_retenue_sensibilite_hyperparametres.png"
+      ]
+    }
+  }
+}
