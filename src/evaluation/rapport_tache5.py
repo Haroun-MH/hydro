@@ -13,7 +13,15 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import cm
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.platypus import Image, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.platypus import (
+    Image,
+    PageBreak,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
+)
 
 
 def _charger_json(chemin):
@@ -180,8 +188,6 @@ def construire_rapport(params):
     ))
     story.append(Spacer(1, 8))
     resume_lignes = [["Critere", "Unimodal A", "Fusion simple", "Fusion retenue"]]
-    for nom in ("unimodal_a", "fusion_simple", "fusion_retenue"):
-        pass
     resume_lignes.append([
         "RMSE test (m)",
         f"{selection['performance_rmse_test']['unimodal_a']:.4f}",
@@ -368,19 +374,45 @@ def construire_rapport(params):
         "réentraîner.",
         styles["CorpsFR"],
     ))
-    ablation_lignes = [["Configuration", "RMSE", "Ecart", "Statut"]]
+    ablation_lignes = [
+        ["Configuration", "RMSE test agrégé (m)", "RMSE par graine (moy. ± é.-t.)", "Écart vs complet (m)", "Statut"]
+    ]
     for ligne in ablations["configurations"]:
-        rmse = "—" if ligne["rmse_moyenne"] is None else f"{ligne['rmse_moyenne']:.4f}"
+        rmse_agrege = (
+            "—"
+            if ligne["rmse_agrege_test"] is None
+            else f"{ligne['rmse_agrege_test']:.4f}"
+        )
+        rmse_graine = (
+            f"{ligne['rmse_moyenne']:.4f} ± {ligne['rmse_ecart_type']:.4f}"
+        )
         ecart = "—" if ligne["ecart_rmse"] is None else f"{ligne['ecart_rmse']:+.4f}"
-        ablation_lignes.append([ligne["configuration"], rmse, ecart, ligne["statut"]])
-    story.append(_tableau(ablation_lignes, [6.5 * cm, 2.2 * cm, 2.2 * cm, 4.5 * cm]))
+        ablation_lignes.append(
+            [ligne["configuration"], rmse_agrege, rmse_graine, ecart, ligne["statut"]]
+        )
+    story.append(
+        _tableau(
+            ablation_lignes,
+            [4.2 * cm, 2.6 * cm, 3.1 * cm, 2.4 * cm, 2.7 * cm],
+        )
+    )
+    par_configuration = {
+        ligne["configuration"]: ligne for ligne in ablations["configurations"]
+    }
+    ecart_sans_b = par_configuration["Sans modalité B (A seule)"]["ecart_rmse"]
+    ecart_concat = par_configuration["Fusion retenue -> concaténation"][
+        "ecart_rmse"
+    ]
     story.append(_paragraphe(
-        "<b>Lecture.</b> La suppression de la modalité B coûte environ 0.0015 m de "
-        "RMSE sur le test officiel. L'écart entre fusion retenue et concaténation est "
-        "faible. L'évaluation de B seule utilise un protocole leave-one-out sur 15 "
-        "jours du train, donc elle n'est pas directement comparable au test. Les "
-        "ablations modality dropout, perte auxiliaire et gel/affinage nécessitent "
-        "des ré-entraînements indépendants pour devenir probantes.",
+        "<b>Lecture.</b> Tous les écarts sur le test officiel utilisent le même "
+        "RMSE agrégé que les Parties A et F (prédiction moyennée sur les graines "
+        "jour par jour). La suppression de la modalité B coûte "
+        f"{ecart_sans_b:.4f} m de RMSE agrégé et l'écart entre fusion retenue et "
+        f"concaténation est de {ecart_concat:+.4f} m. L'évaluation de B seule "
+        "utilise un protocole leave-one-out sur 15 jours image du train, donc "
+        "elle n'est pas directement comparable au test. Les ablations "
+        "modality dropout, perte auxiliaire et gel/affinage restent des proxys "
+        "T4 nécessitant des ré-entraînements indépendants pour devenir probantes.",
         styles["CorpsFR"],
     ))
     image = _image("reports/ablations_plots/ablations_rmse_test.png")

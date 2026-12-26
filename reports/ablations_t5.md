@@ -1,22 +1,24 @@
 # Ablations — Tâche 5 (Partie C)
 
-| Configuration | Protocole | RMSE moyen ± é.-t. | MAE moyen ± é.-t. | Écart RMSE vs complet | Statut |
-|---|---|---:|---:|---:|---|
-| Modèle complet (fusion retenue) | test officiel, 687 jours | 0.0628 ± 0.0014 | 0.0444 ± 0.0005 | — | mesuré |
-| Sans modalité A (B seule) | LOO sur 15 jours image du train | 0.4526 ± 0.0042 | 0.4144 ± 0.0028 | +0.3898 | mesuré sur autre protocole |
-| Sans modalité B (A seule) | test officiel, 687 jours | 0.0643 ± 0.0020 | 0.0462 ± 0.0017 | +0.0015 | mesuré |
-| Fusion retenue -> concaténation | test officiel, 687 jours | 0.0628 ± 0.0031 | 0.0447 ± 0.0030 | -0.0001 | mesuré |
-| Fusion retenue -> fusion tardive | équivalent fusion tardive beta=0 | 0.0643 ± 0.0020 | 0.0462 ± 0.0017 | +0.0015 | mesuré par modèle A |
-| Sans modality dropout | fusion simple T4, dropout=0 | 0.0628 ± 0.0031 | 0.0447 ± 0.0030 | -0.0001 | configuration par défaut T4 |
-| Sans pertes auxiliaires | fusion simple T4, poids auxiliaire=0 | 0.0628 ± 0.0031 | 0.0447 ± 0.0030 | -0.0001 | configuration par défaut T4 |
-| Encodeurs figés vs affinés | fusion retenue figée vs fusion simple affinée | 0.0628 ± 0.0031 | 0.0447 ± 0.0030 | -0.0001 | deux variantes mesurées |
+Définition commune du RMSE test : RMSE de la prédiction moyennée sur les graines jour par jour (prediction_agregee.metriques.rmse de reports/evaluation_rigoureuse.json). Définition unique partagée avec l'évaluation rigoureuse (Partie A), la sélection du modèle final (Partie F) et toutes les lignes test de cette table (Partie C).
+
+| Configuration | Protocole | RMSE test agrégé (m) | RMSE par graine (moy. ± é.-t.) | MAE test agrégé (m) | Écart RMSE agrégé vs complet (m) | Statut |
+|---|---|---:|---:|---:|---:|---|
+| Modèle complet (fusion retenue) | test officiel (n=687), RMSE prédiction moyennée sur les graines | 0.0576 | 0.0628 ± 0.0014 | 0.0396 | — | mesuré |
+| Sans modalité A (B seule) | LOO sur 15 jours image du train (hors test) | — | 0.4526 ± 0.0042 | — | — (autre protocole) | mesuré sur autre protocole |
+| Sans modalité B (A seule) | test officiel (n=687), RMSE prédiction moyennée sur les graines | 0.0585 | 0.0643 ± 0.0020 | 0.0410 | +0.0009 | mesuré |
+| Fusion retenue -> concaténation | test officiel (n=687), RMSE prédiction moyennée sur les graines | 0.0578 | 0.0628 ± 0.0031 | 0.0394 | +0.0002 | mesuré |
+| Fusion retenue -> fusion tardive | test officiel (n=687), RMSE prédiction moyennée sur les graines | 0.0585 | 0.0643 ± 0.0020 | 0.0410 | +0.0009 | mesuré par modèle A (beta=0) |
+| Sans modality dropout | test officiel (n=687), RMSE prédiction moyennée sur les graines | 0.0578 | 0.0628 ± 0.0031 | 0.0394 | +0.0002 | proxy T4 (non ré-entraîné isolément) |
+| Sans pertes auxiliaires | test officiel (n=687), RMSE prédiction moyennée sur les graines | 0.0578 | 0.0628 ± 0.0031 | 0.0394 | +0.0002 | proxy T4 (non ré-entraîné isolément) |
+| Encodeurs figés vs affinés | test officiel (n=687), RMSE prédiction moyennée sur les graines | 0.0578 | 0.0628 ± 0.0031 | 0.0394 | +0.0002 | proxy T4 (deux variantes non isolées) |
 
 ## Lecture
 
-- Sans modalité B, le meilleur score disponible est celui du modèle unimodal A.
-- La comparaison sans modalité A utilise le leave-one-out sur les 15 jours image du train, pas le test officiel.
+- Toutes les comparaisons sur le test officiel utilisent le même RMSE agrégé que les Parties A et F (prédiction moyennée sur les graines) ; la moyenne ± écart-type par graine reste fournie comme indicateur de variabilité.
+- Sans modalité B, le meilleur score disponible sur le test est celui du modèle unimodal A ; l'écart est calculé avec la même définition.
+- La comparaison sans modalité A utilise le leave-one-out sur les 15 jours image du train, pas le test officiel : aucun écart chiffré n'est donc affiché face au modèle complet.
 - La fusion tardive avec beta 0 est strictement équivalente à A dans l'implémentation existante.
-- Sans modality dropout et sans perte auxiliaire nécessitent des ré-entraînements d'ablation explicitement configurés pour devenir des preuves indépendantes.
-- Encodeurs figés : fusion retenue, dont les encodeurs A/B sont chargés après entraînement séparé. Encodeurs affinés : fusion simple entraînée en joint.
+- Sans modality dropout, sans perte auxiliaire et encodeurs figés vs affinés sont des proxys issus des configurations T4 : des ré-entraînements d'ablation dédiés sont requis pour devenir des preuves indépendantes.
 
-- Graphique : `reports/ablations_plots/ablations_rmse_test.png`
+- Graphique : `reports/ablations_plots/ablations_rmse_test.png` (B seule exclue du graphique : autre protocole).

@@ -401,16 +401,12 @@ stages:
     cmd: .venv\Scripts\python.exe -m src.evaluation.ablations configs\params.yaml
     deps:
       - src/evaluation/ablations.py
-      - reports/unimodal_a.json
+      - reports/evaluation_rigoureuse.json
       - reports/unimodal_b.json
-      - reports/fusion_simple.json
-      - reports/fusion_retenue.json
     params:
       - configs/params.yaml:
-          - sorties.unimodal_a
+          - sorties.evaluation_rigoureuse_json
           - sorties.unimodal_b
-          - sorties.fusion_simple
-          - sorties.fusion_retenue
           - sorties.ablations_json
           - sorties.ablations_md
           - sorties.dossier_plots_ablations
