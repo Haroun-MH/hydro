@@ -34,3 +34,4 @@ requests
 # Catalogue et accès aux images satellite (Microsoft Planetary Computer)
 pystac-client
 planetary-computer
+reportlab
