@@ -95,7 +95,7 @@ def test_unimodal_b_forward_en_metres_et_persiste():
 
 def test_charger_modele_b_ancien_checkpoint(tmp_path):
     torch = pytest.importorskip("torch")
-    from src.training.unimodal_b import ModeleUnimodalB
+    from src.training.unimodal_b import ModeleUnimodalB, charger_modele_b
 
     config = _config()
     ancien = ModeleUnimodalB(config, decalage_b=4.2).state_dict()
