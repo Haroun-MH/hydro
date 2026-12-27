@@ -80,7 +80,13 @@ def _lire_serie_quotidienne(chemin, colonne_date, colonne_valeur, nom):
     manquantes = {colonne_date, colonne_valeur} - set(tableau.columns)
     if manquantes:
         raise ValueError(f"Colonnes manquantes dans {chemin} ({nom}) : {sorted(manquantes)}")
-    dates = pd.to_datetime(tableau[colonne_date], errors="raise").dt.normalize()
+    brut = tableau[colonne_date].astype(str).str.strip()
+    if brut.str.fullmatch(r"\d{8}").all():
+        dates = pd.to_datetime(brut, format="%Y%m%d", errors="raise")
+    else:
+        dates = pd.to_datetime(brut, errors="raise", utc=True, format="mixed")
+        dates = dates.dt.tz_convert("Europe/Paris").dt.tz_localize(None)
+    dates = dates.dt.normalize()
     valeurs = pd.to_numeric(tableau[colonne_valeur], errors="coerce")
     serie = pd.Series(valeurs.to_numpy(dtype=float), index=dates, name=nom)
     if serie.index.duplicated().any():
@@ -154,9 +160,12 @@ def construire_tableau(
     colonnes = decoupage.get("colonnes_attendues") or COLONNES_TABLEAU
     tableau = tableau.dropna(subset=COLONNES_TABLEAU[3:])
     if tableau.empty:
+        def _plage(serie):
+            return f"{serie.index.min()}..{serie.index.max()} n={serie.notna().sum()}"
         raise ValueError(
-            "Aucun jour complet dans la plage du découpage : vérifier les "
-            "fichiers sources et les facteurs de conversion (section alignement)."
+            "Aucun jour complet dans la plage du découpage : "
+            f"niveau[{_plage(niveau)}] debit[{_plage(debit)}] "
+            f"pluie[{_plage(pluie)}] plage={debut.date()}..{fin.date()}"
         )
     for colonne in ("input_date", "rain_measurement_date", "target_date"):
         tableau[colonne] = tableau[colonne].dt.strftime("%Y-%m-%d")
