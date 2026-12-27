@@ -13,8 +13,25 @@ Configurations optimisées avec le même budget :
 Chaque essai est tracé dans MLflow dans un run imbriqué du run de configuration.
 Les sorties sont écrites dans reports/optimisation_t5.{json,md} et
 reports/optimisation_plots/.
+
+Application des meilleurs hyperparamètres (étape séparée, validation
+uniquement, test jamais chargé) :
+
+    python -m src.optimisation.optimisation configs/params.yaml \
+        --appliquer-meilleurs
+
+ré-entraîne chaque configuration gagnante de ``reports/optimisation_t5.json``
+sur les graines de confirmation, écrit les checkpoints
+``models/optimises/<configuration>_seed<graine>.pt`` (même nom de fichier
+que les checkpoints T4 attendus par ``src/evaluation/predictions.py`` sous
+``models/``), la configuration modèle effective de chaque configuration
+(l'architecture peut changer, p. ex. ``cache_a``) et l'artefact
+``reports/modeles_optimises_t5.json`` décrivant l'étape suivante
+(re-gel des prédictions). Les checkpoints T4 sous ``models/`` ne sont pas
+écrasés par défaut.
 """
 
+import argparse
 import copy
 import json
 import sys
@@ -27,24 +44,49 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import mlflow
 import numpy as np
-import optuna
-import torch
 import yaml
 
-from src import suivi
-from src.data.dataset import CIBLE, COLONNES_A, MultimodalDataset
-from src.evaluation.evaluation import metriques
-from src.models.multimodal import construire_modele
-from src.training.entrainement import entrainer
-from src.training.fusion_retenue import (
-    _entrainer_b_sur_train_image,
-    calibrer_beta,
-)
-from src.training.fusion_simple import ModeleFusionSimple
-from src.training.unimodal import ModeleUnimodalA
-from src.training.unimodal_b import _leave_one_out
+# Dépendances lourdes importées de façon tolérante : les fonctions pures
+# (plan d'application, extraction des meilleurs hyperparamètres, noms de
+# checkpoints) restent utilisables et testables sans torch/optuna/mlflow.
+# Toute fonction qui en a réellement besoin échoue avec un message clair.
+try:
+    import mlflow
+    import optuna
+    import torch
+
+    from src import suivi
+    from src.data.dataset import CIBLE, COLONNES_A, MultimodalDataset
+    from src.evaluation.evaluation import metriques
+    from src.models.multimodal import construire_modele
+    from src.training.entrainement import entrainer
+    from src.training.fusion_retenue import (
+        _entrainer_b_sur_train_image,
+        calibrer_beta,
+    )
+    from src.training.fusion_simple import ModeleFusionSimple
+    from src.training.unimodal import ModeleUnimodalA
+    from src.training.unimodal_b import _leave_one_out
+
+    _ERREUR_DEPENDANCES = None
+except ImportError as _exc:  # pragma: no cover - dépend de l'environnement
+    mlflow = optuna = torch = suivi = None
+    CIBLE = COLONNES_A = MultimodalDataset = metriques = None
+    construire_modele = entrainer = None
+    _entrainer_b_sur_train_image = calibrer_beta = None
+    ModeleFusionSimple = ModeleUnimodalA = _leave_one_out = None
+    _ERREUR_DEPENDANCES = _exc
+
+
+def _exiger_dependances():
+    if _ERREUR_DEPENDANCES is not None:
+        raise RuntimeError(
+            "Optimisation impossible ici : torch, optuna, mlflow ou les "
+            f"modules d'entraînement sont absents ({_ERREUR_DEPENDANCES}). "
+            "Lancer cette étape sur la machine disposant de torch et des "
+            "données."
+        )
 
 NOMS_AFFICHAGE = {
     "unimodal_a": "Unimodal A",
@@ -86,10 +128,14 @@ def extraire_tenseurs(dataset, bruit=0.0, graine_bruit=0):
 
 
 def preparer_donnees(dataset_train, dataset_validation, config_modele, graine_bruit):
-    """Prépare train et validation uniquement, avec le même bruit pour tous."""
-    bruit = float(config_modele["entrainement"].get("bruit_normalise", 0.0))
+    """Prépare train et validation uniquement, tenseurs propres.
+
+    Le bruit d'augmentation n'est plus appliqué ici en une fois : le
+    trainer le re-tire à chaque époque (bruit_normalise de la config),
+    sinon les deux bruits se cumuleraient.
+    """
     x_a_train, s_train, a_train, y_train = extraire_tenseurs(
-        dataset_train, bruit=bruit, graine_bruit=graine_bruit
+        dataset_train, bruit=0.0, graine_bruit=graine_bruit
     )
     x_a_val, s_val, a_val, y_val = extraire_tenseurs(
         dataset_validation, bruit=0.0
@@ -186,8 +232,15 @@ def executer_essai(
     params_optimisation,
     graine=None,
     callback_epoch=None,
+    retourner_modele=False,
 ):
-    """Entraîne et évalue un essai sur la validation uniquement."""
+    """Entraîne et évalue un essai sur la validation uniquement.
+
+    Avec ``retourner_modele=True``, le modèle entraîné est ajouté au
+    résultat sous la clé ``modele`` (non sérialisable en JSON : à retirer
+    avant écriture), pour pouvoir sauvegarder son checkpoint.
+    """
+    _exiger_dependances()
     config = construire_config_essai(config_base, hyperparams)
     graine_utilisee = int(
         params_optimisation["graine_recherche"] if graine is None else graine
@@ -278,6 +331,9 @@ def executer_essai(
         modele.tete_a.load_state_dict(modele_a.tete.state_dict())
         modele.encodeur_b.load_state_dict(modele_b.encodeur.state_dict())
         modele.tete_b.load_state_dict(modele_b.tete.state_dict())
+        # Décalage de centrage de B : sans lui, predire_b renverrait une
+        # valeur centrée (~0) au lieu d'un niveau en mètres (~4,2).
+        modele.decalage_b.copy_(modele_b.decalage_b)
         rmse_val, mae_val = _evaluer_prediction(
             modele,
             donnees["x_a_val"],
@@ -288,7 +344,7 @@ def executer_essai(
     else:
         raise ValueError(f"Configuration inconnue : {configuration}")
 
-    return {
+    resultat = {
         "rmse_validation": float(rmse_val),
         "mae_validation": float(mae_val),
         "meilleur_epoch": int(meilleur_epoch),
@@ -298,10 +354,14 @@ def executer_essai(
             float(beta_calibre) if beta_calibre is not None else None
         ),
     }
+    if retourner_modele:
+        resultat["modele"] = modele
+    return resultat
 
 
 def calculer_importance(study, graine):
     """Importance des hyperparamètres via Optuna, avec repli robuste."""
+    _exiger_dependances()
     try:
         importance = optuna.importance.get_param_importances(study)
     except Exception:
@@ -545,6 +605,7 @@ def optimiser_configuration(
     dossier_plots,
 ):
     """Lance le study Optuna d'une configuration et journalise dans MLflow."""
+    _exiger_dependances()
     nom_affichage = NOMS_AFFICHAGE.get(configuration, configuration)
     suivi.configurer(params)
     n_trials = int(params_optimisation["n_trials_par_configuration"])
@@ -1028,7 +1089,246 @@ def rediger_markdown(resultat, params_optimisation, params):
     return "\n".join(lignes)
 
 
+DOSSIER_MODELES_OPTIMISES_DEFAUT = "models/optimises"
+ARTEFACT_MODELES_OPTIMISES_DEFAUT = "reports/modeles_optimises_t5.json"
+
+
+def extraire_meilleurs_hyperparametres(rapport_optimisation):
+    """Meilleurs hyperparamètres par configuration, depuis optimisation_t5.json."""
+    meilleurs = {}
+    for configuration, bloc in (
+        rapport_optimisation.get("configurations") or {}
+    ).items():
+        params_meilleurs = (bloc.get("meilleur_essai") or {}).get("params")
+        if params_meilleurs:
+            meilleurs[configuration] = dict(params_meilleurs)
+    return meilleurs
+
+
+def chemins_checkpoints_optimises(
+    configuration, graines, dossier=DOSSIER_MODELES_OPTIMISES_DEFAUT
+):
+    """Chemins (relatifs) des checkpoints optimisés d'une configuration.
+
+    Le nom de fichier est exactement celui attendu par
+    ``src/evaluation/predictions.py`` sous ``models/``
+    (``<configuration>_seed<graine>.pt``) ; seul le dossier diffère par
+    défaut, pour ne pas écraser les checkpoints T4 avant décision.
+    """
+    return {
+        str(graine): f"{dossier}/{configuration}_seed{graine}.pt"
+        for graine in graines
+    }
+
+
+def plan_application(params, rapport_optimisation, configurations=None):
+    """Plan d'application des meilleurs hyperparamètres (fonction pure).
+
+    Lit ``optimisation.application`` (``dossier_modeles``, ``graines``) et
+    ``sorties.modeles_optimises_json`` avec valeurs par défaut. Pour chaque
+    configuration : hyperparamètres gagnants, checkpoints à écrire,
+    chemins attendus par predictions.py et configuration modèle effective
+    à écrire (l'architecture peut différer de configs/model.yaml).
+    """
+    params_optimisation = (params or {}).get("optimisation") or {}
+    application = params_optimisation.get("application") or {}
+    sorties = (params or {}).get("sorties") or {}
+    dossier = application.get(
+        "dossier_modeles", DOSSIER_MODELES_OPTIMISES_DEFAUT
+    )
+    graines = [
+        int(g)
+        for g in application.get(
+            "graines",
+            params_optimisation.get("graines_confirmation", [42, 43, 44]),
+        )
+    ]
+    meilleurs = extraire_meilleurs_hyperparametres(rapport_optimisation)
+    if configurations:
+        inconnues = set(configurations) - set(meilleurs)
+        if inconnues:
+            raise ValueError(
+                "Configuration(s) absente(s) du rapport d'optimisation : "
+                f"{sorted(inconnues)} (connues : {sorted(meilleurs)})."
+            )
+        meilleurs = {
+            nom: meilleurs[nom] for nom in configurations if nom in meilleurs
+        }
+    return {
+        "dossier_modeles": dossier,
+        "graines": graines,
+        "artefact": sorties.get(
+            "modeles_optimises_json", ARTEFACT_MODELES_OPTIMISES_DEFAUT
+        ),
+        "configurations": {
+            configuration: {
+                "hyperparametres": hyperparams,
+                "checkpoints": chemins_checkpoints_optimises(
+                    configuration, graines, dossier
+                ),
+                "checkpoints_attendus_predictions": (
+                    chemins_checkpoints_optimises(
+                        configuration, graines, "models"
+                    )
+                ),
+                "config_modele_effective": (
+                    f"{dossier}/{configuration}_model.yaml"
+                ),
+            }
+            for configuration, hyperparams in meilleurs.items()
+        },
+    }
+
+
+def appliquer_meilleurs_hyperparametres(
+    params, chemin_config, configurations=None
+):
+    """Ré-entraîne les configurations gagnantes sur les graines de confirmation.
+
+    Validation uniquement (early stopping et métriques de confirmation) :
+    le split test n'est jamais chargé, donc aucun score de test n'est
+    produit ici. Écrit les checkpoints optimisés, la configuration modèle
+    effective de chaque configuration et l'artefact JSON décrivant
+    l'étape suivante (re-gel des prédictions). Renvoie le chemin de
+    l'artefact.
+    """
+    _exiger_dependances()
+    racine = Path(chemin_config).resolve().parents[1]
+    model_config_path = racine / "configs" / "model.yaml"
+    config_base = _charger_yaml(model_config_path)
+    params_optimisation = params["optimisation"]
+    sorties = params["sorties"]
+    chemin_rapport = Path(sorties["optimisation_json"])
+    if not chemin_rapport.is_absolute():
+        chemin_rapport = racine / chemin_rapport
+    if not chemin_rapport.exists():
+        raise FileNotFoundError(
+            f"Rapport d'optimisation absent : {chemin_rapport}. Lancer "
+            "d'abord la recherche (sans --appliquer-meilleurs)."
+        )
+    rapport = json.loads(chemin_rapport.read_text(encoding="utf-8"))
+    plan = plan_application(params, rapport, configurations)
+    if not plan["configurations"]:
+        raise ValueError(
+            "Aucun meilleur essai dans le rapport d'optimisation : rien à "
+            "appliquer."
+        )
+
+    # Seuls train et validation sont chargés, comme pendant la recherche.
+    dataset_train = MultimodalDataset(
+        split="train", params_path=chemin_config, model_config_path=model_config_path
+    )
+    dataset_validation = MultimodalDataset(
+        split="validation",
+        params_path=chemin_config,
+        model_config_path=model_config_path,
+    )
+    donnees = preparer_donnees(
+        dataset_train,
+        dataset_validation,
+        config_base,
+        int(params_optimisation["graine_recherche"]),
+    )
+
+    resultats = {}
+    for configuration, bloc_plan in plan["configurations"].items():
+        hyperparams = bloc_plan["hyperparametres"]
+        config_effective = construire_config_essai(config_base, hyperparams)
+        chemin_config_effective = racine / bloc_plan["config_modele_effective"]
+        chemin_config_effective.parent.mkdir(parents=True, exist_ok=True)
+        chemin_config_effective.write_text(
+            yaml.safe_dump(config_effective, allow_unicode=True, sort_keys=False),
+            encoding="utf-8",
+        )
+        par_graine = []
+        for graine in plan["graines"]:
+            resultat = executer_essai(
+                configuration,
+                hyperparams,
+                config_base,
+                donnees,
+                params_optimisation,
+                graine=graine,
+                retourner_modele=True,
+            )
+            modele = resultat.pop("modele")
+            chemin_checkpoint = (
+                racine / bloc_plan["checkpoints"][str(graine)]
+            )
+            chemin_checkpoint.parent.mkdir(parents=True, exist_ok=True)
+            torch.save(modele.state_dict(), chemin_checkpoint)
+            par_graine.append(
+                {
+                    "graine": graine,
+                    **resultat,
+                    "checkpoint": bloc_plan["checkpoints"][str(graine)],
+                    "checkpoint_attendu_predictions": bloc_plan[
+                        "checkpoints_attendus_predictions"
+                    ][str(graine)],
+                }
+            )
+        resume = {}
+        for cle in ("rmse_validation", "mae_validation"):
+            valeurs = [ligne[cle] for ligne in par_graine]
+            resume[cle] = {
+                "moyenne": float(np.mean(valeurs)),
+                "ecart_type": float(np.std(valeurs, ddof=0)),
+            }
+        resultats[configuration] = {
+            "nom_affichage": NOMS_AFFICHAGE.get(configuration, configuration),
+            "hyperparametres_appliques": hyperparams,
+            "config_modele_effective": bloc_plan["config_modele_effective"],
+            "graines": plan["graines"],
+            "par_graine": par_graine,
+            "resume_validation": resume,
+        }
+
+    artefact = {
+        "meta": {
+            "protocole": (
+                "Application des meilleurs hyperparamètres de "
+                "reports/optimisation_t5.json : ré-entraînement sur le "
+                "train, early stopping et confirmation sur la validation "
+                "uniquement ; le split test n'est jamais chargé et aucun "
+                "score de test n'est produit ici."
+            ),
+            "source_hyperparametres": sorties["optimisation_json"],
+            "graines": plan["graines"],
+            "dossier_modeles": plan["dossier_modeles"],
+            "etape_suivante_re_gel_predictions": (
+                "1) Sauvegarder les checkpoints T4 actuels de models/ "
+                "(p. ex. models/t4_sauvegarde/). 2) Copier chaque "
+                "checkpoint optimisé vers son "
+                "checkpoint_attendu_predictions "
+                "(models/<configuration>_seed<graine>.pt), nom attendu par "
+                "src/evaluation/predictions.py. 3) ATTENTION architecture : "
+                "si config_modele_effective diffère de configs/model.yaml "
+                "(p. ex. cache_a), predictions.py et selection_modele.py "
+                "doivent charger la configuration effective de chaque "
+                "configuration, sinon le checkpoint ne se chargera pas. "
+                "4) Relancer predictions.py (re-gel), puis "
+                "evaluation_rigoureuse.py, ablations.py, robustesse.py, "
+                "xai.py et selection_modele.py, puis le contrôle de "
+                "cohérence (src.evaluation.coherence). Le test ne sert "
+                "qu'à l'évaluation finale, jamais à choisir les "
+                "hyperparamètres."
+            ),
+        },
+        "configurations": resultats,
+    }
+    chemin_artefact = Path(plan["artefact"])
+    if not chemin_artefact.is_absolute():
+        chemin_artefact = racine / chemin_artefact
+    chemin_artefact.parent.mkdir(parents=True, exist_ok=True)
+    chemin_artefact.write_text(
+        json.dumps(artefact, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    return chemin_artefact
+
+
 def run(chemin_config):
+    _exiger_dependances()
     params = _charger_yaml(chemin_config)
     model_config_path = Path(chemin_config).resolve().parent / "model.yaml"
     config_base = _charger_yaml(model_config_path)
@@ -1176,12 +1476,48 @@ def run(chemin_config):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        sys.exit(
-            "Usage : python -m src.optimisation.optimisation <chemin_config>"
-        )
-    resultats = run(sys.argv[1])
-    print("Ecrit :", resultats["json"])
-    print("Ecrit :", resultats["markdown"])
-    for plot in resultats["plots"]:
-        print("Ecrit :", plot)
+    parseur = argparse.ArgumentParser(
+        description="Optimisation Tâche 5 (Partie B)."
+    )
+    parseur.add_argument("config", help="chemin de configs/params.yaml")
+    parseur.add_argument(
+        "--appliquer-meilleurs",
+        action="store_true",
+        help=(
+            "au lieu de relancer la recherche, ré-entraîner les "
+            "configurations gagnantes de reports/optimisation_t5.json "
+            "sur les graines de confirmation (validation uniquement) et "
+            "écrire checkpoints + artefact"
+        ),
+    )
+    parseur.add_argument(
+        "--configuration",
+        action="append",
+        dest="configurations",
+        help="configuration à appliquer (répétable ; défaut : toutes)",
+    )
+    arguments = parseur.parse_args()
+    if arguments.configurations and not arguments.appliquer_meilleurs:
+        parseur.error("--configuration suppose --appliquer-meilleurs")
+    try:
+        if arguments.appliquer_meilleurs:
+            params = _charger_yaml(arguments.config)
+            chemin_artefact = appliquer_meilleurs_hyperparametres(
+                params,
+                arguments.config,
+                configurations=arguments.configurations,
+            )
+            print("Ecrit :", chemin_artefact)
+            print(
+                "Étape suivante : voir meta.etape_suivante_re_gel_predictions "
+                "dans l'artefact (copie vers models/, configuration "
+                "effective, re-gel des prédictions)."
+            )
+        else:
+            resultats = run(arguments.config)
+            print("Ecrit :", resultats["json"])
+            print("Ecrit :", resultats["markdown"])
+            for plot in resultats["plots"]:
+                print("Ecrit :", plot)
+    except RuntimeError as exc:
+        sys.exit(str(exc))

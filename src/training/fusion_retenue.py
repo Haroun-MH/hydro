@@ -63,12 +63,18 @@ def calibrer_beta(y_vrai, y_a, y_b):
 
 
 def _entrainer_b_sur_train_image(x_s, y_img, graine, config):
-    """Entraîne la tête B sur les jours image du train uniquement."""
+    """Entraîne la tête B sur les jours image du train uniquement.
+
+    La cible d'entraînement est centrée sur ``moyenne(y_img)`` ; ce décalage
+    est porté par ``modele_b.decalage_b`` et rajouté par son ``forward``.
+    Tout assemblage qui copie les poids de B doit aussi copier ce décalage
+    (sinon y_B vaut environ 0 au lieu d'environ 4,2 m sur un jour image).
+    """
     entr = config["entrainement"]
     epoques = int(config["entrainement_b"]["epoques"])
     moyenne = y_img.mean()
     torch.manual_seed(graine)
-    modele_b = ModeleUnimodalB(config)
+    modele_b = ModeleUnimodalB(config, decalage_b=float(moyenne))
     optimiseur = torch.optim.Adam(
         modele_b.parameters(),
         lr=float(entr["learning_rate"]),
@@ -77,7 +83,7 @@ def _entrainer_b_sur_train_image(x_s, y_img, graine, config):
     modele_b.train()
     for _ in range(epoques):
         optimiseur.zero_grad()
-        perte = F.mse_loss(modele_b(x_s), y_img - moyenne)
+        perte = F.mse_loss(modele_b(x_s), y_img)
         perte.backward()
         torch.nn.utils.clip_grad_norm_(
             modele_b.parameters(), float(entr["gradient_clip"])
@@ -102,6 +108,8 @@ def construire_resultats(model_config_path):
     nb_jours_image = {
         nom: int((datasets[nom].donnees["a"] == 1).sum()) for nom in SPLITS
     }
+    # Décalage de centrage de B : moyenne de la cible sur les jours image.
+    moyenne_cible_b = float(y_img.mean()) if len(y_img) else 0.0
 
     dossier_modeles = Path(model_config_path).resolve().parents[1] / "models"
     dossier_modeles.mkdir(exist_ok=True)
@@ -133,12 +141,22 @@ def construire_resultats(model_config_path):
         # 3) Assemblage du modèle multimodal retenu avec beta calibré.
         config_graine = copy.deepcopy(config)
         config_graine["fusion"]["retenue"]["beta"] = beta_calibre
+        config_graine["fusion"]["retenue"]["decalage_b"] = moyenne_cible_b
+        config_graine["fusion"]["retenue"]["moyenne_cible_b"] = moyenne_cible_b
         modele_b = _entrainer_b_sur_train_image(x_s_img, y_img, graine, config)
-        modele = construire_modele(config_graine, fusion="retenue", graine=graine)
+        modele = construire_modele(
+            config_graine,
+            fusion="retenue",
+            graine=graine,
+            decalage_b=float(modele_b.decalage_b),
+        )
         modele.encodeur_a.load_state_dict(modele_a.encodeur.state_dict())
         modele.tete_a.load_state_dict(modele_a.tete.state_dict())
         modele.encodeur_b.load_state_dict(modele_b.encodeur.state_dict())
         modele.tete_b.load_state_dict(modele_b.tete.state_dict())
+        # Source de vérité : le décalage porté par le modèle B entraîné.
+        with torch.no_grad():
+            modele.decalage_b.copy_(modele_b.decalage_b)
         modele.eval()
 
         # 4) Évaluation unique par split à la fin.
@@ -170,11 +188,16 @@ def construire_resultats(model_config_path):
                 torch.tensor(y_fus_img, dtype=torch.float32).reshape(-1, 1), y_i
             )
             m_img_sans_b = metriques(modele(x_a_i, s_i, torch.zeros_like(a_i)), y_i)
+            # Modèle assemblé tel quel sur les jours image (B y a été
+            # entraîné : lecture en échantillon, pas une évaluation LOO).
+            m_img_assemble = metriques(modele(x_a_i, s_i, a_i), y_i)
 
         chemin_modele = dossier_modeles / f"fusion_retenue_seed{graine}.pt"
         torch.save(modele.state_dict(), chemin_modele)
         parametres_mlflow = {
             **parametres,
+            "decalage_b": float(modele.decalage_b),
+            "moyenne_cible_b": moyenne_cible_b,
             "beta_calibre": beta_calibre,
             "beta_libre": beta_libre,
             "jours_image_train": nb_jours_image["train"],
@@ -200,10 +223,13 @@ def construire_resultats(model_config_path):
                 ),
                 "beta_calibre": beta_calibre,
                 "beta_libre": beta_libre,
+                "decalage_b": float(modele.decalage_b),
+                "moyenne_cible_b": moyenne_cible_b,
                 "scores": scores,
                 "jours_image_train_loo": {
                     "unimodal_a": m_img_a,
                     "fusion_retenue": m_img_fus,
+                    "fusion_retenue_assemblee_en_echantillon": m_img_assemble,
                     "sans_b": m_img_sans_b,
                 },
                 "masquage_test": {
@@ -226,6 +252,14 @@ def construire_resultats(model_config_path):
         "formule": "y = y_A + a * beta * (y_B - y_A)",
         "calibration_beta": "moindres carrés bornés [0, 1] sur les 15 jours image du train (LOO)",
         "jours_image": nb_jours_image,
+        "decalage_b": moyenne_cible_b,
+        "moyenne_cible_b": moyenne_cible_b,
+        "centrage_cible_b": (
+            "y_B inclut decalage_b (= moyenne de la cible sur les jours "
+            "image du train), persisté dans chaque checkpoint ; sans lui la "
+            "correction a * beta * (y_B - y_A) serait fausse d'environ "
+            "beta * moyenne_cible_b sur un jour image."
+        ),
         "nombre_parametres": compter_parametres(
             construire_modele(config, fusion="retenue", graine=42)
         ),

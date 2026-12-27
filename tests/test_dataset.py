@@ -11,7 +11,7 @@ import torch
 import yaml
 from rasterio.transform import Affine
 
-from src.alignment.alignement import construire_index
+from src.alignment.alignement import construire_index, construire_tableau
 from src.data.dataset import (
     COLONNES_A,
     MultimodalDataset,
@@ -140,7 +140,8 @@ def test_collate_conserve_les_jours_sans_image(tmp_path):
     assert lot["date"] == ["2019-01-01", "2020-01-01", "2021-01-01"]
 
 
-def test_bruit_uniquement_sur_train(tmp_path, monkeypatch):
+def test_bruit_uniquement_sur_train(tmp_path):
+    """Bruit seulement sur train, seulement après definir_epoque, re-tiré par époque."""
     _, _, table_path, index_path, params_path, model_path, stats_path = _creer_dataset(
         tmp_path, bruit=0.5
     )
@@ -151,36 +152,35 @@ def test_bruit_uniquement_sur_train(tmp_path, monkeypatch):
         model_config_path=model_path,
         normalization_path=stats_path,
     )
-    appels_bruit = []
-
-    def bruit_constant(valeurs):
-        appels_bruit.append(tuple(valeurs.shape))
-        return torch.ones_like(valeurs)
-
-    monkeypatch.setattr(torch, "randn_like", bruit_constant)
     stats = json.loads(stats_path.read_text(encoding="utf-8"))
     tableau = pd.read_csv(table_path)
 
-    train = dataset[0]["modalites"]["A"]
-    validation = dataset[16]["modalites"]["A"]
-    test = dataset[17]["modalites"]["A"]
-    attendu_train = (
-        torch.tensor(tableau.loc[0, COLONNES_A].to_numpy(dtype=float), dtype=torch.float32)
-        - torch.tensor(stats["mean"], dtype=torch.float32)
-    ) / torch.tensor(stats["std"], dtype=torch.float32) + 0.5
-    attendu_validation = (
-        torch.tensor(tableau.loc[16, COLONNES_A].to_numpy(dtype=float), dtype=torch.float32)
-        - torch.tensor(stats["mean"], dtype=torch.float32)
-    ) / torch.tensor(stats["std"], dtype=torch.float32)
-    attendu_test = (
-        torch.tensor(tableau.loc[17, COLONNES_A].to_numpy(dtype=float), dtype=torch.float32)
-        - torch.tensor(stats["mean"], dtype=torch.float32)
-    ) / torch.tensor(stats["std"], dtype=torch.float32)
+    def attendu_propre(ligne):
+        return (
+            torch.tensor(
+                tableau.loc[ligne, COLONNES_A].to_numpy(dtype=float),
+                dtype=torch.float32,
+            )
+            - torch.tensor(stats["mean"], dtype=torch.float32)
+        ) / torch.tensor(stats["std"], dtype=torch.float32)
 
-    assert torch.allclose(train, attendu_train)
-    assert torch.allclose(validation, attendu_validation)
-    assert torch.allclose(test, attendu_test)
-    assert appels_bruit == [(3,)]
+    # Sans époque définie, l'extraction reste propre (évaluation, OLS...).
+    assert torch.allclose(dataset[0]["modalites"]["A"], attendu_propre(0))
+
+    dataset.definir_epoque(1, graine=42)
+    train_epoque_1 = dataset[0]["modalites"]["A"]
+    assert not torch.allclose(train_epoque_1, attendu_propre(0))
+    # Même époque + même graine : bruit reproductible, ordre indépendant.
+    assert torch.equal(dataset[0]["modalites"]["A"], train_epoque_1)
+    # Validation et test ne sont jamais bruités.
+    assert torch.allclose(dataset[16]["modalites"]["A"], attendu_propre(16))
+    assert torch.allclose(dataset[17]["modalites"]["A"], attendu_propre(17))
+
+    # Époque suivante : le bruit est re-tiré.
+    dataset.definir_epoque(2, graine=42)
+    assert not torch.equal(dataset[0]["modalites"]["A"], train_epoque_1)
+    dataset.definir_epoque(None)
+    assert torch.allclose(dataset[0]["modalites"]["A"], attendu_propre(0))
 
 
 def _ecrire_geotiff(chemin: Path, bandes: list[np.ndarray], noms: list[str]):
@@ -274,3 +274,62 @@ def test_construit_index_et_cache_sans_reseau(tmp_path):
     assert index.loc[index.input_date == "2019-01-01", "s"].iloc[0] == pytest.approx(0.5)
     assert np.isnan(cache["s"][2])
     assert cache["scene_id"].tolist() == ["S1", "S1_EXTRA", "S2"]
+
+
+def test_construit_tableau_entrainement_aligne(tmp_path):
+    """Tableau J+1 : niveau/débit J, pluie J-1, cible J+1, cas complets."""
+    dates = pd.date_range("2018-12-31", periods=6, freq="D")
+    pd.DataFrame(
+        {
+            "date_obs_elab": dates.strftime("%Y-%m-%d"),
+            "resultat_obs_elab": [4000, 4100, 4200, 4300, 4400, 4500],
+        }
+    ).to_csv(tmp_path / "niveau.csv", index=False)
+    pd.DataFrame(
+        {
+            "date_obs_elab": dates.strftime("%Y-%m-%d"),
+            # Débit en l/s : 200000 -> 200 m3/s après conversion.
+            "resultat_obs_elab": [200000, 210000, None, 230000, 240000, 250000],
+        }
+    ).to_csv(tmp_path / "debit.csv", index=False)
+    pd.DataFrame(
+        {
+            "date": dates.strftime("%Y-%m-%d"),
+            "precipitation_mm": [1.0, 2.0, 3.0, 4.0, 5.0, 6.0],
+        }
+    ).to_csv(tmp_path / "pluie.csv", index=False)
+    config = {
+        "alignement": {
+            "niveau_ablon_csv": "niveau.csv",
+            "debit_amont_csv": "debit.csv",
+            "pluie_orly_csv": "pluie.csv",
+            "tableau_entrainement_csv": "sortie/tableau.csv",
+        },
+        "sorties": {},
+        "validation": {
+            "decoupage": {
+                "train": {"debut": "2019-01-01", "fin": "2019-01-02"},
+                "validation": {"debut": "2019-01-03", "fin": "2019-01-03"},
+                "test": {"debut": "2019-01-04", "fin": "2019-01-04"},
+                "chemin_table_entrainement": "tableau.csv",
+            }
+        },
+    }
+
+    sortie = construire_tableau(config, tmp_path)
+    tableau = pd.read_csv(sortie)
+
+    # 2019-01-02 écarté : débit manquant ce jour-là (aucune imputation).
+    assert tableau["input_date"].tolist() == [
+        "2019-01-01",
+        "2019-01-03",
+        "2019-01-04",
+    ]
+    premiere = tableau.iloc[0]
+    assert premiere["rain_measurement_date"] == "2018-12-31"
+    assert premiere["target_date"] == "2019-01-02"
+    assert premiere["ablon_level_today_m"] == pytest.approx(4.1)
+    assert premiere["upstream_flow_today_m3s"] == pytest.approx(210.0)
+    assert premiere["orly_rain_previous_period_mm"] == pytest.approx(1.0)
+    assert premiere["target_ablon_level_m_tomorrow"] == pytest.approx(4.2)
+    assert not tableau.isna().any().any()

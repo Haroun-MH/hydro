@@ -1,5 +1,6 @@
 """Assemblage modulaire du modèle multimodal depuis configs/model.yaml."""
 
+import math
 from pathlib import Path
 
 import torch
@@ -39,6 +40,26 @@ def _construire_fusion(nom: str, config: dict) -> nn.Module:
     raise ValueError(f"Fusion inconnue : {nom}")
 
 
+def decalage_b_depuis_config(config: dict, nom_fusion: str) -> float:
+    """Décalage de centrage de B lu dans la config (0 si absent).
+
+    La tête B de la fusion retenue est entraînée sur la cible centrée
+    ``y - moyenne(y_image)`` : ses poids bruts prédisent donc un écart, pas
+    des mètres. Le décalage (``decalage_b``, alias ``moyenne_cible_b``) doit
+    être rajouté à chaque prédiction B. Il ne concerne que la fusion
+    retenue : la concaténation est entraînée conjointement sur la cible non
+    centrée, son décalage reste donc toujours 0.
+    """
+    if nom_fusion != "retenue":
+        return 0.0
+    reglages = (config.get("fusion") or {}).get("retenue") or {}
+    valeur = reglages.get("decalage_b", reglages.get("moyenne_cible_b", 0.0))
+    valeur = float(valeur)
+    if not math.isfinite(valeur):
+        raise ValueError("fusion.retenue.decalage_b doit être fini.")
+    return valeur
+
+
 class ModeleMultimodal(nn.Module):
     """Modèle A + petite tête B + fusion choisie (concat, tardive ou retenue)."""
 
@@ -59,14 +80,26 @@ class ModeleMultimodal(nn.Module):
         self.indicateur_b = IndicateurImage(reglages_b["seuil_vv_db"])
 
         self.fusion = _construire_fusion(nom_fusion, config)
+        # Buffer (pas un paramètre) : persisté dans le state_dict, donc dans
+        # chaque checkpoint, sans changer le nombre de paramètres appris.
+        # Les anciens checkpoints sans cette clé sont gérés au chargement
+        # (voir src.evaluation.predictions._charger_fusion_retenue).
+        self.register_buffer(
+            "decalage_b",
+            torch.tensor(decalage_b_depuis_config(config, nom_fusion)),
+        )
 
     def predire_a(self, x_a: torch.Tensor) -> torch.Tensor:
         """Sortie du modèle A seul, en mètres."""
         return self.tete_a(self.encodeur_a(x_a))
 
     def predire_b(self, s: torch.Tensor) -> torch.Tensor:
-        """Sortie de la petite tête B seule (jours image), en mètres."""
-        return self.tete_b(self.encodeur_b(s))
+        """Sortie de la petite tête B seule (jours image), en mètres.
+
+        Inclut le décalage de centrage : sans lui, la tête retenue (entraînée
+        sur cible centrée) renverrait environ 0 au lieu d'environ 4,2 m.
+        """
+        return self.tete_b(self.encodeur_b(s)) + self.decalage_b
 
     def forward(
         self, x_a: torch.Tensor, s: torch.Tensor, a: torch.Tensor
@@ -75,7 +108,9 @@ class ModeleMultimodal(nn.Module):
         h_a = self.encodeur_a(x_a)
         y_a = self.tete_a(h_a)
         h_b = self.encodeur_b(s)
-        y_b = self.tete_b(h_b)
+        # y_b en mètres (décalage rajouté) avant la fusion : c'est ce qui
+        # corrige la fusion retenue assemblée sur les jours image.
+        y_b = self.tete_b(h_b) + self.decalage_b
         self.dernier_y_a = y_a
         self.dernier_y_b = y_b
         self.dernier_a = a
@@ -85,15 +120,28 @@ class ModeleMultimodal(nn.Module):
 
 
 def construire_modele(
-    config: dict, fusion: str | None = None, graine: int | None = None
+    config: dict,
+    fusion: str | None = None,
+    graine: int | None = None,
+    decalage_b: float | None = None,
 ) -> ModeleMultimodal:
     """Fixe la graine puis assemble le modèle demandé.
 
     Par défaut : fusion active et graine lues dans configs/model.yaml.
+    ``decalage_b`` (fusion retenue seulement) écrase la valeur de la config :
+    c'est la moyenne de la cible sur les jours image du train.
     """
     nom_fusion = config["fusion"]["active"] if fusion is None else fusion
     graine_utilisee = (
         config["entrainement"]["graine"] if graine is None else graine
     )
     torch.manual_seed(int(graine_utilisee))
-    return ModeleMultimodal(config, nom_fusion)
+    modele = ModeleMultimodal(config, nom_fusion)
+    if decalage_b is not None:
+        if nom_fusion != "retenue":
+            raise ValueError("decalage_b ne concerne que la fusion retenue.")
+        if not math.isfinite(float(decalage_b)):
+            raise ValueError("decalage_b doit être fini.")
+        with torch.no_grad():
+            modele.decalage_b.fill_(float(decalage_b))
+    return modele
