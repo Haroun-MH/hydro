@@ -414,7 +414,7 @@ selection:
 mlflow:
   suivi_uri: "mlruns"
   nom_experience: "hydro"
-  auteur: " Meriem Touni &Haroun-MH"
+  auteur: "Hammami Haroun Malek et Toumi Meriem"
 # Images satellite Sentinel-1 / Sentinel-2 (catalogue Microsoft Planetary Computer)
 # Chaque série liste les identifiants exacts des scènes à récupérer
 # (reproduction des 28 scènes des manifestes) ; zone, bandes et découpage

@@ -121,7 +121,7 @@ def construire_rapport(params):
         rightMargin=1.5 * cm, leftMargin=1.5 * cm,
         topMargin=1.4 * cm, bottomMargin=1.4 * cm,
         title="Projet multimodal - Tache 5",
-        author="Meriem Toumi",
+        author="Hammami Haroun Malek et Toumi Meriem",
     )
     story = []
 
@@ -149,7 +149,7 @@ def construire_rapport(params):
         Spacer(1, 0.5 * cm),
         _paragraphe("Rapport technique et scientifique - Annee universitaire 2026-2027", styles["CorpsFR"]),
         Spacer(1, 4 * cm),
-        _paragraphe("Auteurs : projet en binome", styles["CorpsFR"]),
+        _paragraphe("Auteurs : Hammami Haroun Malek et Toumi Meriem", styles["CorpsFR"]),
         _paragraphe("Livrable : rapport PDF, code reproductible, resultats MLflow", styles["CorpsFR"]),
         PageBreak(),
     ])
