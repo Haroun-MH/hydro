@@ -87,7 +87,11 @@ def _lire_serie_quotidienne(chemin, colonne_date, colonne_valeur, nom):
         dates = pd.to_datetime(brut, errors="raise", utc=True, format="mixed")
         dates = dates.dt.tz_convert("Europe/Paris").dt.tz_localize(None)
     dates = dates.dt.normalize()
-    valeurs = pd.to_numeric(tableau[colonne_valeur], errors="coerce")
+    brut_valeurs = (
+        tableau[colonne_valeur].astype(str).str.replace(r"[\s\u202f]", "", regex=True)
+        .str.replace(",", ".", regex=False)
+    )
+    valeurs = pd.to_numeric(brut_valeurs, errors="coerce")
     serie = pd.Series(valeurs.to_numpy(dtype=float), index=dates, name=nom)
     if serie.index.duplicated().any():
         raise ValueError(f"Dates en double dans {chemin} ({nom}).")
