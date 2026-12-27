@@ -215,11 +215,11 @@ def construire_rapport(params):
     story.append(_tableau(resume_lignes, [4 * cm, 3.5 * cm, 3.5 * cm, 3.5 * cm]))
     story.append(Spacer(1, 8))
     story.append(_paragraphe(
-        "<b>Conclusion scientifique.</b> La fusion retenue apporte une amélioration "
-        "modeste mais reproductible par rapport au modèle unimodal A sur les 687 jours "
-        "du test. Elle reste comparable à la fusion simple. Les gains doivent donc être "
-        "interprétés avec prudence, surtout parce qu'aucune image n'est disponible dans "
-        "le test officiel.",
+        "<b>Conclusion scientifique.</b> Aucune image n'étant disponible en validation "
+        "ni en test, la fusion retenue y est exactement égale au modèle unimodal A "
+        "(repli a=0) : le test officiel ne peut donc pas démontrer un gain multimodal. "
+        "L'apport éventuel de B ne peut être jugé que sur les jours image du train, "
+        "où le signal scalaire reste faible (voir parties C et E).",
         styles["CorpsFR"],
     ))
     story.append(PageBreak())
@@ -236,9 +236,9 @@ def construire_rapport(params):
     story.append(_paragraphe("Decoupage temporel", styles["SousTitre"]))
     decoupage = [
         ["Partie", "Periode", "Effet"],
-        ["Train", "2007-01-01 - 2019-12-31", "4595 jours; 15 jours avec image"],
-        ["Validation", "2020-01-01 - 2022-12-31", "1096 jours; aucune image"],
-        ["Test officiel", "2023-01-01 - 2024-12-30", "687 jours; aucune image"],
+        ["Train", "2007-01-01 - 2019-12-31", "jours image uniquement dans cette partie (voir artefact)"],
+        ["Validation", "2020-01-01 - 2022-12-31", "aucune image"],
+        ["Test officiel", "2023-01-01 - 2024-12-30", "aucune image"],
     ]
     story.append(_tableau(decoupage, [3 * cm, 6 * cm, 6 * cm]))
     story.append(_paragraphe("Repartition du test", styles["SousTitre"]))
@@ -285,10 +285,10 @@ def construire_rapport(params):
         ])
     story.append(_tableau(wilcoxon_lignes, [5 * cm, 2.5 * cm, 2.3 * cm, 2.7 * cm, 3.2 * cm]))
     story.append(_paragraphe(
-        "Lecture : la fusion retenue est significativement meilleure que le modèle unimodal A "
-        "(p=0.0176), mais la différence avec la fusion simple n'est pas significative "
-        "(p=0.4915). La cible continue rend McNemar, ROC, matrice de confusion et ECE "
-        "non adaptés.",
+        "Lecture : les p-values ci-dessus sont lues telles quelles (correction de Holm "
+        "appliquée dans l'artefact d'évaluation) ; retenue et unimodal A étant identiques "
+        "sur le test sans image, leur comparaison est triviale. La cible continue rend "
+        "McNemar, ROC, matrice de confusion et ECE non adaptés.",
         styles["CorpsFR"],
     ))
     story.append(_paragraphe("Analyse par régime", styles["SousTitre"]))
@@ -325,8 +325,8 @@ def construire_rapport(params):
         ["Essais", f"{budget['n_trials_par_configuration']} par configuration, {budget['total_essais']} au total"],
         ["Graine de recherche", str(budget["graine_recherche"])],
         ["Confirmation", ", ".join(str(g) for g in budget["graines_confirmation"])],
-        ["Train / validation", "4595 / 1096 jours"],
-        ["Images", "15 dans le train, 0 en validation et test"],
+        ["Train / validation", "voir decoupage temporel"],
+        ["Images", "uniquement dans le train, 0 en validation et test"],
     ], [5 * cm, 10 * cm]))
     story.append(_paragraphe("Espace de recherche", styles["SousTitre"]))
     story.append(_tableau([
@@ -409,7 +409,7 @@ def construire_rapport(params):
         "jour par jour). La suppression de la modalité B coûte "
         f"{ecart_sans_b:.4f} m de RMSE agrégé et l'écart entre fusion retenue et "
         f"concaténation est de {ecart_concat:+.4f} m. L'évaluation de B seule "
-        "utilise un protocole leave-one-out sur 15 jours image du train, donc "
+        "utilise un protocole leave-one-out sur les jours image du train, donc "
         "elle n'est pas directement comparable au test. Les lignes modality "
         "dropout, perte auxiliaire et gel/affinage portent leur statut dans le "
         "tableau : mesurées si l'artefact de ré-entraînement isolé existe, "
@@ -474,7 +474,7 @@ def construire_rapport(params):
     shapley = xai["shapley_modalites"]
     story.append(_paragraphe(
         "Les valeurs de Shapley exactes sont calculées sur les quatre combinaisons "
-        "des modalités A/B sur les 15 jours image du train. La contribution absolue "
+        "des modalités A/B sur les jours image du train. La contribution absolue "
         "moyenne est "
         f"<b>{shapley['A_moyen_absolu']:.4f}</b> pour A et "
         f"<b>{shapley['B_moyen_absolu']:.4f}</b> pour B.",
