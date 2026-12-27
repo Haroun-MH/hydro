@@ -1,4 +1,4 @@
-﻿# Paramètres du projet — Seine à Ablon
+# Paramètres du projet — Seine à Ablon
 # Squelette : sections vides à compléter plus tard. Pas de code ici, seulement des réglages.
 
 # Chemins des données actuelles (rien à modifier, juste pour s'y retrouver)
@@ -501,3 +501,8 @@ alignement:
   facteur_niveau_m: 0.001
   facteur_debit_m3s: 0.001
   decalage_pluie_jours: 1
+  # Changement de référentiel Ablon : rampe de ~912 mm/jour en janvier
+  # 2019, puis +27,36 m constant (médianes avant/après). Transition exclue.
+  decalage_niveau_m: 27.36
+  transition_niveau_debut: "2019-01-01"
+  date_debut_decalage_niveau: "2019-02-01"

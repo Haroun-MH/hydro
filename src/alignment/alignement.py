@@ -98,6 +98,26 @@ def _lire_serie_quotidienne(chemin, colonne_date, colonne_valeur, nom):
     return serie.sort_index()
 
 
+def _harmoniser_niveau(niveau, reglages):
+    """Corrige le changement de référentiel Ablon de janvier 2019.
+
+    La série brute monte de ~912 mm/jour pendant janvier 2019 puis se
+    stabilise ~27,36 m au-dessus de l'ancien référentiel (altitude vs
+    hauteur d'échelle). On exclut le mois de transition et on soustrait
+    le décalage constant ensuite ; paramètres dans configs/params.yaml
+    (section alignement), aucun chiffre en dur dans le code métier.
+    """
+    decalage = float(reglages.get("decalage_niveau_m") or 0.0)
+    if not decalage:
+        return niveau
+    debut = pd.Timestamp(reglages["date_debut_decalage_niveau"])
+    transition_debut = pd.Timestamp(reglages["transition_niveau_debut"])
+    niveau = niveau.copy()
+    niveau.loc[(niveau.index >= transition_debut) & (niveau.index < debut)] = float("nan")
+    niveau.loc[niveau.index >= debut] -= decalage
+    return niveau
+
+
 def construire_tableau(
     config: dict, chemin_racine: str | Path = "."
 ) -> Path:
@@ -125,12 +145,12 @@ def construire_tableau(
         or decoupage["chemin_table_entrainement"]
     )
 
-    niveau = _lire_serie_quotidienne(
+    niveau = _harmoniser_niveau(_lire_serie_quotidienne(
         chemin_niveau,
         reglages["colonne_date_hubeau"],
         reglages["colonne_valeur_hubeau"],
         "niveau",
-    ) * float(reglages["facteur_niveau_m"])
+    ) * float(reglages["facteur_niveau_m"]), reglages)
     debit = _lire_serie_quotidienne(
         chemin_debit,
         reglages["colonne_date_hubeau"],
