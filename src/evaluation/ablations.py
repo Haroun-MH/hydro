@@ -163,7 +163,7 @@ def _stats_test(evaluation, nom):
 
 
 def _stats_b(rapport_b):
-    """Métriques LOO d'Unimodal B sur les 15 jours image du train."""
+    """Métriques LOO d'Unimodal B sur les jours image du train."""
     resume = rapport_b["resume"]
     return {
         "rmse_agrege_test": None,
@@ -283,7 +283,7 @@ def construire_ablations(params):
         ),
         _configuration(
             "Sans modalité A (B seule)",
-            "LOO sur 15 jours image du train (hors test)",
+            "LOO sur jours image du train (hors test)",
             b,
             complet_rmse,
             "mesuré sur autre protocole",
@@ -357,7 +357,7 @@ def construire_ablations(params):
         "source_test": sorties["evaluation_rigoureuse_json"],
         "source_b": sorties["unimodal_b"],
         "protocole_b": (
-            "Unimodal B est évalué en leave-one-out sur 15 jours image du train ; "
+            "Unimodal B est évalué en leave-one-out sur jours image du train ; "
             "aucune image dans le test officiel."
         ),
         "limite_principale": (
@@ -436,7 +436,7 @@ def construire_ablations(params):
             "",
             "- Toutes les comparaisons sur le test officiel utilisent le même RMSE agrégé que les Parties A et F (prédiction moyennée sur les graines) ; la moyenne ± écart-type par graine reste fournie comme indicateur de variabilité.",
             "- Sans modalité B, le meilleur score disponible sur le test est celui du modèle unimodal A ; l'écart est calculé avec la même définition.",
-            "- La comparaison sans modalité A utilise le leave-one-out sur les 15 jours image du train, pas le test officiel : aucun écart chiffré n'est donc affiché face au modèle complet.",
+            "- La comparaison sans modalité A utilise le leave-one-out sur les jours image du train, pas le test officiel : aucun écart chiffré n'est donc affiché face au modèle complet.",
             "- La fusion tardive avec beta 0 est strictement équivalente à A dans l'implémentation existante.",
         ]
     )

@@ -313,7 +313,7 @@ def construire_xai(params, params_path):
         for nom in colonnes
     }
 
-    # Shapley exact sur les 15 jours image du train. predire_b inclut le
+    # Shapley exact sur les jours image du train. predire_b inclut le
     # décalage de centrage : y_b est en mètres, comparable à y_a et y_empty.
     images = dataset_train.donnees["a"].to_numpy() == 1
     x_a_img = train_obs["x_a"][torch.from_numpy(images)]
@@ -533,8 +533,8 @@ def construire_xai(params, params_path):
         "# Explicabilité — Tâche 5 (Partie E)",
         "",
         "## Contributions des modalités",
-        f"- Moyenne absolue Shapley sur 15 jours image — A : {resultats['shapley_modalites']['A_moyen_absolu']:.4f}",
-        f"- Moyenne absolue Shapley sur 15 jours image — B : {resultats['shapley_modalites']['B_moyen_absolu']:.4f}",
+        f"- Moyenne absolue Shapley sur jours image — A : {resultats['shapley_modalites']['A_moyen_absolu']:.4f}",
+        f"- Moyenne absolue Shapley sur jours image — B : {resultats['shapley_modalites']['B_moyen_absolu']:.4f}",
         f"- y_B inclut le décalage de centrage decalage_b = {float(modele_retenue.decalage_b):.4f} m (source : {resultats['shapley_modalites']['source_decalage_b']}).",
         "",
         "### Shapley par régime de niveau",
@@ -598,7 +598,7 @@ def construire_xai(params, params_path):
         "",
         "## Limites",
         "- Aucune image n'est disponible dans le test officiel.",
-        "- B est donc expliquée seulement sur les 15 jours image du train.",
+        "- B est donc expliquée seulement sur les jours image du train.",
         "",
     ])
     lignes.extend([f"- `{plot}`" for plot in plots])

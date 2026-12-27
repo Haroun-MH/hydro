@@ -662,12 +662,11 @@ def construire_rapport(params):
         story.append(_paragraphe(f"• {livrable}", styles["CorpsFR"]))
     story.append(_paragraphe("Conclusion finale", styles["SousTitre"]))
     story.append(_paragraphe(
-        "La Tâche 5 fournit une base scientifique solide pour sélectionner un modèle "
-        "de fusion selon performance, complexité et robustesse. Le modèle fusion retenue "
-        "est retenu pour son meilleur score global, mais sa supériorité sur la fusion "
-        "simple n'est pas statistiquement significative sur le test. Avant déploiement "
-        "dans la Tâche 6, il faut renforcer les expériences B réelles, les ablations "
-        "indépendantes, les tests de robustesse multimodale et les mesures GPU.",
+        f"La Tâche 5 fournit une base scientifique solide pour sélectionner un modèle "
+        f"selon performance, complexité et robustesse. Le modèle retenu est {final} "
+        f"(meilleur score global sans utiliser le test pour décider). Avant déploiement "
+        f"dans la Tâche 6, il faut surtout collecter des images B en validation/test : "
+        f"sans elles, aucun gain multimodal ne peut être démontré.",
         styles["CorpsFR"],
     ))
 

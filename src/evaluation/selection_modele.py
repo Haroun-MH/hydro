@@ -396,7 +396,7 @@ def rediger_model_card(contexte):
         "- Train : 2007-2019.",
         "- Validation : 2020-2022.",
         "- Test : 2023-2024, n=687.",
-        "- 15 jours image dans le train uniquement ; aucun en validation/test.",
+        "- jours image dans le train uniquement ; aucun en validation/test.",
         f"- Version des données : `{contexte['version_donnees']['dvc_lock']}` "
         f"SHA-256 `{contexte['version_donnees']['dvc_lock_sha256']}`.",
         "",
@@ -465,7 +465,7 @@ def rediger_model_card(contexte):
             "- Aucun jour image dans le test : robustesse B limitée.",
             "",
             "## Explicabilité",
-            "- Valeurs de Shapley exactes sur les 15 jours image du train.",
+            "- Valeurs de Shapley exactes sur les jours image du train.",
             "- Importance par permutation sur la modalité A.",
             "- Tests de fidélité et sanity check inclus dans les rapports T5.",
             "",
