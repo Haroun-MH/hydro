@@ -82,7 +82,7 @@ def test_arithmetique_fusion_avec_et_sans_decalage():
 
 def test_unimodal_b_forward_en_metres_et_persiste():
     torch = pytest.importorskip("torch")
-    from src.training.unimodal_b import ModeleUnimodalB, charger_modele_b
+    from src.training.unimodal_b import ModeleUnimodalB
 
     config = _config()
     modele = ModeleUnimodalB(config, decalage_b=4.2)
@@ -95,7 +95,7 @@ def test_unimodal_b_forward_en_metres_et_persiste():
 
 def test_charger_modele_b_ancien_checkpoint(tmp_path):
     torch = pytest.importorskip("torch")
-    from src.training.unimodal_b import ModeleUnimodalB, charger_modele_b
+    from src.training.unimodal_b import ModeleUnimodalB
 
     config = _config()
     ancien = ModeleUnimodalB(config, decalage_b=4.2).state_dict()
@@ -109,7 +109,7 @@ def test_charger_modele_b_ancien_checkpoint(tmp_path):
 
 
 def test_fusion_retenue_predire_b_et_forward_corriges():
-    torch = pytest.importorskip("torch")
+    pytest.importorskip("torch")
     from src.models.multimodal import construire_modele
 
     config = _config(beta=0.5)
@@ -130,7 +130,7 @@ def test_fusion_retenue_predire_b_et_forward_corriges():
 
 
 def test_concatenation_ignore_le_decalage_config():
-    torch = pytest.importorskip("torch")
+    pytest.importorskip("torch")
     from src.models.multimodal import construire_modele
 
     # La concaténation est entraînée sur cible non centrée : même si la

@@ -216,7 +216,7 @@ def test_construire_evaluation_structure_et_coherence():
     assert comparaison["significatif_holm"] is True
     # Wilcoxon par graine : 42 vs 42 et 43 vs 43.
     par_graine = comparaison["par_graine"]
-    assert [(l["graine_reference"], l["graine_comparee"]) for l in par_graine] == [
+    assert [(ligne["graine_reference"], ligne["graine_comparee"]) for ligne in par_graine] == [
         ("42", "42"),
         ("43", "43"),
     ]
@@ -272,7 +272,7 @@ def test_construire_evaluation_bootstrap_iid_configurable():
     assert bootstrap["methode_bootstrap"] == "iid"
     assert bootstrap["longueur_bloc"] is None
     par_graine = evaluation["comparaisons_wilcoxon"][0]["par_graine"]
-    assert [(l["graine_reference"], l["graine_comparee"]) for l in par_graine] == [
+    assert [(ligne["graine_reference"], ligne["graine_comparee"]) for ligne in par_graine] == [
         ("42", "unique"),
         ("43", "unique"),
     ]
