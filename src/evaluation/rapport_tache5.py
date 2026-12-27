@@ -410,9 +410,10 @@ def construire_rapport(params):
         f"{ecart_sans_b:.4f} m de RMSE agrégé et l'écart entre fusion retenue et "
         f"concaténation est de {ecart_concat:+.4f} m. L'évaluation de B seule "
         "utilise un protocole leave-one-out sur 15 jours image du train, donc "
-        "elle n'est pas directement comparable au test. Les ablations "
-        "modality dropout, perte auxiliaire et gel/affinage restent des proxys "
-        "T4 nécessitant des ré-entraînements indépendants pour devenir probantes.",
+        "elle n'est pas directement comparable au test. Les lignes modality "
+        "dropout, perte auxiliaire et gel/affinage portent leur statut dans le "
+        "tableau : mesurées si l'artefact de ré-entraînement isolé existe, "
+        "sinon proxy T4 explicitement étiqueté.",
         styles["CorpsFR"],
     ))
     image = _image("reports/ablations_plots/ablations_rmse_test.png")
@@ -521,16 +522,19 @@ def construire_rapport(params):
     # Partie F.
     story.append(_paragraphe("8. Partie F - Selection du modele final", styles["TitreSection"]))
     story.append(_paragraphe(
-        "La sélection ne repose pas uniquement sur la performance. Trois critères sont "
-        "pondérés : RMSE test 50 %, nombre de paramètres 20 %, latence CPU p95 30 %. "
-        "Chaque dimension est normalisée entre les candidats.",
+        "La sélection ne repose pas uniquement sur la performance et n'utilise "
+        "pas le test pour décider : RMSE validation 40 %, robustesse 25 %, "
+        "complexité (paramètres) 15 %, latence CPU p95 20 %. Le RMSE test est "
+        "rapporté à titre informatif. Chaque dimension est normalisée entre "
+        "les candidats.",
         styles["CorpsFR"],
     ))
     selection_lignes = [["Critère", "Poids", "Interpretation"]]
     selection_lignes.extend([
-        ["Performance RMSE", "50%", "Minimiser l'erreur test"],
-        ["Nombre de paramètres", "20%", "Favoriser les modèles plus compacts"],
-        ["Latence p95 CPU", "30%", "Favoriser l'inference rapide"],
+        ["Performance RMSE validation", "40%", "Minimiser l'erreur de validation"],
+        ["Robustesse", "25%", "Limiter la dégradation sous bruit sur A"],
+        ["Nombre de paramètres", "15%", "Favoriser les modèles plus compacts"],
+        ["Latence p95 CPU", "20%", "Favoriser l'inference rapide"],
     ])
     story.append(_tableau(selection_lignes, [5 * cm, 3 * cm, 7 * cm]))
     scores_lignes = [["Modele", "RMSE", "Paramètres", "p50", "p95", "Score"]]

@@ -7,17 +7,18 @@ Aucune métrique n'est calculée ici : tout sera dérivé de ces tableaux.
 """
 
 import json
+import math
 import sys
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
-import torch
 import yaml
 
-from src.data.dataset import CIBLE, COLONNES_A, MultimodalDataset
-from src.models.multimodal import construire_modele
-from src.training.fusion_simple import ModeleFusionSimple
-from src.training.unimodal import ModeleUnimodalA
+try:
+    import torch
+except ImportError:  # helpers purs testables sans torch installé
+    torch = None
 
 RACINE = Path(__file__).resolve().parents[2]
 GRAINES = (42, 43, 44)
@@ -30,6 +31,8 @@ def _charger_yaml(chemin):
 
 def _extraire_observations(dataset):
     """Extrait les entrées propres (sans bruit) d'un dataset."""
+    from src.data.dataset import CIBLE, COLONNES_A
+
     donnees = dataset.donnees
     valeurs_a = donnees[COLONNES_A].to_numpy(dtype=np.float32)
     moyenne = dataset.moyenne.numpy()
@@ -122,6 +125,8 @@ def _predire_a(modele, x_a):
 
 
 def _charger_unimodal_a(config, chemin):
+    from src.training.unimodal import ModeleUnimodalA
+
     modele = ModeleUnimodalA(config)
     modele.load_state_dict(torch.load(chemin, map_location="cpu"))
     modele.eval()
@@ -129,6 +134,8 @@ def _charger_unimodal_a(config, chemin):
 
 
 def _charger_fusion_simple(config, graine, chemin):
+    from src.training.fusion_simple import ModeleFusionSimple
+
     modele = ModeleFusionSimple(config, graine)
     etat = torch.load(chemin, map_location="cpu")
     incompatible = modele.load_state_dict(etat, strict=False)
@@ -143,9 +150,135 @@ def _charger_fusion_simple(config, graine, chemin):
     return modele
 
 
-def _charger_fusion_retenue(config, graine, chemin):
-    modele = construire_modele(config, fusion="retenue", graine=graine)
-    modele.load_state_dict(torch.load(chemin, map_location="cpu"))
+def _valeur_decalage(dictionnaire):
+    """decalage_b / moyenne_cible_b d'un dict, ou None si absent."""
+    if not isinstance(dictionnaire, dict):
+        return None
+    for cle in ("decalage_b", "moyenne_cible_b"):
+        if cle in dictionnaire and dictionnaire[cle] is not None:
+            return float(dictionnaire[cle])
+    return None
+
+
+def resoudre_decalage_b(
+    decalage_explicite=None,
+    metadonnees=None,
+    etat=None,
+    config=None,
+    rapport=None,
+    moyenne_derivee=None,
+):
+    """Résout le décalage de centrage de B et sa source, sans valeur par défaut.
+
+    Ordre : argument explicite, métadonnées du checkpoint, buffer
+    ``decalage_b`` du state_dict, config (``fusion.retenue``), rapport
+    ``unimodal_b.json``, moyenne dérivée des jours image du train. Lève
+    ``ValueError`` si aucune source ne le fournit : retomber sur 0
+    réintroduirait le bug de centrage (y_B autour de 0 au lieu de ~4,2 m).
+    Fonction pure (numpy seulement) pour être testable sans torch.
+    """
+    candidats = [
+        ("explicite", decalage_explicite),
+        ("metadonnees_checkpoint", _valeur_decalage(metadonnees)),
+        (
+            "checkpoint",
+            float(etat["decalage_b"])
+            if isinstance(etat, dict) and "decalage_b" in etat
+            else None,
+        ),
+        (
+            "config",
+            _valeur_decalage(
+                ((config or {}).get("fusion") or {}).get("retenue")
+            ),
+        ),
+        ("rapport_unimodal_b", _valeur_decalage(rapport)),
+        ("moyenne_jours_image_train", moyenne_derivee),
+    ]
+    for source, valeur in candidats:
+        if valeur is None:
+            continue
+        valeur = float(valeur)
+        if not math.isfinite(valeur):
+            raise ValueError(f"decalage_b non fini (source : {source}).")
+        return valeur, source
+    raise ValueError(
+        "decalage_b introuvable : checkpoint ancien sans décalage, ni "
+        "config, ni rapport unimodal_b, ni moyenne des jours image du "
+        "train. Fournir decalage_b=moyenne de la cible sur les jours "
+        "image du train plutôt que de prédire B centrée autour de 0."
+    )
+
+
+def _rapport_unimodal_b(chemin_modele):
+    """Lit reports/unimodal_b.json à côté de models/, s'il existe."""
+    chemin = Path(chemin_modele).resolve().parents[1] / "reports" / "unimodal_b.json"
+    if not chemin.exists():
+        return None
+    try:
+        return json.loads(chemin.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+@lru_cache(maxsize=1)
+def _moyenne_cible_b_train():
+    """Moyenne de la cible sur les jours image du train (anciens checkpoints)."""
+    from src.data.dataset import CIBLE, MultimodalDataset
+
+    donnees = MultimodalDataset(split="train").donnees
+    images = donnees[donnees["a"] == 1]
+    if images.empty:
+        raise ValueError("Aucun jour image dans le train pour dériver decalage_b.")
+    return float(images[CIBLE].mean())
+
+
+def _charger_fusion_retenue(config, graine, chemin, decalage_b=None):
+    """Charge la fusion retenue en garantissant le décalage de centrage de B.
+
+    Nouveaux checkpoints : ``decalage_b`` est un buffer du state_dict.
+    Anciens checkpoints (sans cette clé, seule clé manquante tolérée) : le
+    décalage est résolu depuis l'argument, la config, le rapport
+    ``unimodal_b.json`` voisin, puis la moyenne de la cible sur les jours
+    image du train ; si rien ne le fournit, erreur explicite (jamais 0
+    silencieux). La source retenue est exposée via
+    ``modele.source_decalage_b``.
+    """
+    from src.models.multimodal import construire_modele
+
+    charge = torch.load(chemin, map_location="cpu")
+    metadonnees, etat = {}, charge
+    if isinstance(charge, dict) and "state_dict" in charge:
+        metadonnees, etat = charge, charge["state_dict"]
+    rapport = _rapport_unimodal_b(chemin)
+    try:
+        valeur, source = resoudre_decalage_b(
+            decalage_explicite=decalage_b,
+            metadonnees=metadonnees,
+            etat=etat,
+            config=config,
+            rapport=rapport,
+        )
+    except ValueError:
+        # Dernier recours documenté : dériver des jours image du train.
+        valeur, source = resoudre_decalage_b(
+            moyenne_derivee=_moyenne_cible_b_train()
+        )
+    modele = construire_modele(
+        config, fusion="retenue", graine=graine, decalage_b=valeur
+    )
+    incompatible = modele.load_state_dict(etat, strict=False)
+    manquantes = set(incompatible.missing_keys) - {"decalage_b"}
+    if manquantes or incompatible.unexpected_keys:
+        raise ValueError(
+            f"Chargement impossible de {chemin} : manquantes="
+            f"{sorted(manquantes)}, inattendues={incompatible.unexpected_keys}."
+        )
+    # load_state_dict a pu écraser le buffer avec celui du checkpoint :
+    # réimposer la valeur résolue (identique si elle vient du checkpoint).
+    with torch.no_grad():
+        modele.decalage_b.fill_(valeur)
+    modele.source_decalage_b = source
     modele.eval()
     return modele
 
@@ -180,6 +313,8 @@ def _predire_regression_lineaire_exacte(observations_train, observations_test):
 
 def construire_predictions(params, params_path):
     """Charge les modèles finaux et calcule leurs prédictions sur le test."""
+    from src.data.dataset import MultimodalDataset
+
     sorties = params["sorties"]
     model_config_path = Path(params_path).resolve().parent / "model.yaml"
     config = _charger_yaml(model_config_path)
@@ -239,6 +374,8 @@ def construire_predictions(params, params_path):
             "protocole": "test officiel (3 graines, checkpoints T4)",
             "graines": {},
             "beta_par_graine": {},
+            "decalage_b_par_graine": {},
+            "source_decalage_b_par_graine": {},
         },
     }
     for graine in GRAINES:
@@ -264,6 +401,12 @@ def construire_predictions(params, params_path):
         predictions["fusion_retenue"]["beta_par_graine"][str(graine)] = float(
             modele_retenue.fusion.beta
         )
+        predictions["fusion_retenue"]["decalage_b_par_graine"][str(graine)] = float(
+            modele_retenue.decalage_b
+        )
+        predictions["fusion_retenue"]["source_decalage_b_par_graine"][
+            str(graine)
+        ] = getattr(modele_retenue, "source_decalage_b", "inconnue")
 
     predictions["persistance"] = {
         "protocole": "test officiel (aucun apprentissage)",

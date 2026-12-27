@@ -1,4 +1,20 @@
-"""Aligne les scènes Sentinel sur le tableau quotidien de prévision."""
+"""Alignement quotidien : tableau de prévision J+1 et index Sentinel.
+
+Deux productions, deux sous-commandes :
+- ``tableau`` : construit le tableau d'entraînement aligné par date
+  (niveau Ablon J, débit amont J, pluie Orly de la période précédente,
+  cible niveau J+1) depuis les CSV sources ;
+- ``index`` (défaut historique) : aligne les scènes Sentinel sur ce
+  tableau et produit l'index quotidien + le cache des indicateurs.
+
+Les chemins et conversions du tableau viennent de la section optionnelle
+``alignement`` de configs/params.yaml ; à défaut, les valeurs ci-dessous
+reprennent les fichiers déjà présents dans le dépôt (sorties du pipeline
+et fichier brut Sainte-Assise suivi par DVC). Le facteur de conversion du
+débit suppose une source Hub'Eau en l/s (QMNJ) : à confirmer dans
+params.yaml (``alignement.facteur_debit_m3s``) avant de régénérer le
+tableau officiel.
+"""
 
 from pathlib import Path
 
@@ -31,6 +47,123 @@ def attribuer_split(dates: pd.Series, decoupage: dict) -> pd.Series:
         dates_hors_plage = dates.loc[splits.isna()].astype(str).head(5).tolist()
         raise ValueError(f"Dates hors du découpage validation.decoupage : {dates_hors_plage}")
     return splits
+
+
+COLONNES_TABLEAU = [
+    "input_date",
+    "rain_measurement_date",
+    "target_date",
+    "ablon_level_today_m",
+    "upstream_flow_today_m3s",
+    "orly_rain_previous_period_mm",
+    "target_ablon_level_m_tomorrow",
+]
+
+# Défauts si la section alignement de params.yaml est absente : fichiers
+# déjà présents (pipeline niveau/pluie, brut Sainte-Assise suivi par DVC).
+DEFAUTS_ALIGNEMENT = {
+    "debit_amont_csv": "data/raw/hydrometry/sainte_assise_qmnj_20070101_20261217_raw.csv",
+    "colonne_date_hubeau": "date_obs_elab",
+    "colonne_valeur_hubeau": "resultat_obs_elab",
+    "colonne_date_pluie": "date",
+    "colonne_pluie_mm": "precipitation_mm",
+    # Niveau Hub'Eau en mm -> m ; débit supposé en l/s -> m3/s (à confirmer).
+    "facteur_niveau_m": 0.001,
+    "facteur_debit_m3s": 0.001,
+    "decalage_pluie_jours": 1,
+}
+
+
+def _lire_serie_quotidienne(chemin, colonne_date, colonne_valeur, nom):
+    """Lit un CSV source en série quotidienne indexée par date normalisée."""
+    tableau = pd.read_csv(chemin)
+    manquantes = {colonne_date, colonne_valeur} - set(tableau.columns)
+    if manquantes:
+        raise ValueError(f"Colonnes manquantes dans {chemin} ({nom}) : {sorted(manquantes)}")
+    dates = pd.to_datetime(tableau[colonne_date], errors="raise").dt.normalize()
+    valeurs = pd.to_numeric(tableau[colonne_valeur], errors="coerce")
+    serie = pd.Series(valeurs.to_numpy(dtype=float), index=dates, name=nom)
+    if serie.index.duplicated().any():
+        raise ValueError(f"Dates en double dans {chemin} ({nom}).")
+    return serie.sort_index()
+
+
+def construire_tableau(
+    config: dict, chemin_racine: str | Path = "."
+) -> Path:
+    """Produit le tableau d'entraînement aligné par date (cas complets).
+
+    Une ligne par jour J de la plage du découpage officiel : niveau Ablon
+    J, débit amont J, pluie Orly mesurée ``decalage_pluie_jours`` avant J,
+    cible niveau Ablon J+1. Les jours incomplets sont écartés (aucune
+    imputation), comme dans le tableau actuel sans valeur manquante.
+    """
+    racine = Path(chemin_racine)
+    reglages = {**DEFAUTS_ALIGNEMENT, **(config.get("alignement") or {})}
+    sorties = config.get("sorties") or {}
+    decoupage = config["validation"]["decoupage"]
+
+    chemin_niveau = racine / (
+        reglages.get("niveau_ablon_csv") or sorties["ablon_niveau_brut_csv"]
+    )
+    chemin_debit = racine / reglages["debit_amont_csv"]
+    chemin_pluie = racine / (
+        reglages.get("pluie_orly_csv") or sorties["pluie_orly_csv"]
+    )
+    sortie = racine / (
+        reglages.get("tableau_entrainement_csv")
+        or decoupage["chemin_table_entrainement"]
+    )
+
+    niveau = _lire_serie_quotidienne(
+        chemin_niveau,
+        reglages["colonne_date_hubeau"],
+        reglages["colonne_valeur_hubeau"],
+        "niveau",
+    ) * float(reglages["facteur_niveau_m"])
+    debit = _lire_serie_quotidienne(
+        chemin_debit,
+        reglages["colonne_date_hubeau"],
+        reglages["colonne_valeur_hubeau"],
+        "debit",
+    ) * float(reglages["facteur_debit_m3s"])
+    pluie = _lire_serie_quotidienne(
+        chemin_pluie,
+        reglages["colonne_date_pluie"],
+        reglages["colonne_pluie_mm"],
+        "pluie",
+    )
+
+    debut = pd.Timestamp(decoupage["train"]["debut"])
+    fin = pd.Timestamp(decoupage["test"]["fin"])
+    jours = pd.date_range(debut, fin, freq="D")
+    decalage = pd.Timedelta(days=int(reglages["decalage_pluie_jours"]))
+    tableau = pd.DataFrame(
+        {
+            "input_date": jours,
+            "rain_measurement_date": jours - decalage,
+            "target_date": jours + pd.Timedelta(days=1),
+            "ablon_level_today_m": niveau.reindex(jours).to_numpy(),
+            "upstream_flow_today_m3s": debit.reindex(jours).to_numpy(),
+            "orly_rain_previous_period_mm": pluie.reindex(jours - decalage).to_numpy(),
+            "target_ablon_level_m_tomorrow": niveau.reindex(
+                jours + pd.Timedelta(days=1)
+            ).to_numpy(),
+        }
+    )
+    colonnes = decoupage.get("colonnes_attendues") or COLONNES_TABLEAU
+    tableau = tableau.dropna(subset=COLONNES_TABLEAU[3:])
+    if tableau.empty:
+        raise ValueError(
+            "Aucun jour complet dans la plage du découpage : vérifier les "
+            "fichiers sources et les facteurs de conversion (section alignement)."
+        )
+    for colonne in ("input_date", "rain_measurement_date", "target_date"):
+        tableau[colonne] = tableau[colonne].dt.strftime("%Y-%m-%d")
+    tableau = tableau[list(colonnes)] if set(colonnes) == set(COLONNES_TABLEAU) else tableau
+    sortie.parent.mkdir(parents=True, exist_ok=True)
+    tableau.to_csv(sortie, index=False)
+    return sortie
 
 
 def _calculer_indicateur(chemin_image: Path, seuil_vv_db: float) -> tuple[float, float]:
@@ -145,11 +278,28 @@ def run(chemin_config: str | Path) -> tuple[Path, Path]:
     return construire_index(config, Path(chemin_config).resolve().parent.parent)
 
 
+def run_tableau(chemin_config: str | Path) -> Path:
+    """Lance la construction du tableau d'entraînement depuis params.yaml."""
+    config = charger_config(chemin_config)
+    return construire_tableau(config, Path(chemin_config).resolve().parent.parent)
+
+
 if __name__ == "__main__":
     import sys
 
-    if len(sys.argv) != 2:
-        sys.exit("Usage : python -m src.alignment.alignement <chemin_config>")
-    index_path, cache_path = run(sys.argv[1])
-    print(f"Index : {index_path}")
-    print(f"Cache : {cache_path}")
+    arguments = sys.argv[1:]
+    # Forme historique (un seul argument) = index, pour ne rien casser.
+    if len(arguments) == 1:
+        commande, chemin_config = "index", arguments[0]
+    elif len(arguments) == 2 and arguments[0] in ("index", "tableau"):
+        commande, chemin_config = arguments
+    else:
+        sys.exit(
+            "Usage : python -m src.alignment.alignement [index|tableau] <chemin_config>"
+        )
+    if commande == "tableau":
+        print(f"Tableau : {run_tableau(chemin_config)}")
+    else:
+        index_path, cache_path = run(chemin_config)
+        print(f"Index : {index_path}")
+        print(f"Cache : {cache_path}")

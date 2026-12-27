@@ -107,37 +107,118 @@ def _quantiles_bootstrap(valeurs, niveau_confiance):
     }
 
 
+METHODES_BOOTSTRAP = ("blocs_mobiles", "iid")
+LONGUEUR_BLOC_DEFAUT = 14
+
+
+def _indices_bootstrap(rng, n, repetitions, methode, longueur_bloc):
+    """Indices de rééchantillonnage (repetitions, n).
+
+    ``iid`` tire chaque jour indépendamment (ancien comportement, conservé
+    pour comparaison) ; ``blocs_mobiles`` tire des blocs contigus de
+    ``longueur_bloc`` jours (moving block bootstrap), ce qui préserve
+    l'autocorrélation temporelle locale des erreurs quotidiennes. Les blocs
+    sont concaténés puis tronqués à n jours.
+    """
+    if methode == "iid":
+        return rng.integers(0, n, size=(int(repetitions), n))
+    if methode != "blocs_mobiles":
+        raise ValueError(
+            f"Méthode bootstrap inconnue : {methode!r} "
+            f"(attendu : {', '.join(METHODES_BOOTSTRAP)})."
+        )
+    longueur = int(longueur_bloc)
+    if longueur < 1:
+        raise ValueError("La longueur de bloc bootstrap doit être >= 1.")
+    if longueur > n:
+        raise ValueError(
+            "La longueur de bloc bootstrap ne peut pas dépasser le nombre "
+            f"de jours ({longueur} > {n})."
+        )
+    nb_blocs = -(-n // longueur)  # ceil(n / longueur)
+    departs = rng.integers(
+        0, n - longueur + 1, size=(int(repetitions), nb_blocs)
+    )
+    indices = departs[:, :, None] + np.arange(longueur)[None, None, :]
+    return indices.reshape(int(repetitions), nb_blocs * longueur)[:, :n]
+
+
 def intervalle_bootstrap(
     y_vrai,
     prediction,
     repetitions,
     graine,
     niveau_confiance,
+    methode="blocs_mobiles",
+    longueur_bloc=LONGUEUR_BLOC_DEFAUT,
 ):
-    """IC percentile bootstrap sur les jours de test pour RMSE et MAE."""
+    """IC percentile bootstrap sur les jours de test pour RMSE et MAE.
+
+    Par défaut, bootstrap par blocs mobiles (longueur de bloc configurable,
+    14 jours par défaut) : les jours de test sont autocorrélés, un tirage
+    i.i.d. sous-estimerait la largeur de l'intervalle. Passer
+    ``methode="iid"`` reproduit l'ancien tirage jour par jour.
+    """
     y = np.asarray(y_vrai, dtype=float).ravel()
     pred = np.asarray(prediction, dtype=float).ravel()
     if len(y) != len(pred):
         raise ValueError("La cible et la prédiction n'ont pas la même longueur.")
+    if len(y) == 0:
+        raise ValueError("Impossible de rééchantillonner un tableau vide.")
     if repetitions < 1:
         raise ValueError("Le nombre de répétitions bootstrap doit être positif.")
     if not 0.0 < niveau_confiance < 1.0:
         raise ValueError("Le niveau de confiance doit être dans ]0 ; 1[.")
     rng = np.random.default_rng(int(graine))
-    indices = rng.integers(0, len(y), size=(int(repetitions), len(y)))
+    indices = _indices_bootstrap(
+        rng, len(y), repetitions, methode, longueur_bloc
+    )
     erreurs = pred - y
     carres = erreurs**2
     absolues = np.abs(erreurs)
     rmse_boot = np.sqrt(np.mean(carres[indices], axis=1))
     mae_boot = np.mean(absolues[indices], axis=1)
+    if methode == "blocs_mobiles":
+        description = (
+            "percentiles par bootstrap par blocs mobiles de "
+            f"{int(longueur_bloc)} jours de test consécutifs"
+        )
+    else:
+        description = "percentiles par rééchantillonnage i.i.d. des jours de test"
     return {
         "niveau_confiance": float(niveau_confiance),
         "repetitions": int(repetitions),
         "graine": int(graine),
-        "methode": "percentiles par rééchantillonnage des jours de test",
+        "methode": description,
+        "methode_bootstrap": methode,
+        "longueur_bloc": (
+            int(longueur_bloc) if methode == "blocs_mobiles" else None
+        ),
         "rmse": _quantiles_bootstrap(rmse_boot, niveau_confiance),
         "mae": _quantiles_bootstrap(mae_boot, niveau_confiance),
     }
+
+
+def correction_holm(p_values):
+    """P-values ajustées par la procédure de Holm (step-down), même ordre.
+
+    Contrôle le taux d'erreur familial sans supposer l'indépendance des
+    tests. Les p-values brutes restent reportées à côté des ajustées.
+    """
+    valeurs = [float(p) for p in p_values]
+    for p in valeurs:
+        if not 0.0 <= p <= 1.0:
+            raise ValueError(f"P-value hors de [0 ; 1] : {p}.")
+    m = len(valeurs)
+    ordre = sorted(range(m), key=lambda i: valeurs[i])
+    ajustees = [0.0] * m
+    maximum_courant = 0.0
+    for rang, indice in enumerate(ordre):
+        # Rang 0 = plus petite p-value : facteur (m - rang).
+        candidat = min(1.0, (m - rang) * valeurs[indice])
+        maximum_courant = max(maximum_courant, candidat)
+        ajustees[indice] = maximum_courant
+    return ajustees
 
 
 def comparer_wilcoxon_apparie(
@@ -250,6 +331,61 @@ def _contexte_modalite_b(payload, params):
     return contexte
 
 
+def _paires_graines(graines_reference, graines_comparees):
+    """Apparie les graines de deux modèles pour un Wilcoxon par graine.
+
+    Graines communes si les deux modèles en ont plusieurs ; si un modèle est
+    déterministe (une seule graine, p. ex. « unique »), chaque graine de
+    l'autre modèle lui est appariée.
+    """
+    ref = [str(g) for g in graines_reference]
+    comp = [str(g) for g in graines_comparees]
+    communes = [g for g in ref if g in comp]
+    if len(ref) > 1 and len(comp) > 1 and communes:
+        return [(g, g) for g in communes]
+    if len(comp) == 1:
+        return [(g, comp[0]) for g in ref]
+    if len(ref) == 1:
+        return [(ref[0], g) for g in comp]
+    return list(zip(ref, comp, strict=False))
+
+
+def _comparaisons_par_graine(y, modele_reference, modele_compare, seuil):
+    """Wilcoxon par graine, en plus du test sur prédiction moyennée.
+
+    Le test principal porte sur la prédiction moyennée sur les graines
+    (ensembling) ; ces tests par graine montrent si la conclusion tient
+    graine par graine. Correction de Holm au sein de cette famille.
+    """
+    graines_ref = modele_reference.get("graines") or {}
+    graines_comp = modele_compare.get("graines") or {}
+    lignes = []
+    for graine_ref, graine_comp in _paires_graines(
+        graines_ref.keys(), graines_comp.keys()
+    ):
+        resultat = comparer_wilcoxon_apparie(
+            y,
+            graines_ref[graine_ref],
+            graines_comp[graine_comp],
+            seuil,
+        )
+        lignes.append(
+            {
+                "graine_reference": graine_ref,
+                "graine_comparee": graine_comp,
+                **resultat,
+            }
+        )
+    for ligne, p_holm in zip(
+        lignes,
+        correction_holm([ligne["p_value"] for ligne in lignes]),
+        strict=True,
+    ):
+        ligne["p_value_holm"] = float(p_holm)
+        ligne["significatif_holm"] = bool(p_holm < float(seuil))
+    return lignes
+
+
 def construire_evaluation(payload, params):
     """Calcule toutes les métriques T5 Partie A sans écrire de fichiers."""
     meta_source = payload["meta"]
@@ -266,6 +402,10 @@ def construire_evaluation(payload, params):
     conf = params.get("evaluation") or {}
     repetitions = int(conf.get("bootstrap_repetitions", 2000))
     graine_bootstrap = int(conf.get("bootstrap_graine", 0))
+    methode_bootstrap = str(conf.get("bootstrap_methode", "blocs_mobiles"))
+    longueur_bloc = int(
+        conf.get("bootstrap_longueur_bloc", LONGUEUR_BLOC_DEFAUT)
+    )
     niveau_confiance = float(conf.get("niveau_confiance", 0.95))
     seuil = float(conf.get("seuil_significativite", 0.05))
     noms_regimes = [str(v) for v in meta_source["regimes"]["noms"]]
@@ -299,6 +439,8 @@ def construire_evaluation(payload, params):
             repetitions,
             graine_bootstrap,
             niveau_confiance,
+            methode=methode_bootstrap,
+            longueur_bloc=longueur_bloc,
         )
         resultats_modeles[nom] = {
             "protocole": modele.get("protocole"),
@@ -353,8 +495,20 @@ def construire_evaluation(payload, params):
                 "modele_reference": nom_ref,
                 "modele_compare": nom_comp,
                 **resultat,
+                "par_graine": _comparaisons_par_graine(
+                    y, predictions[nom_ref], predictions[nom_comp], seuil
+                ),
             }
         )
+    # Correction de Holm sur la famille des comparaisons principales ;
+    # p_value / significatif (bruts) sont conservés tels quels.
+    for comparaison, p_holm in zip(
+        comparaisons,
+        correction_holm([c["p_value"] for c in comparaisons]),
+        strict=True,
+    ):
+        comparaison["p_value_holm"] = float(p_holm)
+        comparaison["significatif_holm"] = bool(p_holm < seuil)
 
     nom_analyse = conf.get("modele_analyse_erreurs", "fusion_retenue")
     if nom_analyse not in predictions_moyennes:
@@ -432,7 +586,24 @@ def construire_evaluation(payload, params):
                 "graine": graine_bootstrap,
                 "niveau_confiance": niveau_confiance,
                 "unite": "jour de test",
+                "methode": methode_bootstrap,
+                "longueur_bloc": (
+                    longueur_bloc
+                    if methode_bootstrap == "blocs_mobiles"
+                    else None
+                ),
                 "meme_reechantillonnage_pour_tous_les_modeles": True,
+                "limite": (
+                    "Les jours de test sont autocorrélés : le bootstrap par "
+                    "blocs mobiles préserve cette dépendance locale, "
+                    "contrairement au tirage i.i.d. (disponible via "
+                    "evaluation.bootstrap_methode = 'iid'), dont les "
+                    "intervalles sont optimistes."
+                    if methode_bootstrap == "blocs_mobiles"
+                    else "Tirage i.i.d. des jours : intervalles optimistes "
+                    "car les jours de test sont autocorrélés ; préférer "
+                    "evaluation.bootstrap_methode = 'blocs_mobiles'."
+                ),
             },
             "test_statistique": {
                 "methode": (
@@ -440,11 +611,22 @@ def construire_evaluation(payload, params):
                     "appariées par jour de test"
                 ),
                 "seuil_significativite": seuil,
+                "correction_comparaisons_multiples": (
+                    "p-values brutes (p_value) et ajustées par Holm "
+                    "(p_value_holm) sur la famille des comparaisons "
+                    "principales ; significatif_holm au même seuil."
+                ),
+                "par_graine": (
+                    "Chaque comparaison principale (prédiction moyennée sur "
+                    "les graines) est doublée de tests de Wilcoxon par "
+                    "graine (champ par_graine), avec correction de Holm au "
+                    "sein de cette famille par comparaison."
+                ),
                 "adaptation_regression": (
                     "La cible est continue : le test de McNemar n'est pas "
                     "adapté, d'où un test de Wilcoxon sur les erreurs "
                     "absolues appariées. Les prédictions sont moyennées sur "
-                    "les graines avant le test."
+                    "les graines avant le test principal."
                 ),
             },
             "metriques_complementaires": (
@@ -487,11 +669,20 @@ def _rediger_evaluation_md(evaluation):
         f"{meta['date_debut']} → {meta['date_fin']}, n = {meta['n']} jours.",
         f"- {meta['agregation_graines']}",
         f"- Bootstrap : {meta['bootstrap']['repetitions']} rééchantillonnages "
-        f"des jours de test (graine {meta['bootstrap']['graine']}, "
+        + (
+            f"par blocs mobiles de {meta['bootstrap'].get('longueur_bloc')} "
+            "jours consécutifs "
+            if meta["bootstrap"].get("methode") == "blocs_mobiles"
+            else "i.i.d. des jours de test "
+        )
+        + f"(graine {meta['bootstrap']['graine']}, "
         f"IC {100.0 * meta['bootstrap']['niveau_confiance']:.0f} % par percentiles, "
-        "même tirage pour tous les modèles).",
+        "même tirage pour tous les modèles). "
+        f"{meta['bootstrap'].get('limite', '')}",
         f"- Test statistique : {meta['test_statistique']['methode']} "
-        f"(seuil {meta['test_statistique']['seuil_significativite']}).",
+        f"(seuil {meta['test_statistique']['seuil_significativite']}). "
+        f"{meta['test_statistique'].get('correction_comparaisons_multiples', '')} "
+        f"{meta['test_statistique'].get('par_graine', '')}",
         f"- Métriques complémentaires : {meta['metriques_complementaires']}",
         "",
         "## Métriques globales sur le test",
@@ -518,10 +709,11 @@ def _rediger_evaluation_md(evaluation):
             "",
             "## Comparaisons appariées (Wilcoxon)",
             "",
-            "| Comparaison | Paires | Paires non nulles | W | p-value | "
-            "Significatif | Diff. moyenne erreurs absolues (m) | Gain MAE (m) | "
+            "| Comparaison | Paires | Paires non nulles | W | p-value brute | "
+            "p-value Holm | Significatif (brut / Holm) | "
+            "Diff. moyenne erreurs absolues (m) | Gain MAE (m) | "
             "Gain relatif (%) | Sens |",
-            "|---|---:|---:|---:|---:|---|---:|---:|---:|---|",
+            "|---|---:|---:|---:|---:|---:|---|---:|---:|---:|---|",
         ]
     )
     for comparaison in evaluation["comparaisons_wilcoxon"]:
@@ -530,12 +722,41 @@ def _rediger_evaluation_md(evaluation):
             f"| {comparaison['n_differences_non_nulles']} "
             f"| {_fmt(comparaison['statistique_wilcoxon'])} "
             f"| {_fmt(comparaison['p_value'])} "
-            f"| {'oui' if comparaison['significatif'] else 'non'} "
+            f"| {_fmt(comparaison.get('p_value_holm'))} "
+            f"| {'oui' if comparaison['significatif'] else 'non'} / "
+            f"{'oui' if comparaison.get('significatif_holm') else 'non'} "
             f"| {_fmt(comparaison['difference_moyenne_erreurs_absolues_m'])} "
             f"| {_fmt(comparaison['gain_mae_m'])} "
             f"| {_fmt(comparaison['gain_relatif_pct'], 2)} "
             f"| {_SENS_AFFICHAGE.get(comparaison['sens'], comparaison['sens'])} |"
         )
+    lignes.extend(
+        [
+            "",
+            "### Wilcoxon par graine (sensibilité)",
+            "",
+            "Le tableau ci-dessus porte sur la prédiction moyennée sur les "
+            "graines ; celui-ci répète le test graine par graine (correction "
+            "de Holm au sein de chaque comparaison).",
+            "",
+            "| Comparaison | Graine réf. | Graine comparée | p-value brute | "
+            "p-value Holm | Significatif (brut / Holm) | Gain MAE (m) | Sens |",
+            "|---|---|---|---:|---:|---|---:|---|",
+        ]
+    )
+    for comparaison in evaluation["comparaisons_wilcoxon"]:
+        for ligne_graine in comparaison.get("par_graine", []):
+            lignes.append(
+                f"| {comparaison['nom']} "
+                f"| {ligne_graine['graine_reference']} "
+                f"| {ligne_graine['graine_comparee']} "
+                f"| {_fmt(ligne_graine['p_value'])} "
+                f"| {_fmt(ligne_graine.get('p_value_holm'))} "
+                f"| {'oui' if ligne_graine['significatif'] else 'non'} / "
+                f"{'oui' if ligne_graine.get('significatif_holm') else 'non'} "
+                f"| {_fmt(ligne_graine['gain_mae_m'])} "
+                f"| {_SENS_AFFICHAGE.get(ligne_graine['sens'], ligne_graine['sens'])} |"
+            )
 
     lignes.extend(
         [

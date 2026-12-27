@@ -173,6 +173,10 @@ sorties:
   selection_json: "reports/selection_modele_t5.json"
   model_card_md: "reports/model_card_t5.md"
   rapport_tache5_pdf: "reports/rapport_tache5.pdf"
+  dossier_ablations_reentrainees: "reports/ablations_reentrainees"
+  dossier_modeles_ablations: "models/ablations"
+  modeles_optimises_json: "reports/modeles_optimises_t5.json"
+  manifeste_modele_final_json: "models/modele_final_t5_manifest.json"
 # Contrôles de qualité des données (tests/test_data_quality.py, lancés par
 # l'étape "validation" de dvc.yaml). Tous les seuils, colonnes attendues et
 # dates de découpage sont ici : le code des tests n'a aucune valeur en dur.
@@ -344,6 +348,9 @@ evaluation:
   # Bootstrap par rééchantillonnage des jours de test (percentiles).
   bootstrap_repetitions: 2000
   bootstrap_graine: 20261221
+  # Bootstrap par blocs mobiles (jours autocorrélés) ; "iid" = ancien tirage.
+  bootstrap_methode: "blocs_mobiles"
+  bootstrap_longueur_bloc: 14
   niveau_confiance: 0.95
   seuil_significativite: 0.05
   # Comparaisons T5 Partie A (test de Wilcoxon sur erreurs absolues appariées).
@@ -388,6 +395,20 @@ optimisation:
       modality_dropout: {type: uniform, min: 0.0, max: 0.4}
       poids_perte_auxiliaire: {type: categorical, choices: [0.0, 0.1, 0.3, 1.0]}
     fusion_retenue: {}
+
+  # Application des meilleurs hyperparamètres (ré-entraînement, validation seule).
+  application: {dossier_modeles: "models/optimises", graines: [42, 43, 44]}
+
+# Ablations ré-entraînées isolément (Tâche 5, Partie C).
+ablations:
+  graines: [42, 43, 44]
+  reference: {modality_dropout: 0.1, poids_perte_auxiliaire: 0.3, epoques_gel_encodeurs: 5}
+
+# Sélection du modèle final (Tâche 5, Partie F) : décision sur validation,
+# robustesse, complexité et latence — jamais sur le test.
+selection:
+  graines: [42, 43, 44]
+  poids: {performance_validation: 0.40, robustesse: 0.25, complexite_parametres: 0.15, latence_p95: 0.20}
 
 # Suivi local des expériences avec MLflow (dossier mlruns/ ignoré par Git).
 mlflow:
@@ -464,3 +485,19 @@ satellite:
       bandes: ["vv", "vh"]
       pixels: [512, 512]
       prefixe_sortie: "S1_draveil_2018"
+
+# Alignement : construction du tableau d'entraînement (étape DVC "alignement").
+# facteur_debit_m3s : source Sainte-Assise QMNJ supposée en l/s — À CONFIRMER
+# sur le fichier brut avant de régénérer le tableau officiel.
+alignement:
+  niveau_ablon_csv: "data/raw/hydrometry/pipeline/ablon_hixnj_raw.csv"
+  debit_amont_csv: "data/raw/hydrometry/sainte_assise_qmnj_20070101_20261217_raw.csv"
+  pluie_orly_csv: "data/raw/weather/pipeline/orly_daily_precipitation.csv"
+  tableau_entrainement_csv: "data/processed/alignment/seine_next_day_training_20070101_20241230.csv"
+  colonne_date_hubeau: "date_obs_elab"
+  colonne_valeur_hubeau: "resultat_obs_elab"
+  colonne_date_pluie: "date"
+  colonne_pluie_mm: "precipitation_mm"
+  facteur_niveau_m: 0.001
+  facteur_debit_m3s: 0.001
+  decalage_pluie_jours: 1

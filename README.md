@@ -208,6 +208,9 @@ ruff check .
 - `docs/data_card.md` : fiche de données (sources, licences, volumes,
   limites connues).
 - `docs/demo_tache5.md` : script de démonstration de la Tâche 5.
+- `docs/corrections_tache5.md` : corrections post-audit (branche
+  `fix/task5-completion`), ordre de régénération des artefacts, durées
+  estimées et checklist de validation avant merge.
 - `docs/fusion_etude.md` : étude bibliographique de la fusion multimodale.
 - `docs/fusion_choix.md` : choix argumenté de l'approche de fusion.
 - `docs/fusion_architecture.md` : architecture, équations et algorithmes.

@@ -82,6 +82,12 @@ class MultimodalDataset(Dataset):
         self.bruit = float(model_config["entrainement"].get("bruit_normalise", 0.0))
         if self.bruit < 0 or not np.isfinite(self.bruit):
             raise ValueError("entrainement.bruit_normalise doit être positif ou nul.")
+        self.graine = int(model_config["entrainement"].get("graine", 42))
+        # Augmentation inactive tant que definir_epoque n'a pas été appelé :
+        # une extraction unique (évaluation, OLS, ...) reste propre, et la
+        # boucle d'entraînement re-tire le bruit à chaque époque.
+        self.epoque_bruit = None
+        self.graine_bruit = self.graine
 
         with normalization_path.open("r", encoding="utf-8") as fichier:
             normalisation = json.load(fichier)
@@ -143,6 +149,19 @@ class MultimodalDataset(Dataset):
             donnees = donnees.loc[donnees["split"] == split]
         self.donnees = donnees.reset_index(drop=True)
 
+    def definir_epoque(self, epoque: int | None, graine: int | None = None):
+        """Active le bruit d'augmentation pour une époque (None = propre).
+
+        Le bruit d'un échantillon est seedé par (graine, époque, index) :
+        il est re-tiré à chaque époque, mais reste reproductible et
+        indépendant de l'ordre de mélange du DataLoader. Seul le split
+        train est bruité, jamais validation/test.
+        """
+        self.epoque_bruit = None if epoque is None else int(epoque)
+        if graine is not None:
+            self.graine_bruit = int(graine)
+        return self
+
     def __len__(self) -> int:
         return len(self.donnees)
 
@@ -152,8 +171,17 @@ class MultimodalDataset(Dataset):
             [float(ligne[colonne]) for colonne in COLONNES_A], dtype=torch.float32
         )
         valeurs_a = (valeurs_a - self.moyenne) / self.ecart_type
-        if ligne["split"] == "train" and self.bruit > 0:
-            valeurs_a = valeurs_a + torch.randn_like(valeurs_a) * self.bruit
+        if (
+            ligne["split"] == "train"
+            and self.bruit > 0
+            and self.epoque_bruit is not None
+        ):
+            generateur = torch.Generator().manual_seed(
+                self.graine_bruit * 1000003 + self.epoque_bruit * 10007 + int(index)
+            )
+            valeurs_a = valeurs_a + (
+                torch.randn(valeurs_a.shape, generator=generateur) * self.bruit
+            )
 
         presence_image = float(ligne["a"])
         return {
