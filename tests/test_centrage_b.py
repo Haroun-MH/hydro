@@ -109,7 +109,7 @@ def test_charger_modele_b_ancien_checkpoint(tmp_path):
 
 
 def test_fusion_retenue_predire_b_et_forward_corriges():
-    pytest.importorskip("torch")
+    torch = pytest.importorskip("torch")
     from src.models.multimodal import construire_modele
 
     config = _config(beta=0.5)
