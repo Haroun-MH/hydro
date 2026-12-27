@@ -12,7 +12,7 @@ import torch
 import yaml
 
 from src.evaluation.evaluation import metriques
-from src.training.entrainement import entrainer
+from src.training.entrainement import appliquer_bruit_a, entrainer
 from src.training.fusion_retenue import calibrer_beta
 
 RACINE = Path(__file__).resolve().parents[1]
@@ -111,3 +111,94 @@ def test_calibrer_beta_bornes():
     assert beta_libre == pytest.approx(0.0)
     # Cas dégénéré où y_B == y_A
     assert calibrer_beta([1.0], [2.0], [2.0]) == (0.0, 0.0)
+
+
+def test_config_modele_protocole_complet():
+    """Les hyper-paramètres du protocole (tag task5) restent dans model.yaml."""
+    config = yaml.safe_load(
+        (RACINE / "configs" / "model.yaml").read_text(encoding="utf-8")
+    )
+    entrainement = config["entrainement"]
+    for cle in (
+        "learning_rate_encodeur",
+        "epoques_gel_encodeurs",
+        "planificateur_lr",
+        "precision_mixte",
+        "modality_dropout",
+        "poids_perte_auxiliaire",
+    ):
+        assert cle in entrainement, f"entrainement.{cle} manquant"
+    assert entrainement["bruit_normalise"] == pytest.approx(0.01)
+    assert config["entrainement_lineaire"]["learning_rate"] == pytest.approx(0.01)
+    assert "patience" in config["entrainement_lineaire"]
+
+
+def test_augmentation_retiree_chaque_epoque():
+    """Le bruit tensoriel est seedé par époque : différent, mais reproductible."""
+    x = torch.zeros(4, 5)
+    bruit_epoque_1 = appliquer_bruit_a(
+        x, 0.5, torch.Generator().manual_seed(42 + 1 * 10007)
+    )
+    bruit_epoque_1_bis = appliquer_bruit_a(
+        x, 0.5, torch.Generator().manual_seed(42 + 1 * 10007)
+    )
+    bruit_epoque_2 = appliquer_bruit_a(
+        x, 0.5, torch.Generator().manual_seed(42 + 2 * 10007)
+    )
+    assert torch.equal(bruit_epoque_1, bruit_epoque_1_bis)
+    assert not torch.equal(bruit_epoque_1, bruit_epoque_2)
+    # Seules les 3 colonnes de A sont bruitées ; s et a restent intacts.
+    assert torch.equal(bruit_epoque_1[:, 3:], torch.zeros(4, 2))
+    assert torch.equal(x, torch.zeros(4, 5))
+
+
+class _DatasetSynthetique(torch.utils.data.Dataset):
+    """Échantillons dict au format MultimodalDataset, avec suivi d'époque."""
+
+    def __init__(self, n):
+        self.n = n
+        self.epoques_vues = []
+
+    def definir_epoque(self, epoque, graine=None):
+        self.epoques_vues.append(epoque)
+        return self
+
+    def __len__(self):
+        return self.n
+
+    def __getitem__(self, index):
+        return {
+            "modalites": {
+                "A": torch.full((3,), float(index)),
+                "B": torch.zeros(1),
+            },
+            "masque": {"A": torch.ones(1), "B": torch.zeros(1)},
+            "cible": torch.tensor([float(index)]),
+            "date": f"2019-01-{index + 1:02d}",
+        }
+
+
+class _ModeleMultimodalSynthetique(torch.nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.encodeur_a = torch.nn.Linear(3, 1)
+
+    def forward(self, x_a, s, a):
+        return self.encodeur_a(x_a) + a * s
+
+
+def test_entrainement_dataset_dataloader_collate():
+    """Chemin Dataset : DataLoader + shuffle + collate_multimodal + époques."""
+    parametres = _parametres()
+    parametres["epoques"] = 2
+    parametres["epoques_gel_encodeurs"] = 0
+    train = _DatasetSynthetique(8)
+    validation = _DatasetSynthetique(4)
+    modele, historique, meilleur_epoch = entrainer(
+        _ModeleMultimodalSynthetique(), train, validation, parametres
+    )
+    assert len(historique) == 2
+    assert meilleur_epoch in (1, 2)
+    # Le bruit est re-tiré par époque sur le train, jamais sur la validation.
+    assert train.epoques_vues == [1, 2]
+    assert validation.epoques_vues == [None]

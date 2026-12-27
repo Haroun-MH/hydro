@@ -262,3 +262,35 @@ def test_reproductibilite_meme_graine():
             strict=True,
         )
     )
+
+
+def test_fumee_multimodal_forward_backward_modalite_manquante():
+    """Fumée CI : forward + backward du modèle multimodal, image manquante.
+
+    Contrairement à un simple nn.Linear, ce test exerce les encodeurs A/B,
+    la fusion retenue et le repli exact a = 0 sur le modèle A.
+    """
+    config = _config()
+    config["fusion"]["retenue"]["beta"] = 0.5
+    modele = construire_modele(config, fusion="retenue")
+    modele.train()
+
+    generateur = torch.Generator().manual_seed(42)
+    lot_a = torch.randn(8, 3, generator=generateur)
+    lot_s = torch.rand(8, 1, generator=generateur)
+    # Moitié des jours sans image (a = 0), moitié avec (a = 1).
+    masque_b = torch.tensor([[0.0], [1.0]] * 4)
+    cible = torch.randn(8, 1, generator=generateur)
+
+    sortie = modele(lot_a, lot_s, masque_b)
+    assert sortie.shape == cible.shape
+    assert torch.isfinite(sortie).all()
+    # Repli exact sur A quand l'image manque, malgré beta != 0.
+    assert torch.allclose(sortie[masque_b.squeeze(1) == 0],
+                          modele.predire_a(lot_a)[masque_b.squeeze(1) == 0])
+
+    perte = F.mse_loss(sortie, cible)
+    perte.backward()
+    gradients = [p.grad for p in modele.parameters() if p.requires_grad]
+    assert gradients and all(g is not None for g in gradients)
+    assert all(torch.isfinite(g).all() for g in gradients)

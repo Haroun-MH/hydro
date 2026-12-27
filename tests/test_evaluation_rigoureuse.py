@@ -11,6 +11,7 @@ from src.evaluation.evaluation_rigoureuse import (
     calculer_metriques,
     comparer_wilcoxon_apparie,
     construire_evaluation,
+    correction_holm,
     intervalle_bootstrap,
 )
 
@@ -37,6 +38,58 @@ def test_intervalle_bootstrap_reproductible_et_borne():
         assert 0 <= bloc["ic_bas"] <= bloc["ic_haut"]
         valeur = calculer_metriques(y, pred)[metrique]
         assert bloc["ic_bas"] <= valeur <= bloc["ic_haut"]
+
+
+def test_bootstrap_blocs_mobiles_et_iid():
+    # Erreurs fortement autocorrélées : le bootstrap par blocs doit donner
+    # un intervalle au moins aussi large que le tirage i.i.d.
+    rng = np.random.default_rng(11)
+    n = 364
+    niveau = np.repeat(rng.normal(0.0, 0.08, size=n // 14), 14)
+    y = np.full(n, 4.0)
+    pred = y + niveau + rng.normal(0.0, 0.005, size=n)
+    blocs = intervalle_bootstrap(
+        y, pred, 500, 42, 0.95, methode="blocs_mobiles", longueur_bloc=14
+    )
+    iid = intervalle_bootstrap(y, pred, 500, 42, 0.95, methode="iid")
+    assert blocs["methode_bootstrap"] == "blocs_mobiles"
+    assert blocs["longueur_bloc"] == 14
+    assert iid["methode_bootstrap"] == "iid"
+    assert iid["longueur_bloc"] is None
+    largeur_blocs = blocs["rmse"]["ic_haut"] - blocs["rmse"]["ic_bas"]
+    largeur_iid = iid["rmse"]["ic_haut"] - iid["rmse"]["ic_bas"]
+    assert largeur_blocs > largeur_iid
+    # Reproductible à graine fixée, longueur configurable.
+    assert blocs == intervalle_bootstrap(
+        y, pred, 500, 42, 0.95, methode="blocs_mobiles", longueur_bloc=14
+    )
+    court = intervalle_bootstrap(
+        y, pred, 100, 42, 0.95, methode="blocs_mobiles", longueur_bloc=7
+    )
+    assert court["longueur_bloc"] == 7
+    with pytest.raises(ValueError):
+        intervalle_bootstrap(y, pred, 10, 42, 0.95, methode="inconnue")
+    with pytest.raises(ValueError):
+        intervalle_bootstrap(
+            y, pred, 10, 42, 0.95, methode="blocs_mobiles", longueur_bloc=0
+        )
+    with pytest.raises(ValueError):
+        intervalle_bootstrap(
+            y, pred, 10, 42, 0.95, methode="blocs_mobiles", longueur_bloc=n + 1
+        )
+
+
+def test_correction_holm_valeurs_connues():
+    # Exemple manuel : p triées 0.01, 0.03, 0.04 (m=3)
+    # -> 3*0.01=0.03 ; max(0.03, 2*0.03)=0.06 ; max(0.06, 1*0.04)=0.06.
+    assert correction_holm([0.01, 0.04, 0.03]) == pytest.approx(
+        [0.03, 0.06, 0.06]
+    )
+    assert correction_holm([0.5]) == [0.5]
+    assert correction_holm([]) == []
+    assert correction_holm([0.9, 0.9]) == [1.0, 1.0]
+    with pytest.raises(ValueError):
+        correction_holm([1.5])
 
 
 def test_wilcoxon_erreurs_appariees_detecte_amelioration():
@@ -158,6 +211,23 @@ def test_construire_evaluation_structure_et_coherence():
     assert comparaison["n_paires"] == payload["meta"]["n"]
     assert comparaison["significatif"] is True
     assert comparaison["sens"] == "reference_moins_d_erreurs"
+    # Holm à côté du brut (une seule comparaison : ajustée = brute).
+    assert comparaison["p_value_holm"] == pytest.approx(comparaison["p_value"])
+    assert comparaison["significatif_holm"] is True
+    # Wilcoxon par graine : 42 vs 42 et 43 vs 43.
+    par_graine = comparaison["par_graine"]
+    assert [(l["graine_reference"], l["graine_comparee"]) for l in par_graine] == [
+        ("42", "42"),
+        ("43", "43"),
+    ]
+    for ligne in par_graine:
+        assert ligne["p_value_holm"] >= ligne["p_value"]
+        assert ligne["significatif"] is True
+    # Bootstrap par blocs mobiles par défaut (longueur 14).
+    bootstrap = modele["prediction_agregee"]["bootstrap"]
+    assert bootstrap["methode_bootstrap"] == "blocs_mobiles"
+    assert bootstrap["longueur_bloc"] == 14
+    assert evaluation["meta"]["bootstrap"]["methode"] == "blocs_mobiles"
 
     analyse = evaluation["analyse_erreurs"]
     assert analyse["nb_pires_erreurs"] == 5
@@ -169,6 +239,9 @@ def test_construire_evaluation_structure_et_coherence():
     markdown = _rediger_evaluation_md(evaluation)
     assert "Wilcoxon" in markdown
     assert "IC 95 % bootstrap" in markdown
+    assert "blocs mobiles" in markdown
+    assert "p-value Holm" in markdown
+    assert "Wilcoxon par graine" in markdown
     analyse_md = _rediger_analyse_erreurs_md(evaluation)
     assert "Pires erreurs" in analyse_md
     assert "Limites de la modalité B" in analyse_md
@@ -182,3 +255,24 @@ def test_construire_evaluation_modele_comparaison_absent():
     ] = "modele_inexistant"
     with pytest.raises(ValueError):
         construire_evaluation(payload, params)
+
+
+def test_construire_evaluation_bootstrap_iid_configurable():
+    payload = _payload_synthetique()
+    # Modèle déterministe : chaque graine de la référence lui est appariée.
+    payload["predictions"]["unimodal_a"]["graines"] = {
+        "unique": payload["predictions"]["unimodal_a"]["graines"]["42"]
+    }
+    params = _params_synthetiques()
+    params["evaluation"]["bootstrap_methode"] = "iid"
+    evaluation = construire_evaluation(payload, params)
+    bootstrap = evaluation["modeles"]["fusion_retenue"]["prediction_agregee"][
+        "bootstrap"
+    ]
+    assert bootstrap["methode_bootstrap"] == "iid"
+    assert bootstrap["longueur_bloc"] is None
+    par_graine = evaluation["comparaisons_wilcoxon"][0]["par_graine"]
+    assert [(l["graine_reference"], l["graine_comparee"]) for l in par_graine] == [
+        ("42", "unique"),
+        ("43", "unique"),
+    ]

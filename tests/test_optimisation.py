@@ -3,20 +3,32 @@
 import copy
 from pathlib import Path
 
-import optuna
 import pytest
-import torch
 import yaml
+
+try:
+    import optuna
+    import torch
+except ImportError:  # environnement sans torch/optuna : tests purs seuls
+    optuna = torch = None
 
 from src.optimisation.optimisation import (
     calculer_importance,
     calculer_sensibilite,
+    chemins_checkpoints_optimises,
     construire_config_essai,
     construire_historique,
     executer_essai,
+    extraire_meilleurs_hyperparametres,
     optimiser_configuration,
+    plan_application,
     rediger_markdown,
     suggerer_hyperparametres,
+)
+
+besoin_torch = pytest.mark.skipif(
+    torch is None or optuna is None,
+    reason="torch/optuna absents de cet environnement",
 )
 
 RACINE = Path(__file__).resolve().parents[1]
@@ -132,6 +144,7 @@ def test_construire_config_essai_applique_les_hyperparametres():
     assert config_base["modalites"]["A"]["cache"] != 64
 
 
+@besoin_torch
 def test_suggerer_hyperparametres_respecte_les_domaines():
     params_optimisation = _params_optimisation(Path("."))
     etude = optuna.create_study(
@@ -154,6 +167,7 @@ def test_suggerer_hyperparametres_respecte_les_domaines():
     assert len(etude.trials) == 2
 
 
+@besoin_torch
 @pytest.mark.parametrize(
     "configuration",
     ["unimodal_a", "fusion_simple", "fusion_retenue"],
@@ -193,6 +207,7 @@ def test_executer_essai_retourne_metriques_finies(configuration, tmp_path):
         assert resultat["beta_calibre"] is None
 
 
+@besoin_torch
 def test_importance_sensibilite_et_markdown_sur_etude_synthetique(tmp_path):
     params_optimisation = _params_optimisation(tmp_path)
     etude = optuna.create_study(
@@ -283,6 +298,7 @@ def test_importance_sensibilite_et_markdown_sur_etude_synthetique(tmp_path):
     assert "n'est jamais chargé" in markdown
 
 
+@besoin_torch
 def test_optimiser_configuration_budget_et_mlflow(tmp_path):
     config_base = _config_base()
     config_base["entrainement_b"]["epoques"] = 1
@@ -311,3 +327,66 @@ def test_optimiser_configuration_budget_et_mlflow(tmp_path):
     )
     assert (tmp_path / "plots" / "unimodal_a_historique_optimisation.png").exists()
     assert len(resultat["confirmation_validation"]["par_graine"]) == 2
+
+
+def _rapport_optimisation_synthetique():
+    return {
+        "configurations": {
+            "unimodal_a": {
+                "meilleur_essai": {
+                    "numero": 0,
+                    "rmse_validation": 0.052,
+                    "params": {"cache_a": 16, "dropout_a": 0.02},
+                }
+            },
+            "fusion_simple": {
+                "meilleur_essai": {
+                    "numero": 2,
+                    "rmse_validation": 0.051,
+                    "params": {
+                        "cache_a": 16,
+                        "modality_dropout": 0.08,
+                        "poids_perte_auxiliaire": 0.3,
+                    },
+                }
+            },
+            "sans_meilleur": {"meilleur_essai": {"params": {}}},
+        }
+    }
+
+
+def test_extraire_meilleurs_hyperparametres():
+    meilleurs = extraire_meilleurs_hyperparametres(
+        _rapport_optimisation_synthetique()
+    )
+    assert set(meilleurs) == {"unimodal_a", "fusion_simple"}
+    assert meilleurs["fusion_simple"]["modality_dropout"] == 0.08
+
+
+def test_plan_application_checkpoints_compatibles_predictions():
+    params = {
+        "optimisation": {"graines_confirmation": [42, 43, 44]},
+        "sorties": {},
+    }
+    plan = plan_application(params, _rapport_optimisation_synthetique())
+    assert plan["graines"] == [42, 43, 44]
+    assert plan["artefact"] == "reports/modeles_optimises_t5.json"
+    bloc = plan["configurations"]["fusion_simple"]
+    # Même nom de fichier que celui attendu par predictions.py sous models/.
+    assert bloc["checkpoints"]["42"] == "models/optimises/fusion_simple_seed42.pt"
+    assert (
+        bloc["checkpoints_attendus_predictions"]["42"]
+        == "models/fusion_simple_seed42.pt"
+    )
+    assert bloc["config_modele_effective"] == (
+        "models/optimises/fusion_simple_model.yaml"
+    )
+    assert chemins_checkpoints_optimises("unimodal_a", [42]) == {
+        "42": "models/optimises/unimodal_a_seed42.pt"
+    }
+    with pytest.raises(ValueError):
+        plan_application(
+            params,
+            _rapport_optimisation_synthetique(),
+            configurations=["inconnue"],
+        )
