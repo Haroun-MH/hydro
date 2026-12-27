@@ -462,9 +462,9 @@ def construire_rapport(params):
             story.append(image)
             story.append(_paragraphe(legende, styles["Legende"]))
     story.append(_paragraphe(
-        "<b>Limite majeure.</b> Aucune incohérence volontaire A/B ou corruption de "
-        "scènes réelles n'a pu être mesurée sur le test officiel puisque l'intégralité "
-        "des jours du test est sans image.",
+        "<b>Limite majeure.</b> Corruption de s et incohérence A/B sont mesurées sur "
+        "les jours image du train (seul endroit où a=1) : ce sont des dégradations "
+        "relatives, pas une performance test, puisque le test est sans image.",
         styles["CorpsFR"],
     ))
     story.append(PageBreak())
@@ -551,8 +551,9 @@ def construire_rapport(params):
     story.append(_tableau(scores_lignes, [3.5 * cm, 2.5 * cm, 2.5 * cm, 2.2 * cm, 2.2 * cm, 2.2 * cm]))
     story.append(_paragraphe(
         f"<b>Décision.</b> Le modèle <b>{final}</b> maximise le score normalisé "
-        f"({selection['scores_normalises'][final]:.3f}). Le checkpoint final est "
-        "`models/modele_final_t5.pt`; sa version MLflow est "
+        f"({selection['scores_normalises'][final]:.3f}). Le modèle livré est "
+        "l'ensemble des 3 graines + manifeste (models/modele_final_t5_manifest.json) ; "
+        "sa version MLflow est "
         f"{selection['mlflow']['model_version']} du modèle enregistré "
         f"`{selection['mlflow']['registered_model_name']}`.",
         styles["CorpsFR"],
